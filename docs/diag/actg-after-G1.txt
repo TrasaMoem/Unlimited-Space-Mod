@@ -1,0 +1,45 @@
+### ACT-G G1 ROLE SNAPSHOT + SULFUR (measured, label=before)
+
+== (seed=0, system_0000_planet_00)  surface=SOLID_ROCKY  columns=10000
+   roleShare = PRIMARY_SURFACE 45.8%, SEDIMENT 37.5%, CRYSTAL 8.7%, MOUNTAIN 7.9%, GEOTHERMAL 0.2%
+   sulfur    = (none)
+
+== (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  columns=10000
+   roleShare = PRIMARY_SURFACE 74.1%, SEDIMENT 23.7%, MOUNTAIN 2.2%, GEOTHERMAL 0.1%
+   sulfur    = (none)
+
+== (seed=0, system_0002_planet_01)  surface=SOLID_DESERT  columns=10000
+   roleShare = SEDIMENT 99.8%, GEOTHERMAL 0.2%, MOUNTAIN 0.1%
+   sulfur    = (none)
+
+== (seed=0, system_0005_planet_00)  surface=SOLID_DESERT  columns=10000
+   roleShare = PRIMARY_SURFACE 78.7%, SEDIMENT 21.3%, GEOTHERMAL 0.0%
+   sulfur    = (none)
+
+== (seed=0, system_0000_planet_01)  surface=SOLID_ICE  columns=10000
+   roleShare = PRIMARY_SURFACE 83.3%, CRYSTAL 16.7%, MOUNTAIN 0.0%
+   sulfur    = (none)
+
+== (seed=0, system_0000_planet_02)  surface=SOLID_ICE  columns=10000
+   roleShare = PRIMARY_SURFACE 88.2%, CRYSTAL 11.1%, MOUNTAIN 0.6%, GEOTHERMAL 0.1%
+   sulfur    = (none)
+
+== (seed=0, system_0012_planet_00)  surface=OCEANIC  columns=10000
+   roleShare = SOIL 97.4%, SEDIMENT 1.9%, GEOTHERMAL 0.4%, MOUNTAIN 0.3%
+   sulfur    = (none)
+
+== (seed=0, system_0015_planet_00)  surface=OCEANIC  columns=10000
+   roleShare = PRIMARY_SURFACE 89.4%, CRYSTAL 10.1%, MOUNTAIN 0.3%, GEOTHERMAL 0.3%
+   sulfur    = (none)
+
+== SULFUR ON THE FIVE VOLCANIC WORLDS (the GEOTHERMAL path G1 re-orders)
+   (seed=0, system_0002_planet_00)  sulfurCols=0 (0.0000)  
+      roleShare = PRIMARY_SURFACE 83.3%, MOUNTAIN 16.7%, GEOTHERMAL 0.0%
+   (seed=0, system_0004_planet_00)  sulfurCols=156 (0.0156)  us.sulfurstone@GEOTHERMAL 1.6%
+      roleShare = PRIMARY_SURFACE 46.4%, GEOTHERMAL 35.8%, MOUNTAIN 17.8%
+   (seed=0, system_0006_planet_01)  sulfurCols=0 (0.0000)  
+      roleShare = PRIMARY_SURFACE 54.0%, GEOTHERMAL 45.8%, MOUNTAIN 0.2%
+   (seed=0, system_0011_planet_02)  sulfurCols=0 (0.0000)  
+      roleShare = PRIMARY_SURFACE 54.9%, GEOTHERMAL 39.1%, MOUNTAIN 6.0%
+   (seed=0, system_0014_planet_02)  sulfurCols=246 (0.0246)  us.sulfurstone@GEOTHERMAL 2.5%
+      roleShare = PRIMARY_SURFACE 48.8%, GEOTHERMAL 45.5%, MOUNTAIN 5.6%

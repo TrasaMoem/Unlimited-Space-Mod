@@ -26,4 +26,13 @@ public final class DiagHMeasurementHarnessAccess {
     public static PlanetWorldgenProfile profileOf(int system, int orbit, long seed) {
         return ActCRealWorlds.profileOf(system, orbit, seed);
     }
+
+    /**
+     * The real production variant tables of a real world — the same set the chunk generator resolves
+     * once per world, so a measurement reads the game's own candidate pools.
+     */
+    public static com.modscreating.unlimitedspace.core.worldgen.materials.MaterialVariantField[]
+            tablesFor(PlanetWorldgenProfile profile) {
+        return ActCRealWorlds.tablesFor(profile);
+    }
 }

@@ -1,0 +1,13 @@
+### ACT-G G0a VOLCANIC RESIDUAL system_0002_planet_00 (measured, label=before)
+world (seed=0, system_0002_planet_00)  surface=SOLID_VOLCANIC
+   CONSUMER roleShare   = PRIMARY_SURFACE 83.3%, MOUNTAIN 16.7%, GEOTHERMAL 0.0%
+   FINAL   blockShare  = us.cinderstone 61.8%, van.basalt 21.0%, us.astral_basalt 8.8%, van.blackstone 4.6%, van.stone 3.1%, van.terracotta 0.7%, van.sandstone 0.0%
+   FINAL   familyShare = VOLCANIC_ASH 61.8%, VOLCANIC_DARK 25.6%, DARK_ROCK 8.8%, ROCK 3.8%
+   FINAL   largestComponentShare = 0.6104  components=989
+
+   LARGEST COMPONENT valueIndex=2  cells=6104  (0.6104 of the surface)
+   its blockShare    = us.cinderstone 95.3%, van.stone 4.7%, van.basalt 0.0%
+   its roleShare     = PRIMARY_SURFACE 95.3%, MOUNTAIN 4.7%, GEOTHERMAL 0.0%
+   its macroGeology  = CRATER 37.4%, MOUNTAIN 23.8%, CANYON 17.1%, PLAINS 14.9%, BASIN 6.8%
+   its biomeShare    = dune_sea 50.3%, arid_rock 27.1%, rocky_highland 22.7%
+   its categoryShare = DUSTY 82.5%, ROCKY 17.5%

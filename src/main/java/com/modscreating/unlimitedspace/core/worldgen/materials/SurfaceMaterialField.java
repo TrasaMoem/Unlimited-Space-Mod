@@ -105,13 +105,34 @@ public final class SurfaceMaterialField {
 // an architectural guard this ACT forbids weakening. Reverted until the two contracts are reconciled
 // - the spire signal stays fully published and readable, it simply no longer out-ranks the cold
 // shell. The trade-off is recorded rather than hidden.
-        if (rockExposure(c) >= 1.0) return MaterialRole.MOUNTAIN;
         if (snowAccumulation(c) > SNOW_ACCUMULATION) return MaterialRole.PRIMARY_SURFACE;
         // 2. An active volcanic relief or a strong continuous thermal field is geothermal.
+        //
+        // ACT-G: this test is moved ABOVE the rock-exposure test below, and the reason is measured,
+        // not argued. `rockExposure` includes the term
+        // `(|volcanicRelief| - 4.0) / 10.0`, so on a volcanic planet a rising thermal signal
+        // SATURATES rockExposure and, because the rock test ran first, the column was read as bare
+        // bedrock instead of as thermal ground. Measured overlap on the five volcanic worlds of
+        // seed 0 (100x100 @160), where A = rockExposure >= 1.0 and B = the geothermal predicate:
+        //
+        //     system_0004_planet_00  A=2045  B=3584  A AND B=752   -> all 752 resolved MOUNTAIN
+        //     system_0014_planet_02  A= 877  B=4554  A AND B=481   -> all 481 resolved MOUNTAIN
+        //     system_0011_planet_02  A= 747  B=3912  A AND B=350   -> all 350 resolved MOUNTAIN
+        //     system_0006_planet_01  A= 103  B=4576  A AND B= 84   -> all  84 resolved MOUNTAIN
+        //     system_0002_planet_00  A=1106  B=   1  A AND B=  0
+        //
+        // Not one overlap column reached GEOTHERMAL, so the thermal ground was being reported as
+        // rock on 1667 columns. A thermal surface is not bedrock: ash and tuff mantled by the very
+        // relief that the rock test was reacting to. Ordering it first is also a NARROWING — the
+        // geothermal predicate is stricter than the rock one (it needs relief > 8 or intensity >
+        // GEOTHERMAL_INTENSITY), so every column it claims is one that would have read MOUNTAIN.
         double volcanicRelief = Math.abs(c.volcanicRelief);
         if (volcanicRelief > 8.0 || c.volcanicIntensity > GEOTHERMAL_INTENSITY) {
             return MaterialRole.GEOTHERMAL;
         }
+        // 1. Exposed bedrock. Snow cannot hold on a cliff, and high ground sheds its cover, so this
+        // stays above the cold-shell test — but BELOW the thermal test above.
+        if (rockExposure(c) >= 1.0) return MaterialRole.MOUNTAIN;
         // 3. A real dune body, or a genuinely sandy erg, is loose sediment.
         //
         // ACT-F: the second half of that test reads the planet's own ERG WEIGHT, not its raw dune

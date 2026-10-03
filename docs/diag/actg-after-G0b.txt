@@ -1,0 +1,12 @@
+### ACT-G G0b ROCKY RESIDUAL system_0001_p00 (measured, label=before)
+world (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  type=BARREN
+   PRODUCER duneWeight=0.6365  ergWeight=0.2546  identityFactor=0.4000
+
+   CONSUMER SEDIMENT role = 2371  (0.2371)
+   branches: duneBody=2371  erg+dry=0  lakeMask=0  riverMask=0  other=0  sum=2371
+
+   CONSUMER SANDY category = 728  (0.0728)
+   category branches: duneBody=728  erg+dry=0  other=0
+   of the SANDY columns, roleShare = SEDIMENT 100.0%
+   of the SANDY columns, SEDIMENT role = 728  (1.0000)
+   of the SANDY columns, macroGeology = CRATER 57.0%, PLAINS 19.8%, MOUNTAIN 12.6%, BASIN 10.6%
