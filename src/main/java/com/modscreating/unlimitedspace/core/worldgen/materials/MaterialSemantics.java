@@ -334,13 +334,32 @@ public final class MaterialSemantics {
         }
         return switch (surface) {
             case SOLID_DESERT -> 1.0;
-            case SOLID_VOLCANIC -> 0.30;
+            // A volcanic edifice carries NO erg at all, so the factor is zero and the whole dune
+            // branch is closed. This is the same statement the previous ad-hoc
+            // `!volcanicIdentity` flag made — ACT-C ITEM 1b — and it must stay closed for BOTH
+            // halves of the test (the dune BODY and the dune TENDENCY): removing the flag had
+            // reopened `|duneRelief| > 3.0` and broke ActCRealWorldIdentityTest.
+            case SOLID_VOLCANIC -> 0.0;
+            // These classes really are dry: a yardang or a bare deflation flat is legitimate
+            // geology, so the relief stays and only the ERG reading is weakened.
             case SOLID_ROCKY -> 0.40;
             case SOLID_ICE -> 0.35;
             case OCEANIC -> 0.35;
             // A gas giant has no surface at all; nothing there can be an erg.
             case GASEOUS -> 0.0;
         };
+    }
+
+    /**
+     * True when this planet's own surface class can host an erg at all.
+     *
+     * <p>This is the ONE gate both consumers read, and it covers BOTH halves of the dune test —
+     * the measured dune body and the planetary tendency. Gating only the tendency was measured to
+     * reopen the body half on a volcanic world (SANDY 0 -> 25 columns on
+     * {@code SOLID_VOLCANIC system_0004_planet_00}).
+     */
+    public static boolean canHostErg(PlanetSurface surface) {
+        return duneIdentityFactor(surface) > 0.0;
     }
 
     /**

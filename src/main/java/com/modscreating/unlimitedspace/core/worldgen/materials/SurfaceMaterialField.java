@@ -121,9 +121,12 @@ public final class SurfaceMaterialField {
         // identity factor lives in MaterialSemantics.duneIdentityFactor, keyed on the planet's own
         // PlanetSurface, which is the same authority mayLeadSediment and classifySurface already
         // read; a DESERT reads 1.0 and is untouched.
+        com.modscreating.unlimitedspace.core.planets.PlanetSurface ergSurface =
+                character == null || character.profile() == null ? null : character.profile().surface();
         double erg = character == null ? 0.0 : MaterialSemantics.ergWeight(character.duneWeight(),
-                character.profile() == null ? null : character.profile().surface());
-        if (Math.abs(c.duneRelief) > 3.0 || (erg > 0.5 && c.humidity01 < 0.35)) {
+                ergSurface);
+        if (MaterialSemantics.canHostErg(ergSurface)
+                && (Math.abs(c.duneRelief) > 3.0 || (erg > 0.5 && c.humidity01 < 0.35))) {
             return MaterialRole.SEDIMENT;
         }
         // 4. A real lake or river bed is sediment, not soil.

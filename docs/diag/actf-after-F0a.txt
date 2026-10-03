@@ -2,14 +2,14 @@
 grid 100x100 step 160  seed 0
 
 == (seed=0, system_0002_planet_00)  surface=SOLID_VOLCANIC  type=VOLCANIC  amplitude=6.3463
-   PRODUCER duneWeight=0.6520  ergWeight(identity-scaled)=0.1956  aridWeight=0.7546  sedimentWeight=0.3909
+   PRODUCER duneWeight=0.6520  ergWeight(identity-scaled)=0.0000  aridWeight=0.7546  sedimentWeight=0.3909
    PRODUCER |duneRelief|>3.0 = 3 (0.0003)   duneRelief!=0 = 6943 (0.6943)
-   CONSUMER SANDY = 3 (0.0003)
-   CONSUMER SEDIMENT role = 3 (0.0003)
-   CONSUMER SEDIMENT branches: duneBody=3  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=3
-   CONSUMER roleShare = PRIMARY_SURFACE 83.3%, MOUNTAIN 16.7%, SEDIMENT 0.0%, GEOTHERMAL 0.0%
-   FINAL blockShare = us.cinderstone 61.9%, van.basalt 20.9%, us.astral_basalt 8.8%, van.blackstone 4.6%, van.stone 3.1%, van.terracotta 0.7%, van.sandstone 0.0%
-   FINAL largestComponentShare = 0.6102 (components=992)
+   CONSUMER SANDY = 0 (0.0000)
+   CONSUMER SEDIMENT role = 0 (0.0000)
+   CONSUMER SEDIMENT branches: duneBody=0  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=0
+   CONSUMER roleShare = PRIMARY_SURFACE 83.3%, MOUNTAIN 16.7%, GEOTHERMAL 0.0%
+   FINAL blockShare = us.cinderstone 61.8%, van.basalt 21.0%, us.astral_basalt 8.8%, van.blackstone 4.6%, van.stone 3.1%, van.terracotta 0.7%, van.sandstone 0.0%
+   FINAL largestComponentShare = 0.6104 (components=989)
 
 == (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  type=BARREN  amplitude=13.0190
    PRODUCER duneWeight=0.6365  ergWeight(identity-scaled)=0.2546  aridWeight=0.8673  sedimentWeight=0.6202
@@ -32,14 +32,14 @@ grid 100x100 step 160  seed 0
    FINAL largestComponentShare = 0.1854 (components=792)
 
 == (seed=0, system_0004_planet_00)  surface=SOLID_VOLCANIC  type=VOLCANIC  amplitude=18.6699
-   PRODUCER duneWeight=0.6068  ergWeight(identity-scaled)=0.1820  aridWeight=0.8698  sedimentWeight=0.2274
+   PRODUCER duneWeight=0.6068  ergWeight(identity-scaled)=0.0000  aridWeight=0.8698  sedimentWeight=0.2274
    PRODUCER |duneRelief|>3.0 = 30 (0.0030)   duneRelief!=0 = 5660 (0.5660)
-   CONSUMER SANDY = 25 (0.0025)
-   CONSUMER SEDIMENT role = 16 (0.0016)
-   CONSUMER SEDIMENT branches: duneBody=16  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=16
-   CONSUMER roleShare = PRIMARY_SURFACE 46.2%, GEOTHERMAL 28.3%, MOUNTAIN 25.3%, SEDIMENT 0.2%
-   FINAL blockShare = van.basalt 30.9%, us.cinderstone 28.0%, us.ember_basalt 24.0%, van.stone 9.2%, van.tuff 4.1%, us.astral_basalt 1.7%, us.sulfurstone 1.2%, van.blackstone 0.9%, van.magma 0.0%
-   FINAL largestComponentShare = 0.0600 (components=1272)
+   CONSUMER SANDY = 0 (0.0000)
+   CONSUMER SEDIMENT role = 0 (0.0000)
+   CONSUMER SEDIMENT branches: duneBody=0  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=0
+   CONSUMER roleShare = PRIMARY_SURFACE 46.4%, GEOTHERMAL 28.3%, MOUNTAIN 25.3%
+   FINAL blockShare = van.basalt 30.9%, us.cinderstone 27.9%, us.ember_basalt 24.1%, van.stone 9.2%, van.tuff 4.1%, us.astral_basalt 1.7%, us.sulfurstone 1.2%, van.blackstone 0.9%, van.magma 0.0%
+   FINAL largestComponentShare = 0.0600 (components=1255)
 
 == (seed=0, system_0000_planet_00)  surface=SOLID_ROCKY  type=ROCKY  amplitude=24.3439
    PRODUCER duneWeight=0.6031  ergWeight(identity-scaled)=0.2412  aridWeight=0.8804  sedimentWeight=0.3031

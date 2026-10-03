@@ -561,7 +561,8 @@ public final class V3ColumnSampler {
         // so this branch no longer needs a per-class special case — and it cannot drift away from
         // the role layer, which reads the same factor. A DESERT reads 1.0 and is unchanged.
         double erg = MaterialSemantics.ergWeight(duneWeight, surface);
-        if (Math.abs(duneRelief) > 3.0 || (erg > 0.45 && humidity01 < 0.35)) {
+        if (MaterialSemantics.canHostErg(surface)
+                && (Math.abs(duneRelief) > 3.0 || (erg > 0.45 && humidity01 < 0.35))) {
             return com.modscreating.unlimitedspace.core.worldgen.surface.SurfaceCategory.SANDY;
         }
         if (humidity01 < 0.30) {

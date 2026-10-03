@@ -112,15 +112,20 @@ class ActFDuneIdentityScopeTest {
     @Test
     void theIdentityFactorIsOneAuthorityAndNeverInvertsTheClasses() {
         double desert = MaterialSemantics.duneIdentityFactor(PlanetSurface.SOLID_DESERT);
-        for (PlanetSurface s : new PlanetSurface[]{PlanetSurface.SOLID_VOLCANIC,
-                PlanetSurface.SOLID_ROCKY, PlanetSurface.SOLID_ICE, PlanetSurface.OCEANIC}) {
+        // A volcanic edifice hosts no erg at all, so its branch is CLOSED (not merely weakened).
+        assertTrue(!MaterialSemantics.canHostErg(PlanetSurface.SOLID_VOLCANIC),
+                "a volcanic edifice must not host an erg — measured: removing the previous"
+                        + " `!volcanicIdentity` guard reopened SANDY on system_0004_planet_00");
+        assertTrue(!MaterialSemantics.canHostErg(PlanetSurface.GASEOUS),
+                "a gas giant has no surface at all");
+        for (PlanetSurface s : new PlanetSurface[]{PlanetSurface.SOLID_ROCKY,
+                PlanetSurface.SOLID_ICE, PlanetSurface.OCEANIC}) {
             assertTrue(MaterialSemantics.duneIdentityFactor(s) < desert,
                     s + " must be weakened relative to a desert");
             assertTrue(MaterialSemantics.duneIdentityFactor(s) > 0.0,
                     s + " must keep some dune relief — only the ERG reading is taken away");
         }
-        // A gas giant has no surface at all: nothing an erg could sit on.
-        assertTrue(MaterialSemantics.duneIdentityFactor(PlanetSurface.GASEOUS) == 0.0);
+        assertTrue(MaterialSemantics.duneIdentityFactor(PlanetSurface.SOLID_DESERT) == desert);
         // ergWeight is monotone and never adds signal.
         for (PlanetSurface s : PlanetSurface.values()) {
             assertTrue(MaterialSemantics.ergWeight(0.7, s) <= 0.7, s + ": scaling must not add signal");
