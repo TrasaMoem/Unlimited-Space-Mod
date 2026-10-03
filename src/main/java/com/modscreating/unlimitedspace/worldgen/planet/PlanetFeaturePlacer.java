@@ -14,6 +14,7 @@ import com.modscreating.unlimitedspace.core.worldgen.fluids.PlanetFluidProfile;
 import com.modscreating.unlimitedspace.core.worldgen.fluids.WaterPhaseModel;
 import com.modscreating.unlimitedspace.core.worldgen.geology.GeologicalProvince;
 import com.modscreating.unlimitedspace.core.worldgen.geology.GeologicalProvinceContext;
+import com.modscreating.unlimitedspace.core.worldgen.hydrology.HydrologyColumnGate;
 import com.modscreating.unlimitedspace.core.worldgen.geology.PlanetGeologyProfile;
 import com.modscreating.unlimitedspace.core.worldgen.resources.PlanetResource;
 import com.modscreating.unlimitedspace.core.worldgen.resources.PlanetResourceSelector;
@@ -160,17 +161,18 @@ final class PlanetFeaturePlacer {
 
     /**
      * ACT STAGE 4.1 — the continuous mask above which a column is a genuine river channel or lake
-     * basin rather than ordinary ground.
+     * basin rather than ordinary ground, and the deepest standing body it may carve.
      *
-     * <p>Measured on the real drainage solution of a warm wet world: riverMask exceeds 0.02 on
-     * ~4.8% of columns and lakeMask on ~6.5%, with the trunk courses reaching 1.0. A floor of 0.02
-     * therefore keeps every real watercourse and every real basin while leaving ~93% of the
-     * surface untouched — it cannot turn the world into water.
+     * <p>ACT-F F2: both constants now LIVE in {@link HydrologyColumnGate} together with the pure
+     * gate / depth arithmetic, and this class reads them from there. The values are unchanged — the
+     * extraction moved the authority so the plain JUnit lane can measure the decision without a
+     * Minecraft classpath, and so "the test and the game agree" is structural.
      */
-    private static final double HYDROLOGY_BLOCK_MASK = 0.02;
+    private static final double HYDROLOGY_BLOCK_MASK = HydrologyColumnGate.HYDROLOGY_BLOCK_MASK;
 
     /** Deepest standing body the ordinary hydrology may carve, in blocks (a basin, not a sea). */
-    private static final int HYDROLOGY_MAX_DEPTH_BLOCKS = 5;
+    private static final int HYDROLOGY_MAX_DEPTH_BLOCKS =
+            HydrologyColumnGate.HYDROLOGY_MAX_DEPTH_BLOCKS;
 
     /**
      * ACT STAGE 4.1 — ORDINARY HYDROLOGY: rivers and lake basins as standing water blocks.
@@ -212,10 +214,13 @@ final class PlanetFeaturePlacer {
                 int bz = minBZ + lz;
                 WorldgenColumnSample col = g.v3Column(bx, bz);
                 if (col == null) continue;
-                double mask = Math.max(col.riverMask, col.lakeMask);
-                if (mask < HYDROLOGY_BLOCK_MASK) continue;      // not a channel, not a basin
+                // ACT-F F2: the gate, the depth and the block span are the pure production
+                // arithmetic in HydrologyColumnGate; only the fluid resolution and the write stay
+                // here. Same conditions, same order, same values.
                 int h = g.surfaceHeight(bx, bz, chunk);
-                if (h <= sea || h > worldCeil) continue;          // the sea owns the low ground
+                HydrologyColumnGate.Column body = HydrologyColumnGate.columnFor(
+                        col.riverMask, col.lakeMask, h, sea, worldFloor, worldCeil);
+                if (body == null) continue;             // not a channel, not a basin, or sea owns it
 
                 GeologicalProvinceContext colCtx = g.columnContext(bx, bz, chunk);
                 BlockState fluid = g.fluidForColumn(colCtx == null ? null : colCtx.province(),
@@ -223,10 +228,9 @@ final class PlanetFeaturePlacer {
                 if (fluid == null || fluid.isAir()) continue;
 
                 // Depth grows with the mask: a small channel is shallow, a real basin is deeper.
-                int depth = 1 + (int) Math.floor(mask * HYDROLOGY_MAX_DEPTH_BLOCKS);
-                int liquidTop = Math.min(h, worldCeil);
-                int floor = liquidTop - depth;
-                if (floor < worldFloor) floor = worldFloor;
+                int depth = body.depth();
+                int liquidTop = body.top();
+                int floor = body.floor();
                 BlockPos floorPos = new BlockPos(bx, floor, bz);
                 if (chunk.getBlockState(floorPos).isAir()) continue;   // no support => no liquid
                 for (int y = floor + 1; y <= liquidTop; y++) {

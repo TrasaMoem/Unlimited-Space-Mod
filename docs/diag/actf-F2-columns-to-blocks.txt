@@ -1,0 +1,17 @@
+### ACT-F F2/F3b COLUMN -> BLOCKS TABLE (measured, current tree)
+grid 100x100 step 160  seed 403244903253430305
+worldFloor=-63 worldCeil=382
+
+== (seed=403244903253430305, system_0014_planet_01)  surface=SOLID_ROCKY  sea=74
+   columns mask == 0            : 9196  -> blocks 0
+   columns mask > 0 but no body: 752  (below the 0.02 gate or at/below sea)
+   columns with a standing body: 52   liquid blocks = 53
+   depth histogram:  depth=1 -> 51; depth=2 -> 1;
+   NOTE: the setBlockState write itself is NOT MEASURED here — it needs a live ChunkAccess; this is the complete pre-write decision table.
+
+== (seed=403244903253430305, system_0034_planet_00)  surface=SOLID_ROCKY  sea=41
+   columns mask == 0            : 9135  -> blocks 0
+   columns mask > 0 but no body: 849  (below the 0.02 gate or at/below sea)
+   columns with a standing body: 16   liquid blocks = 19
+   depth histogram:  depth=1 -> 13; depth=2 -> 3;
+   NOTE: the setBlockState write itself is NOT MEASURED here — it needs a live ChunkAccess; this is the complete pre-write decision table.
