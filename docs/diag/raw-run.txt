@@ -1,15 +1,19 @@
-### P6 ROCKY system_0001_p00 seed 0 (measured, current tree)
-surface=SOLID_ROCKY  type=BARREN  amplitude=13.0190  baseHeight=42.7341  seaLevel=37.4392
+### P3A WATER ABLATION (measured, current tree)
+REACHABILITY PROBE of production PlanetFeaturePlacer.applyHydrologyWater:
+   NOT REACHABLE from the JUnit lane: java.lang.NoClassDefFoundError: net/minecraft/world/level/LevelHeightAccessor
+   cause: java.lang.ClassNotFoundException: net.minecraft.world.level.LevelHeightAccessor
+   => the setBlockState stage is NOT MEASURED, reason printed above
 
-== ROCKY  (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  type=BARREN
-   surfaceCategoryShare = ROCKY 78.5%, FROZEN 13.5%, SANDY 8.0%
-   blockShare          = van.stone 38.5%, van.basalt 26.6%, van.terracotta 16.6%, van.sandstone 11.4%, van.calcite 4.7%, us.astral_basalt 2.2%, van.tuff 0.1%
-   familyShare         = ROCK 71.1%, VOLCANIC_DARK 26.6%, DARK_ROCK 2.2%, VOLCANIC_ASH 0.1%
-   roleShare           = PRIMARY_SURFACE 70.0%, SEDIMENT 27.6%, MOUNTAIN 2.4%, GEOTHERMAL 0.1%
-   largestComponentShare = 0.0880  (components=1796, distinctVariants=5)
+column-level decision of the production gate, gate = 0.02
 
-   SANDY columns = 795  (0.0795)
-   SANDY blockShare    = van.terracotta 63.1%, van.sandstone 36.9%
-   SANDY roleShare     = SEDIMENT 100.0%
-   SANDY biomeShare    = tundra 76.5%, rocky_highland 22.8%, alpine_snow 0.8%
-   SANDY macroGeology  = CRATER 57.0%, PLAINS 18.1%, BASIN 13.3%, MOUNTAIN 11.6%
+== (seed=403244903253430305, system_0014_planet_01)  sea=74  columns=10000
+   max(river,lake) >= gate AND height > sea : 52   (0.0052)  <- standing-liquid candidates
+   max(river,lake) == 0                      : 9196   (0.9196)  -> 0 standing liquid by the gate
+   0 < max(river,lake) < gate (not a channel) : 8   (0.0008)
+   mask >= gate but height <= sea (sea owns) : 744   (0.0744)
+
+== (seed=403244903253430305, system_0034_planet_00)  sea=41  columns=10000
+   max(river,lake) >= gate AND height > sea : 16   (0.0016)  <- standing-liquid candidates
+   max(river,lake) == 0                      : 9135   (0.9135)  -> 0 standing liquid by the gate
+   0 < max(river,lake) < gate (not a channel) : 74   (0.0074)
+   mask >= gate but height <= sea (sea owns) : 775   (0.0775)
