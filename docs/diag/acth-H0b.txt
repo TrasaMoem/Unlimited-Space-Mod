@@ -1,0 +1,32 @@
+### ACT-H H0b rocky-2 CHANNEL DECOMPOSITION (measured)
+world=rocky-2  seed=0x3902ef  surface=SOLID_ROCKY  columns=6000
+
+median(rockExposure)=0.0308
+
+-- LOW half n=2958  rock-family=2585 (0.8739)  nonRock=373
+   dominant rockExposure term = slope 98.6%, elevation01 1.4%, volcanicRelief 0.0%
+   snowAccumulation band       = <=0.10 70.6%, 0.10..0.30 29.4%
+   mean snowAccumulation       = 0.0500
+   mean temperature01          = 0.4411
+
+-- HIGH half n=3042  rock-family=2401 (0.7893)  nonRock=641
+   dominant rockExposure term = slope 55.6%, elevation01 44.0%, volcanicRelief 0.5%
+   snowAccumulation band       = <=0.10 71.1%, 0.10..0.30 28.8%, 0.30..0.55 0.1%
+   mean snowAccumulation       = 0.0592
+   mean temperature01          = 0.4325
+
+== VERDICT INPUT: does 'cold interferes in rocky' hold?
+   snowAccumulation>0.55 share  low=0.0000  high=0.0000
+   mean snowAccumulation  low=0.0500  high=0.0592
+   mean temperature01    low=0.4411  high=0.4325  (profile temp01=0.4500)
+   mean slope             low=0.0000  high=0.1150
+   mean |glacialRelief|   low=0.0000  high=0.0000
+
+-- HIGH half: the NON rock-family columns, by material
+   van.snow 63.8%, us.frost_soil 34.8%, van.tuff 1.4%
+-- HIGH half: the NON rock-family columns, by role
+   SOIL 98.6%, GEOTHERMAL 1.4%
+-- HIGH half: the NON rock-family columns, by roleAt branch
+   6:organic->SOIL 98.6%, 2:geothermal->GEOTHERMAL 1.4%
+-- HIGH half: ALL columns by role
+   PRIMARY_SURFACE 42.3%, SEDIMENT 30.5%, SOIL 20.8%, MOUNTAIN 6.1%, GEOTHERMAL 0.4%

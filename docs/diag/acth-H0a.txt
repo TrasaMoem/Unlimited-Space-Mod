@@ -1,0 +1,49 @@
+### ACT-H H0a FULL CORRELATION MAP (measured, no abort)
+twenty synthetic worlds, seeds and grid identical to MaterialSemanticDistributionTest.familyLevelCorrelationsHold
+SATURATED threshold = 0.999  columns per world = 6000
+
+== FULL TABLE: every world, in the order the test would have visited them
+correlation                                    world           low     high    verdict
+DESERT sedimentShare -> sand/sediment          desert-1     0.0000   0.9562       PASS
+DESERT sedimentShare -> sand/sediment          desert-2     0.0000   0.9992       PASS
+DESERT sedimentShare -> sand/sediment          desert-3     0.0000   0.9972       PASS
+DESERT sedimentShare -> sand/sediment          desert-4     0.0000   0.9918       PASS
+DESERT sedimentShare -> sand/sediment          desert-5     0.0000   0.9428       PASS
+VOLCANIC volcanicIntensity -> dark/ash         volcanic-1   1.0000   1.0000 PASS (saturated)
+VOLCANIC volcanicIntensity -> dark/ash         volcanic-2   0.9423   0.9817       PASS
+VOLCANIC volcanicIntensity -> dark/ash         volcanic-3   0.9980   1.0000       PASS
+VOLCANIC volcanicIntensity -> dark/ash         volcanic-4   0.9830   0.9990       PASS
+VOLCANIC volcanicIntensity -> dark/ash         volcanic-5   0.9770   1.0000       PASS
+ICE snowAccumulation -> snow-family share does not fall ice-1        0.9980   1.0000       PASS
+ICE rockExposure -> rock-family share rises    ice-1        0.0037   0.0537       PASS
+ICE snowAccumulation -> snow-family share does not fall ice-2        0.9953   1.0000       PASS
+ICE rockExposure -> rock-family share rises    ice-2        0.0060   0.1880       PASS
+ICE snowAccumulation -> snow-family share does not fall ice-3        0.9943   1.0000       PASS
+ICE rockExposure -> rock-family share rises    ice-3        0.0040   0.1385       PASS
+ICE snowAccumulation -> snow-family share does not fall ice-4        0.9920   1.0000       PASS
+ICE rockExposure -> rock-family share rises    ice-4        0.0040   0.2593       PASS
+ICE snowAccumulation -> snow-family share does not fall ice-5        0.9983   1.0000       PASS
+ICE rockExposure -> rock-family share rises    ice-5        0.0057   0.0200       PASS
+ROCKY rockExposure -> rock-family dominance    rocky-1      0.0000   0.9993       PASS
+ROCKY rockExposure -> rock-family dominance    rocky-2      0.8739   0.7893        RED
+ROCKY rockExposure -> rock-family dominance    rocky-3      1.0000   0.9970 RED (saturated)
+ROCKY rockExposure -> rock-family dominance    rocky-4      0.8260   0.9340       PASS
+ROCKY rockExposure -> rock-family dominance    rocky-5      0.0000   0.9977       PASS
+
+== RED WORLDS: 2 of 25
+
+-- RED ROCKY rockExposure -> rock-family dominance  world=rocky-2  seed=0x3902ef
+   low=0.8739 (2585/2958)   high=0.7893 (2401/3042)
+   min(low,high)=0.7893   SATURATED=0.999   headroom in low half=0.1261
+   OUTSIDE family, LOW  half = van.snow[FROZEN_SNOW] 6.5%, us.frost_soil[FROZEN_SNOW] 6.1%
+   OUTSIDE family, HIGH half = van.snow[FROZEN_SNOW] 13.4%, us.frost_soil[FROZEN_SNOW] 7.3%, van.tuff[VOLCANIC_ASH] 0.3%
+   HIGH roleShare = PRIMARY_SURFACE 42.3%, SEDIMENT 30.5%, SOIL 20.8%, MOUNTAIN 6.1%, GEOTHERMAL 0.4%
+   HIGH blockShare = van.stone[ROCK] 27.5%, van.basalt[VOLCANIC_DARK] 19.4%, van.sandstone[ROCK] 18.6%, van.snow[FROZEN_SNOW] 13.4%, van.terracotta[ROCK] 12.3%, us.frost_soil[FROZEN_SNOW] 7.3%
+
+-- RED ROCKY rockExposure -> rock-family dominance  world=rocky-3  seed=0x3921de
+   low=1.0000 (2021/2021)   high=0.9970 (3967/3979)
+   min(low,high)=0.9970   SATURATED=0.999   headroom in low half=0.0000
+   OUTSIDE family, LOW  half = 
+   OUTSIDE family, HIGH half = van.tuff[VOLCANIC_ASH] 0.3%
+   HIGH roleShare = PRIMARY_SURFACE 45.4%, SEDIMENT 33.0%, MOUNTAIN 21.2%, GEOTHERMAL 0.4%
+   HIGH blockShare = van.stone[ROCK] 36.5%, van.basalt[VOLCANIC_DARK] 27.2%, van.terracotta[ROCK] 17.3%, van.sandstone[ROCK] 17.0%, us.astral_basalt[DARK_ROCK] 1.4%, van.tuff[VOLCANIC_ASH] 0.3%
