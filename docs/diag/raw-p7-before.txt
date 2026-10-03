@@ -1,0 +1,59 @@
+### P7 MATERIAL HISTOGRAMS (measured, current tree)
+label = run
+2 worlds per family, first two by canonical order, seed 0, grid 100x100 step 160
+
+== P7/SOLID_ROCKY  (seed=0, system_0000_planet_00)  surface=SOLID_ROCKY  type=ROCKY
+   surfaceCategoryShare = ROCKY 83.5%, CRYSTALLINE 16.5%
+   blockShare          = van.stone 43.9%, van.terracotta 28.4%, us.astral_basalt 6.6%, us.crystalstone 5.6%, van.gravel 4.8%, van.sandstone 4.6%, van.calcite 3.0%, us.prismstone 2.4%, van.amethyst 0.7%, us.luminite_rock 0.1%
+   familyShare         = ROCK 79.8%, CRYSTALLINE 8.7%, DARK_ROCK 6.6%, SEDIMENT 4.8%
+   roleShare           = PRIMARY_SURFACE 45.7%, SEDIMENT 37.5%, CRYSTAL 8.7%, MOUNTAIN 8.1%, GEOTHERMAL 0.1%
+   largestComponentShare = 0.7675  (components=638, distinctVariants=4)
+
+== P7/SOLID_ROCKY  (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  type=BARREN
+   surfaceCategoryShare = ROCKY 78.5%, FROZEN 13.5%, SANDY 8.0%
+   blockShare          = van.stone 38.5%, van.basalt 26.6%, van.terracotta 16.6%, van.sandstone 11.4%, van.calcite 4.7%, us.astral_basalt 2.2%, van.tuff 0.1%
+   familyShare         = ROCK 71.1%, VOLCANIC_DARK 26.6%, DARK_ROCK 2.2%, VOLCANIC_ASH 0.1%
+   roleShare           = PRIMARY_SURFACE 70.0%, SEDIMENT 27.6%, MOUNTAIN 2.4%, GEOTHERMAL 0.1%
+   largestComponentShare = 0.0880  (components=1796, distinctVariants=5)
+
+== P7/SOLID_DESERT  (seed=0, system_0002_planet_01)  surface=SOLID_DESERT  type=DESERT
+   surfaceCategoryShare = SANDY 99.9%, ROCKY 0.1%, FROZEN 0.1%
+   blockShare          = van.sand 86.7%, us.red_dust 7.1%, van.red_sand 5.9%, van.basalt 0.1%, van.tuff 0.1%, van.terracotta 0.0%, van.sandstone 0.0%
+   familyShare         = SAND 86.7%, RED_DUST 13.1%, VOLCANIC_DARK 0.1%, VOLCANIC_ASH 0.1%, ROCK 0.0%
+   roleShare           = SEDIMENT 99.8%, GEOTHERMAL 0.1%, MOUNTAIN 0.1%
+   largestComponentShare = 0.8639  (components=494, distinctVariants=5)
+
+== P7/SOLID_DESERT  (seed=0, system_0005_planet_00)  surface=SOLID_DESERT  type=DESERT
+   surfaceCategoryShare = ROCKY 77.5%, SANDY 21.0%, FROZEN 1.5%
+   blockShare          = van.sand 75.5%, van.red_sand 16.5%, us.red_dust 7.9%, van.basalt 0.0%, van.tuff 0.0%
+   familyShare         = SAND 75.5%, RED_DUST 24.5%, VOLCANIC_ASH 0.0%, VOLCANIC_DARK 0.0%
+   roleShare           = PRIMARY_SURFACE 78.7%, SEDIMENT 21.3%, GEOTHERMAL 0.0%
+   largestComponentShare = 0.7467  (components=607, distinctVariants=3)
+
+== P7/SOLID_ICE  (seed=0, system_0000_planet_01)  surface=SOLID_ICE  type=ICE
+   surfaceCategoryShare = FROZEN 83.1%, CRYSTALLINE 16.8%, ROCKY 0.0%
+   blockShare          = us.frost_soil 83.3%, us.crystalstone 13.2%, us.prismstone 2.0%, van.amethyst 1.6%, van.stone 0.0%
+   familyShare         = FROZEN_SNOW 83.3%, CRYSTALLINE 16.7%, ROCK 0.0%
+   roleShare           = PRIMARY_SURFACE 83.3%, CRYSTAL 16.7%, MOUNTAIN 0.0%
+   largestComponentShare = 0.8467  (components=143, distinctVariants=3)
+
+== P7/SOLID_ICE  (seed=0, system_0000_planet_02)  surface=SOLID_ICE  type=ICE
+   surfaceCategoryShare = FROZEN 83.8%, CRYSTALLINE 15.9%, ROCKY 0.3%
+   blockShare          = us.frost_soil 59.5%, van.packed_ice 26.3%, us.crystalstone 7.6%, us.froststone 2.9%, van.amethyst 2.6%, us.prismstone 0.9%, van.stone 0.1%, us.astral_basalt 0.1%, us.cryoclast 0.1%
+   familyShare         = FROZEN_SNOW 59.5%, FROZEN_ICE 26.3%, CRYSTALLINE 11.1%, FROZEN_ROCK 2.9%, ROCK 0.1%, DARK_ROCK 0.1%
+   roleShare           = PRIMARY_SURFACE 88.2%, CRYSTAL 11.1%, MOUNTAIN 0.6%, GEOTHERMAL 0.1%
+   largestComponentShare = 0.6526  (components=516, distinctVariants=3)
+
+== P7/OCEANIC  (seed=0, system_0012_planet_00)  surface=OCEANIC  type=OCEAN
+   surfaceCategoryShare = ORGANIC 89.9%, FROZEN 4.6%, MUDDY 3.5%, SEDIMENTARY 1.8%, ROCKY 0.3%
+   blockShare          = van.clay 53.5%, van.mud 40.4%, van.grass 2.0%, van.sand 1.8%, us.salt_crust 1.6%, van.stone 0.3%, van.basalt 0.2%, van.tuff 0.2%, van.gravel 0.1%, us.astral_basalt 0.0%
+   familyShare         = ORGANIC 95.8%, SAND 1.8%, SEDIMENT 1.7%, ROCK 0.3%, VOLCANIC_DARK 0.2%, VOLCANIC_ASH 0.2%, DARK_ROCK 0.0%
+   roleShare           = SOIL 97.4%, SEDIMENT 1.9%, MOUNTAIN 0.4%, GEOTHERMAL 0.3%
+   largestComponentShare = 0.3707  (components=615, distinctVariants=4)
+
+== P7/OCEANIC  (seed=0, system_0015_planet_00)  surface=OCEANIC  type=OCEAN
+   surfaceCategoryShare = GLACIAL 89.6%, CRYSTALLINE 10.2%, ROCKY 0.3%
+   blockShare          = van.sand 89.4%, us.crystalstone 7.3%, us.prismstone 1.8%, van.amethyst 1.0%, van.stone 0.3%, van.basalt 0.2%, van.tuff 0.1%, us.astral_basalt 0.0%
+   familyShare         = SAND 89.4%, CRYSTALLINE 10.1%, ROCK 0.3%, VOLCANIC_DARK 0.2%, VOLCANIC_ASH 0.1%, DARK_ROCK 0.0%
+   roleShare           = PRIMARY_SURFACE 89.4%, CRYSTAL 10.1%, MOUNTAIN 0.4%, GEOTHERMAL 0.2%
+   largestComponentShare = 0.9067  (components=128, distinctVariants=3)
