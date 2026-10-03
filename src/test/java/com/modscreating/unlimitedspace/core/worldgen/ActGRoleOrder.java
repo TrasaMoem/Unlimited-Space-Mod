@@ -632,4 +632,85 @@ class ActGRoleOrder {
         }
         flush("G1sparse");
     }
+
+// ------------------------------------------------------------------ G3 rocky-2 correlation
+
+    /**
+     * G3 — the ROCKY half of {@code familyLevelCorrelationsHold} on {@code rocky-2}, measured
+     * directly so the after/before question does not depend on where the test aborts.
+     *
+     * <p>After G1 the VOLCANIC half passes and the test reaches the ROCKY half, where it fails on
+     * {@code rocky-2}. Whether that is a G1 regression or a pre-existing defect that the earlier
+     * abort simply hid is decided by measuring this world with and without G1 — NOT by guessing.
+     * The world and seed mirror {@code MaterialSemanticDistributionTest.rockies()[1]}.
+     */
+    @Test
+    void g3_rocky2RockExposureCorrelation() throws IOException {
+        LINES.clear();
+        out("### ACT-G G3 rocky-2 rockExposure -> rock family (measured, label=" + label() + ")");
+        var phys = new com.modscreating.unlimitedspace.core.worldgen.profile.PlanetPhysicalProfile(
+                0.45, null, 0.30, 0.6, null, 0.15, 0.075, 0.5, 0.65, 0.20, 0.25, 0.50, 0.2, 0.4,
+                0.3, 0.15, 0.35, 0.1, 0.2, 0.5, 0.5, null, PlanetSurface.SOLID_ROCKY);
+        long seed = 0x38E400L + 1 * 7919L;
+        out("world=rocky-2  seed=0x" + Long.toHexString(seed)
+                + "  relief=ROLLING  (mirrors MaterialSemanticDistributionTest.rockies()[1])");
+        MaterialVariantField[] tables = new MaterialVariantField[MaterialRole.values().length];
+        for (MaterialRole role : MaterialRole.values()) {
+            tables[role.ordinal()] = MaterialVariantField.forRole(phys, role, seed, null);
+        }
+        V3ColumnSampler sampler = com.modscreating.unlimitedspace.tools.V3PreviewChannels
+                .samplerFor(seed, phys,
+                        com.modscreating.unlimitedspace.core.worldgen.relief.ReliefArchetype.ROLLING);
+        int n = 6000;
+        double[] expo = new double[n];
+        int[] match = new int[n];
+        String[] roleOf = new String[n];
+        String[] blockOf = new String[n];
+        WorldgenColumnSample col = new WorldgenColumnSample();
+        for (int k = 0; k < n; k++) {
+            int x = (int) ((k * 397L) % 9000L) - 4500;
+            int z = (int) ((k * 641L) % 9000L) - 4500;
+            sampler.sampleColumn(x, z, col);
+            expo[k] = SurfaceMaterialField.rockExposure(col);
+            MaterialRole role = col.materialRole;
+            MaterialVariantField field = role == null ? null : tables[role.ordinal()];
+            PlanetMaterial mat = field == null ? null : field.variant(col, x, z);
+            MaterialSemanticFamily fam = mat == null ? null : MaterialSemantics.familyOf(mat);
+            match[k] = MaterialSemantics.isRockFamily(fam) ? 1 : 0;
+            roleOf[k] = role == null ? "(none)" : role.name();
+            blockOf[k] = mat == null ? "(none)" : mat.id() + "[" + fam + "]";
+        }
+        double[] sorted = expo.clone();
+        java.util.Arrays.sort(sorted);
+        double median = sorted[sorted.length / 2];
+        Map<String, Integer> lowRoles = new TreeMap<>();
+        Map<String, Integer> highRoles = new TreeMap<>();
+        Map<String, Integer> lowBlocks = new TreeMap<>();
+        Map<String, Integer> highBlocks = new TreeMap<>();
+        int lowN = 0, highN = 0, lowM = 0, highM = 0;
+        for (int k = 0; k < n; k++) {
+            if (expo[k] >= median) {
+                highN++;
+                highM += match[k];
+                highRoles.merge(roleOf[k], 1, Integer::sum);
+                highBlocks.merge(blockOf[k], 1, Integer::sum);
+            } else {
+                lowN++;
+                lowM += match[k];
+                lowRoles.merge(roleOf[k], 1, Integer::sum);
+                lowBlocks.merge(blockOf[k], 1, Integer::sum);
+            }
+        }
+        double low = lowN == 0 ? 0.0 : (double) lowM / lowN;
+        double high = highN == 0 ? 0.0 : (double) highM / highN;
+        out("   median(rockExposure)=" + f(median));
+        out("   LOW  n=" + lowN + "  rockFamilyShare=" + f(low));
+        out("   HIGH n=" + highN + "  rockFamilyShare=" + f(high));
+        out("   HIGH > LOW ? " + (high > low));
+        out("   LOW  roleShare = " + pct(lowRoles, lowN));
+        out("   HIGH roleShare = " + pct(highRoles, highN));
+        out("   LOW  blockShare = " + pct(lowBlocks, lowN));
+        out("   HIGH blockShare = " + pct(highBlocks, highN));
+        flush("G3");
+    }
 }
