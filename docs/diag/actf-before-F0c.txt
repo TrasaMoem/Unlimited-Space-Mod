@@ -1,0 +1,9 @@
+### ACT-F F0c VOLCANIC-2 ROLE / TIER PATH (measured, label=before)
+world=volcanic-2  seed=0x3900ef  columns=6000
+   median(volcanicIntensity)=0.2103
+   LOW  n=3000  rockExposure>=1.0 = 176 (0.0587)  van.stone=133
+   HIGH n=3000  rockExposure>=1.0 = 428 (0.1427)  van.stone=182
+   LOW  roleShare = PRIMARY_SURFACE 69.7%, SEDIMENT 20.4%, MOUNTAIN 9.4%, GEOTHERMAL 0.4%
+   HIGH roleShare = GEOTHERMAL 54.1%, PRIMARY_SURFACE 22.5%, MOUNTAIN 15.0%, SEDIMENT 8.4%
+   LOW  blockShare = us.cinderstone 55.9%, us.ember_basalt 31.8%, van.basalt 6.6%, van.stone 4.4%, us.astral_basalt 0.9%, van.blackstone 0.3%, van.tuff 0.1%
+   HIGH blockShare = van.basalt 39.7%, us.cinderstone 32.2%, us.ember_basalt 10.9%, van.tuff 7.8%, van.stone 6.1%, us.sulfurstone 2.6%, us.astral_basalt 0.4%, van.blackstone 0.2%, van.magma 0.1%

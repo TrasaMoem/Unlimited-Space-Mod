@@ -1,0 +1,17 @@
+### ACT-F F0b DUNE RELIEF SHARE, ICE + VOLCANIC (measured, label=before)
+grid 100x100 step 160  seed 0
+duneReliefShare = share of columns with duneRelief != 0
+
+== SOLID_ICE
+   (seed=0, system_0000_planet_01)  duneReliefShare=1.0000  |duneRelief|>3.0=0.0000
+   (seed=0, system_0000_planet_02)  duneReliefShare=1.0000  |duneRelief|>3.0=0.0000
+   (seed=0, system_0000_planet_03)  duneReliefShare=0.9935  |duneRelief|>3.0=0.0000
+   (seed=0, system_0000_planet_04)  duneReliefShare=1.0000  |duneRelief|>3.0=0.0000
+   (seed=0, system_0003_planet_02)  duneReliefShare=0.8093  |duneRelief|>3.0=0.0000
+
+== SOLID_VOLCANIC
+   (seed=0, system_0002_planet_00)  duneReliefShare=0.6943  |duneRelief|>3.0=0.0003
+   (seed=0, system_0004_planet_00)  duneReliefShare=0.5660  |duneRelief|>3.0=0.0030
+   (seed=0, system_0006_planet_01)  duneReliefShare=0.7810  |duneRelief|>3.0=0.3576
+   (seed=0, system_0011_planet_02)  duneReliefShare=0.8088  |duneRelief|>3.0=0.2378
+   (seed=0, system_0014_planet_02)  duneReliefShare=0.7160  |duneRelief|>3.0=0.5032
