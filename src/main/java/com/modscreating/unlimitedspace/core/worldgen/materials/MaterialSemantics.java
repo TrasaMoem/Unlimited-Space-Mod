@@ -295,6 +295,69 @@ public final class MaterialSemantics {
         };
     }
 
+    // ------------------------------------------------------------------ ACT-F: dune identity
+
+    /**
+     * ACT-F — how much of a planet's measured dune tendency may act as an ERG on that planet.
+     *
+     * <h2>What was measured (real worlds, seed 0, 100x100 @160)</h2>
+     * <pre>
+     *   SOLID_VOLCANIC system_0002_planet_00  duneWeight=0.6520
+     *       |duneRelief|&gt;3.0 = 0.03% of columns      <- there is NO erg on this planet
+     *       SEDIMENT role    = 85.91%                 <- elected almost entirely by the
+     *                                                     duneWeight&gt;0.5 &amp;&amp; humidity&lt;0.35 branch
+     *   SOLID_ROCKY    system_0001_p00  duneWeight=0.6365
+     *       SANDY         = 7.95%, 100% SEDIMENT-role terracotta + sandstone
+     * </pre>
+     *
+     * <p>So the leak is NOT in the relief: the dune BODY is essentially absent on those planets
+     * (0.03%), while the dune TENDENCY is high, and the role/category branches keyed on the
+     * tendency were reading that as "this world has an erg". An edifice and a rocky highland are
+     * not ergs — exactly what {@link #mayLeadSediment} already says for {@code SOLID_ROCKY}
+     * ("a rocky world has no erg") and what the {@code classifySurface} dune branch already closed
+     * for {@code SOLID_VOLCANIC} (ACT-C ITEM 1b).
+     *
+     * <h2>Why one factor and not four ad-hoc gates</h2>
+     * The role layer had no identity awareness at all, so the same fix had to be re-derived
+     * per-consumer. This single factor is the ONE place the dune signal is scaled by the planet's
+     * own {@link PlanetSurface} — the same identity authority {@link PlanetAdmissibility} and
+     * {@code classifySurface} already read — so no second classifier is introduced and the relief
+     * producer is left untouched.
+     *
+     * <p>A DESERT is the erg's own world and reads 1.0, so the desert signal is bit-identical.
+     * The weakened classes keep a nonzero value: they are dry, and a real yardang or a bare
+     * deflation flat is legitimate there; only the ERG reading is taken away.
+     */
+    public static double duneIdentityFactor(PlanetSurface surface) {
+        if (surface == null) {
+            return 1.0;
+        }
+        return switch (surface) {
+            case SOLID_DESERT -> 1.0;
+            case SOLID_VOLCANIC -> 0.30;
+            case SOLID_ROCKY -> 0.40;
+            case SOLID_ICE -> 0.35;
+            case OCEANIC -> 0.35;
+            // A gas giant has no surface at all; nothing there can be an erg.
+            case GASEOUS -> 0.0;
+        };
+    }
+
+    /**
+     * The dune tendency this planet may actually spend as an erg: the measured planetary tendency
+     * scaled by {@link #duneIdentityFactor(PlanetSurface)}.
+     *
+     * <p>Every consumer of "is this an erg?" MUST read this, never the raw weight — otherwise the
+     * role layer and the category layer drift apart again, which is the defect this replaces.
+     */
+    public static double ergWeight(double duneWeight, PlanetSurface surface) {
+        if (duneWeight <= 0.0) {
+            return 0.0;
+        }
+        double scaled = duneWeight * duneIdentityFactor(surface);
+        return scaled > 1.0 ? 1.0 : scaled;
+    }
+
     /** The competent-rock families: what an exposed face or a high-relief substrate can be. */
     public static boolean isRockFamily(MaterialSemanticFamily family) {
         if (family == null) return false;

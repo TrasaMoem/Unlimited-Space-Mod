@@ -8,6 +8,7 @@ import com.modscreating.unlimitedspace.core.worldgen.geography.MacroSample;
 import com.modscreating.unlimitedspace.core.worldgen.geology.GeologicalProvince;
 import com.modscreating.unlimitedspace.core.worldgen.geology.GeologicalProvinceMap;
 import com.modscreating.unlimitedspace.core.worldgen.hydrology.HydrologyField;
+import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemantics;
 import com.modscreating.unlimitedspace.core.worldgen.materials.SurfaceMaterialField;
 import com.modscreating.unlimitedspace.core.worldgen.features.FeaturePlacementField;
 import com.modscreating.unlimitedspace.core.worldgen.terrain.TerrainShaper;
@@ -554,9 +555,13 @@ public final class V3ColumnSampler {
         // there (measured duneWeight 0.55..0.75 with humidity < 0.35 on 3 of 5 worlds), but an
         // erg is not the language of an edifice - loose material on a volcanic surface is ejecta,
         // and the thermal / crystalline branches above already own the active ground.
-        boolean volcanicIdentity = surface == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_VOLCANIC;
-        if (!volcanicIdentity
-                && (Math.abs(duneRelief) > 3.0 || (duneWeight > 0.45 && humidity01 < 0.35))) {
+        //
+        // ACT-F: the ad-hoc `volcanicIdentity` flag is replaced by the ONE identity factor. Every
+        // non-DESERT class now carries its own scale (see MaterialSemantics.duneIdentityFactor),
+        // so this branch no longer needs a per-class special case — and it cannot drift away from
+        // the role layer, which reads the same factor. A DESERT reads 1.0 and is unchanged.
+        double erg = MaterialSemantics.ergWeight(duneWeight, surface);
+        if (Math.abs(duneRelief) > 3.0 || (erg > 0.45 && humidity01 < 0.35)) {
             return com.modscreating.unlimitedspace.core.worldgen.surface.SurfaceCategory.SANDY;
         }
         if (humidity01 < 0.30) {

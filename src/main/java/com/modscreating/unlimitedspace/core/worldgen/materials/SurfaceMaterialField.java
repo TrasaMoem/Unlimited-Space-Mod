@@ -113,8 +113,17 @@ public final class SurfaceMaterialField {
             return MaterialRole.GEOTHERMAL;
         }
         // 3. A real dune body, or a genuinely sandy erg, is loose sediment.
-        if (Math.abs(c.duneRelief) > 3.0 || (character != null && character.duneWeight() > 0.5
-                && c.humidity01 < 0.35)) {
+        //
+        // ACT-F: the second half of that test reads the planet's own ERG WEIGHT, not its raw dune
+        // tendency. Measured (seed 0, 100x100 @160): SOLID_VOLCANIC system_0002_planet_00 has
+        // duneWeight 0.6520 but a real dune BODY on only 0.03% of columns, and this branch was
+        // electing SEDIMENT on 85.88% of the surface through it — an edifice is not an erg. The
+        // identity factor lives in MaterialSemantics.duneIdentityFactor, keyed on the planet's own
+        // PlanetSurface, which is the same authority mayLeadSediment and classifySurface already
+        // read; a DESERT reads 1.0 and is untouched.
+        double erg = character == null ? 0.0 : MaterialSemantics.ergWeight(character.duneWeight(),
+                character.profile() == null ? null : character.profile().surface());
+        if (Math.abs(c.duneRelief) > 3.0 || (erg > 0.5 && c.humidity01 < 0.35)) {
             return MaterialRole.SEDIMENT;
         }
         // 4. A real lake or river bed is sediment, not soil.

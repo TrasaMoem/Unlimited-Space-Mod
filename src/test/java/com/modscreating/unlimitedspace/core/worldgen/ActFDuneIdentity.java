@@ -190,9 +190,15 @@ class ActFDuneIdentity {
                 roles.merge(role == null ? "(none)" : role.name(), 1, Integer::sum);
                 if (role == MaterialRole.SEDIMENT) {
                     sedimentRole++;
+                    // roleAt: |duneRelief|>3.0 OR (erg>0.5 && humidity<0.35), then water.
+                    // ACT-F: `erg` is the IDENTITY-SCALED weight; the raw one is printed beside it
+                    // so a before/after diff shows which branch actually moved.
+                    double erg = w == null ? 0.0 : com.modscreating.unlimitedspace.core.worldgen
+                            .materials.MaterialSemantics.ergWeight(w.duneWeight(),
+                                    p.properties().surface());
                     if (Math.abs(col.duneRelief) > 3.0) {
                         sedByDuneBody++;
-                    } else if (w != null && w.duneWeight() > 0.5 && col.humidity01 < 0.35) {
+                    } else if (erg > 0.5 && col.humidity01 < 0.35) {
                         sedByDuneWeight++;
                     } else if (col.lakeMask > 0.30) {
                         sedByLake++;
@@ -220,6 +226,9 @@ class ActFDuneIdentity {
                 + "  type=" + p.properties().type()
                 + "  amplitude=" + f(p.amplitude()));
         out("   PRODUCER duneWeight=" + f(w == null ? 0 : w.duneWeight())
+                + "  ergWeight(identity-scaled)=" + f(w == null ? 0
+                : com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemantics
+                .ergWeight(w.duneWeight(), p.properties().surface()))
                 + "  aridWeight=" + f(w == null ? 0 : w.aridWeight())
                 + "  sedimentWeight=" + f(w == null ? 0 : w.sedimentWeight()));
         out("   PRODUCER |duneRelief|>3.0 = " + duneGt3 + " (" + f(duneGt3 / (double) n) + ")"
