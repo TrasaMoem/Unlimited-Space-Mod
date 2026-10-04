@@ -225,7 +225,8 @@ public final class FinalWorldgenPackage {
      * @return the audit family name, or null when the planet is outside the five audited families
      *         (gas giant / ocean world), which are simply not sampled.
      */
-    private static String familyFor(PlanetWorldgenProfile profile, String dominantBiome) {
+    /** Package-private so TransectMetrics measures with the SAME family authority. */
+    static String familyFor(PlanetWorldgenProfile profile, String dominantBiome) {
         PlanetSurface surface = profile.properties() == null ? null
                 : profile.properties().surface();
         if (surface == null) {
@@ -269,7 +270,8 @@ public final class FinalWorldgenPackage {
         return adm.organicPossible() && adm.liquidWaterPossible();
     }
 
-    private static ReliefArchetype reliefFor(String family) {
+    /** Package-private so TransectMetrics renders with the same relief archetype per family. */
+    static ReliefArchetype reliefFor(String family) {
         return switch (family) {
             case "DESERT" -> ReliefArchetype.CANYONLAND;
             case "VOLCANIC" -> ReliefArchetype.VOLCANIC;
@@ -279,7 +281,8 @@ public final class FinalWorldgenPackage {
         };
     }
 
-    private static V3ColumnSampler samplerFor(PlanetWorldgenProfile profile) {
+    /** Package-private so TransectMetrics builds the identical production sampler. */
+    static V3ColumnSampler samplerFor(PlanetWorldgenProfile profile) {
         PlanetPhysicalProfile phys = profile.geology().physical();
         var provinces = profile.geology().provinces();
         var climate = profile.geology().climate();
