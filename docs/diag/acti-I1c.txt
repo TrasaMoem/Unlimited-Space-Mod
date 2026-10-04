@@ -1,0 +1,12 @@
+### ACT-I I1c DUNE-LAYER HEADROOM (measured, seed 0)
+The ceiling for any change confined to DuneMorphologyField / the dune budget.
+
+world                             A    budget max|dune| P90-P10(dune) P90-P10(all)
+system_0002_planet_01       28.0492   24.6833    6.4635      6.8044         36
+system_0005_planet_00       12.8190   11.2808    5.4991      5.7391         14
+system_0009_planet_00       21.7608   19.1495    5.5552      5.6645         46
+system_0017_planet_00       25.8143   22.7166    7.8357      8.1243         29
+system_0017_planet_01        7.7969    6.8613    2.6333      2.6126         19
+
+mean P90-P10 of the DUNE TERM ALONE = 5.7890   (this is the total the dune layer can ever contribute)
+mean P90-P10 of the composed height = 28.8000

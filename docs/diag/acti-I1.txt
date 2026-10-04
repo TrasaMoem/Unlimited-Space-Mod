@@ -1,0 +1,63 @@
+### ACT-I I1 DESERT SCENARIO TABLE (measured, seed 0, full TerrainShaper.sampleInto)
+grid 100x100 step 160  base MACRO=0.64 MESO=0.26 MICRO=0.1 DUNE_SHARE=0.88
+scenario 1 = MACRO 0.64->0.78 (budget unchanged)
+scenario 2 = budget x1.3 on DESERT identity only
+
+== PER-WORLD RESULTS
+family/world                   scenario    idOnly    config                        P10    P50    P90  P90-P10  duneShr   duneMax
+SOLID_DESERT                   system_0002_planet_01 base      0.6400/1.0000                  19     34     55       36   0.9395    6.4635
+SOLID_DESERT                   system_0002_planet_01 S1-macro  0.7800/1.0000                  19     34     55       36   0.9395    6.5457
+SOLID_DESERT                   system_0002_planet_01 S2-budget 0.6400/1.3000                  18     34     55       37   0.9395    8.4025
+SOLID_DESERT                   system_0005_planet_00 base      0.6400/1.0000                  64     70     78       14   1.0000    5.4991
+SOLID_DESERT                   system_0005_planet_00 S1-macro  0.7800/1.0000                  64     70     79       15   1.0000    5.6678
+SOLID_DESERT                   system_0005_planet_00 S2-budget 0.6400/1.3000                  64     70     78       14   1.0000    7.1489
+SOLID_DESERT                   system_0009_planet_00 base      0.6400/1.0000                  32     45     78       46   0.8599    5.5552
+SOLID_DESERT                   system_0009_planet_00 S1-macro  0.7800/1.0000                  32     46     78       46   0.8599    5.8182
+SOLID_DESERT                   system_0009_planet_00 S2-budget 0.6400/1.3000                  31     45     78       47   0.8599    7.2217
+SOLID_DESERT                   system_0017_planet_00 base      0.6400/1.0000                  36     51     65       29   1.0000    7.8357
+SOLID_DESERT                   system_0017_planet_00 S1-macro  0.7800/1.0000                  36     51     65       29   1.0000    7.9989
+SOLID_DESERT                   system_0017_planet_00 S2-budget 0.6400/1.3000                  36     50     65       29   1.0000   10.1864
+SOLID_DESERT                   system_0017_planet_01 base      0.6400/1.0000                  56     61     75       19   0.8674    2.6333
+SOLID_DESERT                   system_0017_planet_01 S1-macro  0.7800/1.0000                  56     61     75       19   0.8674    2.7151
+SOLID_DESERT                   system_0017_planet_01 S2-budget 0.6400/1.3000                  56     61     75       19   0.8674    3.4233
+SOLID_ICE                      system_0000_planet_01 base      0.6400/1.0000                  57     61     66        9   1.0000    1.1542
+SOLID_ICE                      system_0000_planet_01 S1-macro  0.7800/1.0000                  57     61     66        9   1.0000    1.1930
+SOLID_ICE                      system_0000_planet_01 S2-budget 0.6400/0.4550                  57     61     66        9   1.0000    0.5252
+SOLID_ICE                      system_0000_planet_02 base      0.6400/1.0000                   8     22     38       30   1.0000    2.3819
+SOLID_ICE                      system_0000_planet_02 S1-macro  0.7800/1.0000                   8     22     38       30   1.0000    2.4698
+SOLID_ICE                      system_0000_planet_02 S2-budget 0.6400/0.4550                   8     22     39       31   1.0000    1.0838
+SOLID_ICE                      system_0000_planet_03 base      0.6400/1.0000                  28     34     46       18   0.9935    2.1281
+SOLID_ICE                      system_0000_planet_03 S1-macro  0.7800/1.0000                  28     34     46       18   0.9935    2.1445
+SOLID_ICE                      system_0000_planet_03 S2-budget 0.6400/0.4550                  29     34     46       17   0.9935    0.9683
+SOLID_ICE                      system_0000_planet_04 base      0.6400/1.0000                  57     62     69       12   1.0000    2.0862
+SOLID_ICE                      system_0000_planet_04 S1-macro  0.7800/1.0000                  57     62     69       12   1.0000    2.1182
+SOLID_ICE                      system_0000_planet_04 S2-budget 0.6400/0.4550                  57     62     69       12   1.0000    0.9492
+SOLID_ICE                      system_0003_planet_02 base      0.6400/1.0000                  35     43     61       26   0.8093    1.7588
+SOLID_ICE                      system_0003_planet_02 S1-macro  0.7800/1.0000                  35     43     61       26   0.8093    1.7583
+SOLID_ICE                      system_0003_planet_02 S2-budget 0.6400/0.4550                  35     43     61       26   0.8093    0.8003
+SOLID_VOLCANIC                 system_0002_planet_00 base      0.6400/1.0000                  47     61     81       34   0.6943    3.1038
+SOLID_VOLCANIC                 system_0002_planet_00 S1-macro  0.7800/1.0000                  47     61     81       34   0.6943    3.1670
+SOLID_VOLCANIC                 system_0002_planet_00 S2-budget 0.6400/0.0000                  47     61     81       34   0.0000    0.0000
+SOLID_VOLCANIC                 system_0004_planet_00 base      0.6400/1.0000                  60     80    104       44   0.5660    3.3997
+SOLID_VOLCANIC                 system_0004_planet_00 S1-macro  0.7800/1.0000                  60     80    104       44   0.5660    3.5197
+SOLID_VOLCANIC                 system_0004_planet_00 S2-budget 0.6400/0.0000                  60     81    104       44   0.0000    0.0000
+SOLID_VOLCANIC                 system_0006_planet_01 base      0.6400/1.0000                   5     33     63       58   0.7810    9.0826
+SOLID_VOLCANIC                 system_0006_planet_01 S1-macro  0.7800/1.0000                   5     33     63       58   0.7810    9.3763
+SOLID_VOLCANIC                 system_0006_planet_01 S2-budget 0.6400/0.0000                   6     34     63       57   0.0000    0.0000
+SOLID_VOLCANIC                 system_0011_planet_02 base      0.6400/1.0000                  34     55    106       72   0.8088    6.8656
+SOLID_VOLCANIC                 system_0011_planet_02 S1-macro  0.7800/1.0000                  35     55    107       72   0.8088    6.8062
+SOLID_VOLCANIC                 system_0011_planet_02 S2-budget 0.6400/0.0000                  35     55    107       72   0.0000    0.0000
+SOLID_VOLCANIC                 system_0014_planet_02 base      0.6400/1.0000                  -3     40    147      150   0.7160   19.5721
+SOLID_VOLCANIC                 system_0014_planet_02 S1-macro  0.7800/1.0000                  -3     41    147      150   0.7160   19.7747
+SOLID_VOLCANIC                 system_0014_planet_02 S2-budget 0.6400/0.0000                  -1     41    148      149   0.0000    0.0000
+
+== FAMILY MEANS (P90-P10)
+   SOLID_DESERT     base      worlds=5  mean P90-P10=28.80  mean duneReliefShare=0.9334
+   SOLID_DESERT     S1-macro  worlds=5  mean P90-P10=29.00  mean duneReliefShare=0.9334
+   SOLID_DESERT     S2-budget worlds=5  mean P90-P10=29.20  mean duneReliefShare=0.9334
+   SOLID_ICE        base      worlds=5  mean P90-P10=19.00  mean duneReliefShare=0.9606
+   SOLID_ICE        S1-macro  worlds=5  mean P90-P10=19.00  mean duneReliefShare=0.9606
+   SOLID_ICE        S2-budget worlds=5  mean P90-P10=19.00  mean duneReliefShare=0.9606
+   SOLID_VOLCANIC   base      worlds=5  mean P90-P10=71.60  mean duneReliefShare=0.7132
+   SOLID_VOLCANIC   S1-macro  worlds=5  mean P90-P10=71.60  mean duneReliefShare=0.7132
+   SOLID_VOLCANIC   S2-budget worlds=5  mean P90-P10=71.20  mean duneReliefShare=0.0000

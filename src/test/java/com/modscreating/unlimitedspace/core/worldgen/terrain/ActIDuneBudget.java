@@ -397,8 +397,78 @@ private record DuneField(long duneSeed, WindDirectionField windField) {
         return rows;
     }
 
+    /**
+     * I1c — the dune layer's OWN headroom: how much of the P90-P10 the dune term can ever carry.
+     *
+     * <p>This is what decides whether the target is reachable through the dune budget at all. It
+     * reports, per DESERT world, the composer's amplitude A, the dune budget it hands the field,
+     * the largest |dune| actually produced, and the P90-P10 of the dune term ALONE — the most any
+     * scenario confined to DuneMorphologyField could contribute to the reported span.
+     */
+    @Test
+    void i1c_duneLayerHeadroom() throws IOException {
+        LINES.clear();
+        out("### ACT-I I1c DUNE-LAYER HEADROOM (measured, seed 0)");
+        out("The ceiling for any change confined to DuneMorphologyField / the dune budget.");
+        out("");
+        out(String.format(Locale.ROOT, "%-26s %8s %9s %9s %11s %10s",
+                "world", "A", "budget", "max|dune|", "P90-P10(dune)", "P90-P10(all)"));
+        double sumDuneSpan = 0;
+        double sumAll = 0;
+        int n = 0;
+        for (World w : family(PlanetSurface.SOLID_DESERT)) {
+            DuneField field = DuneField.of(w);
+            Inputs in = inputs(w);
+            TerrainShaperScratch scratch = new TerrainShaperScratch();
+            int half = GRID / 2;
+            int cols = GRID * GRID;
+            double[] duneOnly = new double[cols];
+            int[] all = new int[cols];
+            double maxAbs = 0.0;
+            int i = 0;
+            for (int iz = 0; iz < GRID; iz++) {
+                for (int ix = 0; ix < GRID; ix++) {
+                    int x = (ix - half) * STEP;
+                    int z = (iz - half) * STEP;
+                    w.shaper().sampleInto(x, z, scratch);
+                    double d = scratch.duneRelief;
+                    duneOnly[i] = d;
+                    maxAbs = Math.max(maxAbs, Math.abs(d));
+                    all[i] = scratch.height;
+                    i++;
+                }
+            }
+            double[] sorted = java.util.Arrays.stream(duneOnly).sorted().toArray();
+            int[] allSorted = all.clone();
+            java.util.Arrays.sort(allSorted);
+            int duneSpan = pct(allSorted, 0.90) - pct(allSorted, 0.10);
+            double dP90 = quantile(sorted, 0.90);
+            double dP10 = quantile(sorted, 0.10);
+            sumDuneSpan += dP90 - dP10;
+            sumAll += duneSpan;
+            n++;
+            out(String.format(Locale.ROOT, "%-26s %8s %9s %9s %11s %10d",
+                    w.id().code(), f(w.shaper().amplitudeBound()), f(in.amplitude()),
+                    f(maxAbs), f(dP90 - dP10), duneSpan));
+        }
+        out("");
+        out("mean P90-P10 of the DUNE TERM ALONE = " + f(sumDuneSpan / n)
+                + "   (this is the total the dune layer can ever contribute)");
+        out("mean P90-P10 of the composed height = " + f(sumAll / n));
+        flush("I1c");
+        assertTrue(n >= 5, "the headroom must be measured on at least five real DESERT worlds");
+    }
+
     private static int pct(int[] sorted, double q) {
         int idx = (int) Math.round(q * (sorted.length - 1));
         return sorted[Math.max(0, Math.min(sorted.length - 1, idx))];
+    }
+
+    private static double quantile(double[] sorted, double q) {
+        double pos = q * (sorted.length - 1);
+        int lo = (int) Math.floor(pos);
+        int hi = Math.min(sorted.length - 1, lo + 1);
+        double frac = pos - lo;
+        return sorted[lo] * (1.0 - frac) + sorted[hi] * frac;
     }
 }
