@@ -1,0 +1,29 @@
+### ACT-K K1/ICED GLACIAL CHANNEL (measured, seed 0)
+grid 100x100 step 160
+gates in GlacierFlowField.sample: glacialWeight<=0.05 -> 0 ; valleyAlign<=0.05 -> 0
+
+(seed=0, system_0000_planet_01)  surface=SOLID_ICE
+   PRODUCER  glacialWeight=1.0000  duneWeight=0.2898  volcanicWeight=0.2617  amplitude=7.3139
+   MEASURED glacialRelief!=0 80.2100%   |glacialRelief|>3 52.7500%   glacialShare>0 87.6900%
+   VERDICT   glacialWeight gate PASSES -> valleyAlign gate is the remaining explanation
+
+(seed=0, system_0000_planet_02)  surface=SOLID_ICE
+   PRODUCER  glacialWeight=1.0000  duneWeight=0.3111  volcanicWeight=0.2507  amplitude=18.9083
+   MEASURED glacialRelief!=0 80.2900%   |glacialRelief|>3 80.2900%   glacialShare>0 91.7300%
+   VERDICT   glacialWeight gate PASSES -> valleyAlign gate is the remaining explanation
+
+(seed=0, system_0000_planet_03)  surface=SOLID_ICE
+   PRODUCER  glacialWeight=1.0000  duneWeight=0.3462  volcanicWeight=0.2045  amplitude=9.7159
+   MEASURED glacialRelief!=0 81.0700%   |glacialRelief|>3 75.2000%   glacialShare>0 93.6200%
+   VERDICT   glacialWeight gate PASSES -> valleyAlign gate is the remaining explanation
+
+(seed=0, system_0000_planet_04)  surface=SOLID_ICE
+   PRODUCER  glacialWeight=1.0000  duneWeight=0.2964  volcanicWeight=0.3370  amplitude=8.7375
+   MEASURED glacialRelief!=0 80.2100%   |glacialRelief|>3 67.5500%   glacialShare>0 89.0800%
+   VERDICT   glacialWeight gate PASSES -> valleyAlign gate is the remaining explanation
+
+(seed=0, system_0003_planet_02)  surface=SOLID_ICE
+   PRODUCER  glacialWeight=1.0000  duneWeight=0.4056  volcanicWeight=0.0893  amplitude=9.9435
+   MEASURED glacialRelief!=0 78.4300%   |glacialRelief|>3 51.0800%   glacialShare>0 82.8200%
+   VERDICT   glacialWeight gate PASSES -> valleyAlign gate is the remaining explanation
+
