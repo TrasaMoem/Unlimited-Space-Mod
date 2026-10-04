@@ -1,0 +1,11 @@
+### ACT-J J0c FINAL CLAMP / SOFT-BOUND LOSS (measured, seed 0)
+Columns sitting exactly on a bound are the ones the clamp flattened.
+
+world                        minBound   maxBound        onLow     onHigh      P90-P10
+system_0002_planet_01             -20        170        0.00%      0.00%       36.000
+system_0005_planet_00              52        139        0.00%      0.00%       14.000
+system_0009_planet_00              -2        145        0.00%      0.00%       46.000
+system_0017_planet_00               0        174        0.00%      0.00%       29.000
+system_0017_planet_01              45         98        0.00%      0.00%       19.000
+
+WORLD-MEAN share of DESERT columns flattened by the clamp: low 0.00%, high 0.00%

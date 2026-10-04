@@ -1,0 +1,11 @@
+### ACT-J J0b DUNE STRENGTH GATES (measured, seed 0)
+budget = A * DUNE_SHARE; every factor below multiplies it before the height sees it.
+
+world                             A    budget     killDW   killArid      meanS    meanSea       used
+system_0002_planet_01        28.049    24.683      0.00%      0.00%      0.202      0.647     8.743%
+system_0005_planet_00        12.819    11.281      0.00%      0.00%      0.400      0.649    17.259%
+system_0009_planet_00        21.761    19.149      0.00%      0.00%      0.203      0.650     8.714%
+system_0017_planet_00        25.814    22.717      0.00%      0.00%      0.278      0.649    12.034%
+system_0017_planet_01         7.797     6.861      0.00%      0.00%      0.262      0.652    11.319%
+
+WORLD-MEAN budget utilisation of A*DUNE_SHARE = 10.962%

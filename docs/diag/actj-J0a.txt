@@ -1,0 +1,26 @@
+### ACT-J J0a LAYER DECOMPOSITION (measured, seed 0, full TerrainShaper.sampleInto)
+grid 100x100 step 160
+
+== PER-WORLD TOTAL (P90-P10 of the composed height)
+   P90-P10=36.000
+   P90-P10=14.000
+   P90-P10=46.000
+   P90-P10=29.000
+   P90-P10=19.000
+   MEAN total P90-P10 = 28.800
+
+== LAYER TABLE
+   span = MEAN over worlds of that world's own P90-P10 (the same statistic as the
+   total, so the rows are directly comparable). r = Pearson with that world's
+   composed height, averaged over worlds.
+layer              mean P90-P10  r(height)   % of total
+continental_L0           19.648     0.0482        68.2%
+tectonic_L1              10.451     0.4222        36.3%
+landform_L2               5.827     0.2193        20.2%
+hydrology_L3              0.000     0.0000         0.0%
+localDetail_L4            2.754    -0.0003         9.6%
+dune                      5.789     0.2160        20.1%
+glacial                   0.000     0.0000         0.0%
+volcanic                  0.000     0.0371         0.0%
+hills                     0.338     0.0100         1.2%
+residual                 32.323     0.6680       112.2%

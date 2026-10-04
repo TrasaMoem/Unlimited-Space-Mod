@@ -171,8 +171,9 @@ class ActJDesertRelief {
         LINES.clear();
         out("### ACT-J J0a LAYER DECOMPOSITION (measured, seed 0, full TerrainShaper.sampleInto)");
         out("grid " + GRID + "x" + GRID + " step " + STEP);
-        List<double[]> acc = new ArrayList<>();
         List<double[]> heights = new ArrayList<>();
+        List<List<double[]>> perWorld = new ArrayList<>();
+        List<double[]> perWorldHeight = new ArrayList<>();
         int worlds = 0;
 
         for (World w : family(PlanetSurface.SOLID_DESERT)) {
@@ -209,16 +210,12 @@ class ActJDesertRelief {
                 }
             }
             heights.add(height);
+            List<double[]> thisWorld = new ArrayList<>();
             for (int k = 0; k < KEYS.length; k++) {
-                if (acc.size() <= k) {
-                    acc.add(layer[k]);
-                } else {
-                    double[] prev = acc.get(k);
-                    for (int q = 0; q < n; q++) {
-                        prev[q] += layer[k][q];
-                    }
-                }
+                thisWorld.add(layer[k]);
             }
+            perWorld.add(thisWorld);
+            perWorldHeight.add(height);
         }
 
         out("");
@@ -242,15 +239,27 @@ class ActJDesertRelief {
             heightMean[q] /= Math.max(1, heights.size());
         }
         out("");
-        out("== LAYER TABLE (world-mean layer; r = Pearson with the composed height)");
+        out("== LAYER TABLE");
+        out("   span = MEAN over worlds of that world's own P90-P10 (the same statistic as the");
+        out("   total, so the rows are directly comparable). r = Pearson with that world's");
+        out("   composed height, averaged over worlds.");
         out(String.format(Locale.ROOT, "%-16s %14s %10s %12s",
                 "layer", "mean P90-P10", "r(height)", "% of total"));
+        double[] spanSum = new double[KEYS.length];
+        double[] rSum = new double[KEYS.length];
+        for (int wi = 0; wi < perWorld.size(); wi++) {
+            double[] height = perWorldHeight.get(wi);
+            for (int k = 0; k < KEYS.length; k++) {
+                double[] layer = perWorld.get(wi).get(k);
+                spanSum[k] += span(layer);
+                rSum[k] += pearson(layer, height);
+            }
+        }
         for (int k = 0; k < KEYS.length; k++) {
-            double[] layer = acc.get(k);
-            double s = span(layer);
+            double s = spanSum[k] / Math.max(1, perWorld.size());
+            double r = rSum[k] / Math.max(1, perWorld.size());
             out(String.format(Locale.ROOT, "%-16s %14s %10.4f %11.1f%%",
-                    KEYS[k], f(s), pearson(layer, heightMean),
-                    100.0 * s / Math.max(1e-9, totalSpan)));
+                    KEYS[k], f(s), r, 100.0 * s / Math.max(1e-9, totalSpan)));
         }
         flush("J0a");
         assertTrue(worlds >= 5, "the decomposition must cover five real DESERT worlds: " + worlds);
