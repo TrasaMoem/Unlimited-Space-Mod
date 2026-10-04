@@ -235,3 +235,31 @@ ROCKY материално закрыт. Единственный крупный
 | ``OCEANIC_system_0002_planet_00`` | 0.598 | 4 | 273 | ``van.mud`` 55.5% |
 
 Два мира из пяти имеют **7 и 14 компонент** при 99%+ одного блока - это ровно та монополия, которую матрица (стр. 49-50) запрещает для ICE («ICE != one uniform block... Requires >= 3 semantic variants with meaningful share»), и тот же дефект, что ACT-H закрыл для ICED. ``distinctVariants`` = 2 на ``0001_p01`` - ниже порога «>= 3».
+---
+
+## K2. Переходы между family
+
+### Что есть в референсах
+
+**Факт, который определяет весь раздел: в ``References/`` нет ни одного файла перехода.** Каталоги - пять чистых family плюс OCEANIC; ни ICE-ROCKY, ни ROCKY-VOLCANIC, ни DUNE-ROCKY, ни DUNE-EARTHLIKE, ни EARTHLIKE-ICE, ни VOLCANIC-EARTHLIKE не представлены. Матрица описывает переходы **только текстом**: «irregular, multi-scale, NO long artificial straight or smooth walls» (стр. 101), «dune field -> gravel apron -> rock ridge. Gradual, wind-aligned, never a straight province edge» (стр. 15), «plain -> talus apron -> spire cluster -> exposed ridge. Gradual» (стр. 68), «snow -> ice -> rock by EXPOSURE, not by chance. Steep = rock» (стр. 47).
+
+Отсюда: **визуального эталона границы у нас нет.** Визуальное соответствие переходов проверить нечем, а самолётный осмотр запрещён. Ниже - только код и числа.
+
+### Что есть в коде
+
+| компонент | что делает (цитата из кода) |
+|---|---|
+| ``BoundaryTransitionField`` | деформирует границу биомов тремя масштабами: ``BROAD_WAVELENGTH=192`` «large bays, headheads, peninsulas», ``MEDIUM_WAVELENGTH=64`` «the fingers and inlets», ``FINE_WAVELENGTH=22`` «small notches and pocket lips». Вес ``W_BROAD/MEDIUM/FINE = 0.50/0.32/0.18``. ``MARGIN_FULL = 0.12``, ``GEOMETRY_MARGIN_FULL = 0.15`` |
+| ``MaterialZoneMap`` | 4 зоны из очень низкочастотного шума: доминантная (wavelength ~640 бл., цель 70-85%), вторичная (~640), региональная (~160), акцентная (~160, цель 1-5%). Вторая средемаст­­аб­­таб­­ная поле делает границы зон органическими, а не прямыми |
+
+Это ровно то, что требует матрица: «NO long artificial straight or smooth walls» - противопоставлено прямолинейному делу, «irregular, multi-scale» - три масштаба плюс низкочастотные зоны.
+
+### Статусы
+
+| переход | статус | обоснование |
+|---|---|---|
+| граница **биомов** (любая пара family) | **СООТВЕТСТВУЕТ (по коду), НЕ ИЗМЕРЕНО визуально** | producer ``BoundaryTransitionField`` жив, три масштаба на месте; guards это подтверждают - ``longestRun`` = 32/55/37 при лимите 60 (нет длинных однородных прогонов), ``turnsGain`` = 0.041 выше пола 0.02, то есть границы реально поворачивают |
+| граница **материалов** (zone 0 -> 1 -> 2 -> 3) | **СООТВЕТСТВУЕТ (по коду)** | ``MaterialZoneMap`` дает крупные связные пятна (640/160 бл.); подтверждено числами - на rocky ``0004_p01`` компонент 1119 при доле топ-материала 54.6%, т.е. зоны дробят материал тонко |
+| «snow -> ice -> rock by EXPOSURE, steep = rock» | **НАСТРОЙКА** | роль выбирается по экспозиции (``roleAt``), но на ``ICE_system_0002_p02`` rock-семейство = 49.7% и MOUNTAIN-роль 57.7% - то есть на ледяном мире камень доминирует, а граница «по крутизне» работает слишком широко |
+| DUNE-ROCKY «dune field -> gravel apron -> rock ridge» | **НАСТРОЙКА** | ветка эрга на rocky закрыта частично (``[ACT-G]`` решение: talus легитимен). Гравийный apron как отдельная зона не измерен |
+| VOLCANIC-EARTHLIKE, ROCKY-VOLCANIC, EARTHLIKE-ICE, DUNE-EARTHLIKE | **НЕ ИЗМЕРЕНО** | ни по картинке (нет файлов), ни по числу (authority на планете одна - это не «переход двух family на одном мире», а разные миры) |
