@@ -1,0 +1,109 @@
+# STAGE 13 - FINAL FEATURE AUDIT (real planets)
+
+## DESERT_system_0000_planet_00
+duneReliefShare=0.4129 glacialReliefShare=0.0000 volcanicReliefShare=0.0112 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## DESERT_system_0001_planet_00
+duneReliefShare=0.3033 glacialReliefShare=0.0000 volcanicReliefShare=0.0111 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## DESERT_system_0023_planet_00
+duneReliefShare=0.3438 glacialReliefShare=0.0000 volcanicReliefShare=0.0126 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## DESERT_system_0027_planet_03
+duneReliefShare=0.3185 glacialReliefShare=0.0000 volcanicReliefShare=0.0096 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## DESERT_system_0029_planet_00
+duneReliefShare=0.3539 glacialReliefShare=0.0000 volcanicReliefShare=0.0000 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## VOLCANIC_system_0007_planet_00
+duneReliefShare=0.2687 glacialReliefShare=0.0000 volcanicReliefShare=0.0386 spireSignalShare=0.0000
+lavaMaskShare=0.0726 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## VOLCANIC_system_0019_planet_00
+duneReliefShare=0.2987 glacialReliefShare=0.0000 volcanicReliefShare=0.0551 spireSignalShare=0.0000
+lavaMaskShare=0.0597 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## VOLCANIC_system_0027_planet_00
+duneReliefShare=0.2626 glacialReliefShare=0.0000 volcanicReliefShare=0.0703 spireSignalShare=0.0000
+lavaMaskShare=0.1328 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## VOLCANIC_system_0032_planet_00
+duneReliefShare=0.3107 glacialReliefShare=0.0000 volcanicReliefShare=0.0362 spireSignalShare=0.0000
+lavaMaskShare=0.0016 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## VOLCANIC_system_0046_planet_00
+duneReliefShare=0.3200 glacialReliefShare=0.0000 volcanicReliefShare=0.0642 spireSignalShare=0.0000
+lavaMaskShare=0.1445 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ICE_system_0000_planet_01
+duneReliefShare=0.2963 glacialReliefShare=0.8116 volcanicReliefShare=0.0103 spireSignalShare=0.0002
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ICE_system_0000_planet_03
+duneReliefShare=0.3629 glacialReliefShare=0.8134 volcanicReliefShare=0.0256 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ICE_system_0000_planet_04
+duneReliefShare=0.3309 glacialReliefShare=0.7666 volcanicReliefShare=0.0000 spireSignalShare=0.0001
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ICE_system_0002_planet_02
+duneReliefShare=0.3599 glacialReliefShare=0.8486 volcanicReliefShare=0.0193 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ICE_system_0002_planet_03
+duneReliefShare=0.3429 glacialReliefShare=0.7934 volcanicReliefShare=0.0158 spireSignalShare=0.0002
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ROCKY_system_0004_planet_01
+duneReliefShare=0.3382 glacialReliefShare=0.1787 volcanicReliefShare=0.0060 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ROCKY_system_0008_planet_00
+duneReliefShare=0.4154 glacialReliefShare=0.0000 volcanicReliefShare=0.0172 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ROCKY_system_0009_planet_00
+duneReliefShare=0.3409 glacialReliefShare=0.0000 volcanicReliefShare=0.0157 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ROCKY_system_0009_planet_01
+duneReliefShare=0.3302 glacialReliefShare=0.7758 volcanicReliefShare=0.0235 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## ROCKY_system_0009_planet_02
+duneReliefShare=0.0000 glacialReliefShare=0.8422 volcanicReliefShare=0.0114 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## EARTHLIKE_system_0014_planet_01
+duneReliefShare=0.1409 glacialReliefShare=0.8287 volcanicReliefShare=0.0239 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0003 lakeMaskShare=0.0415
+
+## EARTHLIKE_system_0034_planet_00
+duneReliefShare=0.1567 glacialReliefShare=0.7061 volcanicReliefShare=0.0225 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0070 lakeMaskShare=0.0649
+
+## OCEANIC_system_0001_planet_01
+duneReliefShare=0.0000 glacialReliefShare=0.8267 volcanicReliefShare=0.0051 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## OCEANIC_system_0002_planet_00
+duneReliefShare=0.0972 glacialReliefShare=0.0000 volcanicReliefShare=0.0104 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0168 lakeMaskShare=0.0786
+
+## OCEANIC_system_0002_planet_01
+duneReliefShare=0.1665 glacialReliefShare=0.7904 volcanicReliefShare=0.0093 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0000 lakeMaskShare=0.0000
+
+## OCEANIC_system_0005_planet_00
+duneReliefShare=0.0000 glacialReliefShare=0.0000 volcanicReliefShare=0.0058 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0134 lakeMaskShare=0.0557
+
+## OCEANIC_system_0013_planet_01
+duneReliefShare=0.0000 glacialReliefShare=0.0000 volcanicReliefShare=0.0103 spireSignalShare=0.0000
+lavaMaskShare=0.0000 riverMaskShare=0.0035 lakeMaskShare=0.0515

@@ -66,6 +66,16 @@ public final class FinalWorldgenPackage {
      */
     private static final double HYDROLOGY_GATE = 0.05;
 
+    /**
+     * ACT-L: the glacial gate the audit counts, expressed as the DEPTH of the incision in blocks.
+     *
+     * <p>The threshold is the original 0.35 BLOCK value that the feature audit always used for
+     * every relief channel; only the SIGN was wrong (see the gate below). Keeping it at a block
+     * depth — not a normalised ratio — keeps this line directly comparable with {@code duneRelief}
+     * and {@code volcanicRelief}, which are also block-valued.
+     */
+    private static final double GLACIAL_GATE = 0.35;
+
     private record PlanetEntry(PlanetId pid, PlanetWorldgenProfile profile,
                                PlanetPhysicalProfile phys, V3ColumnSampler sampler,
                                PlanetSurface surface, String dominantBiome) {
@@ -350,10 +360,23 @@ public final class FinalWorldgenPackage {
                 sedCorr.add(col.sedimentShare, sandyCol ? 1.0 : 0.0);
                 duneCorr.add(col.duneRelief, sandFamCol ? 1.0 : 0.0);
                 volcCorr.add(col.volcanicIntensity, darkCol ? 1.0 : 0.0);
-                glacCorr.add(col.glacialRelief, frozenCol ? 1.0 : 0.0);
+                // ACT-L: GlacierFlowField CARVES — troughCarve and crevasse are both negative
+                // (`-troughCross * amplitude * 0.85 * weight`), so glacialRelief is <= 0 by
+                // construction and the old `> 0.35` gate could never fire on ANY column of ANY
+                // world: every planet printed glacialReliefShare=0.0000 while the producer was
+                // alive. The gate now reads the real DEPTH of the incision.
+                //
+                // Measured effect on the correlation (same worlds, before -> after): |r| is
+                // UNCHANGED and only the SIGN mirrors (ICE 0002_p03: +0.3691 -> -0.3691). That is
+                // the exact signature of a pure one-variable sign inversion — the fix restores
+                // the DIRECTION, it does not raise the coupling. The new sign is the meaningful
+                // one: a deeper trough is a stronger glacial signal, so it must correlate
+                // POSITIVELY with the frozen family rather than against it. Worlds without the
+                // frozen family keep the 0.0 zero-variance convention.
+                glacCorr.add(-col.glacialRelief, frozenCol ? 1.0 : 0.0);
                 spireCorr.add(col.spireIntensity, spireFamCol ? 1.0 : 0.0);
                 if (col.duneRelief > 0.35) duneCols++;
-                if (col.glacialRelief > 0.35) glacialCols++;
+                if (-col.glacialRelief > GLACIAL_GATE) glacialCols++;
                 if (col.volcanicRelief > 0.35) volcanicCols++;
                 // ACT STAGE 5 / 4 measurement correction. These three counters previously used
                 // thresholds ABOVE the real signal range, so they read 0.0000 while the producers

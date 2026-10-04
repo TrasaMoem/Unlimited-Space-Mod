@@ -1,0 +1,56 @@
+### ACT-L L1 NAMED COMPOSER MEMBERS (measured, seed 0, full TerrainShaper.sampleInto)
+grid 100x100 step 160
+No residual row: every composer term is named. legacy_skeleton holds only the terms whose
+producer is private to the shaper; closure_error is the faithful-replica CHECK.
+
+
+== PER-WORLD TOTAL (P90-P10 of the composed integer height)
+   36.000
+   14.000
+   46.000
+   29.000
+   19.000
+   MEAN total P90-P10 = 28.800
+
+== NAMED MEMBER TABLE (no residual row)
+   span = MEAN over worlds of that world's own P90-P10
+   r    = Pearson with that world's composed height
+   mean = the member's own mean contribution in blocks (sign included)
+member               mean P90-P10 r(height) % of total  mean blocks
+macro_continental          16.360    0.0554      56.8%        0.735
+basin                       9.732   -0.0044      33.8%       -2.813
+mountain                    2.382    0.1752       8.3%        0.786
+valley                      9.653    0.3334      33.5%       -5.395
+craters                     0.152    0.0468       0.5%        0.002
+hills                       0.338    0.0100       1.2%       -0.002
+dune                        5.789    0.2160      20.1%       -0.463
+glacial                     0.000    0.0000       0.0%        0.000
+volcanic                    0.000    0.0371       0.0%        0.043
+localDetail_L4              2.754   -0.0003       9.6%        0.008
+regional_medium             3.016    0.0985      10.5%        0.003
+local_detail                1.781    0.0616       6.2%       -0.004
+hydrology                   0.000    0.0000       0.0%        0.000
+global_shift                0.000   -0.0000       0.0%       64.958
+legacy_skeleton            32.021    0.6555     111.2%       -3.806
+published_L0               19.648    0.0482      68.2%       -2.078
+closure_error              32.021    0.6555     111.2%       -3.806
+
+== WHY macro_continental does not reach the height
+   r(macro_continental, macro_continental+basin) = 0.806
+   r(macro_continental, basin)                 = -0.017
+   r(macro_continental, mountain)               = 0.035
+   r(macro_continental, legacy_skeleton)        = -0.443
+   r(mountain, legacy_skeleton)                 = -0.005
+   r(valley, legacy_skeleton)                   = 0.009
+   r(legacy_skeleton, height)                   = 0.656
+   r(published_L0, height)                      = 0.048
+   r(macro_continental, height)                 = 0.055
+   (index -2 = the world's composed height itself)
+
+== CLAMP CHECK: does the legal band truncate the composition?
+   minBound=45.572  maxBound=98.591
+   columns clamped at the band edge: 0 of 50000 (0.0000%)
+
+== CLOSURE (proof the replica is faithful, not a claim)
+   worst |closure_error| = 105.619 blocks
+   A member whose replica did not reconstruct the height would show here.

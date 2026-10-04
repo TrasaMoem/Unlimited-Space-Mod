@@ -1,0 +1,244 @@
+# STAGE 14 - CORRELATIONS (family level, 10000 columns per planet)
+
+## DESERT_system_0000_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.1127
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=-0.0506
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## DESERT_system_0001_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.4281
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=-0.0139
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## DESERT_system_0023_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.2932
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=-0.0196
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## DESERT_system_0027_planet_03
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0996
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=-0.0061
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## DESERT_system_0029_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0000
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0027
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## VOLCANIC_system_0007_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.1696
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0083
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## VOLCANIC_system_0019_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0000
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## VOLCANIC_system_0027_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.1226
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0524
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## VOLCANIC_system_0032_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.3213
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0473
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## VOLCANIC_system_0046_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.1209
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0232
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## ICE_system_0000_planet_01
+corr(snowAccumulation -> frozen family)=0.1054
+corr(rockExposure -> rock family)=0.2145
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0314
+corr(spireIntensity -> spire family)=0.0000
+
+## ICE_system_0000_planet_03
+corr(snowAccumulation -> frozen family)=0.2727
+corr(rockExposure -> rock family)=0.1689
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=-0.0138
+corr(spireIntensity -> spire family)=0.0000
+
+## ICE_system_0000_planet_04
+corr(snowAccumulation -> frozen family)=0.2077
+corr(rockExposure -> rock family)=0.0000
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=-0.1152
+corr(spireIntensity -> spire family)=0.0000
+
+## ICE_system_0002_planet_02
+corr(snowAccumulation -> frozen family)=0.5824
+corr(rockExposure -> rock family)=0.4982
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=-0.3238
+corr(spireIntensity -> spire family)=0.0000
+
+## ICE_system_0002_planet_03
+corr(snowAccumulation -> frozen family)=0.2001
+corr(rockExposure -> rock family)=0.5376
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=-0.3691
+corr(spireIntensity -> spire family)=0.0000
+
+## ROCKY_system_0004_planet_01
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0087
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## ROCKY_system_0008_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0470
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## ROCKY_system_0009_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0478
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## ROCKY_system_0009_planet_01
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0374
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## ROCKY_system_0009_planet_02
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0796
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## EARTHLIKE_system_0014_planet_01
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0204
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## EARTHLIKE_system_0034_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.1384
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## OCEANIC_system_0001_planet_01
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.5024
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## OCEANIC_system_0002_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.1419
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0135
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## OCEANIC_system_0002_planet_01
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.2205
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0134
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## OCEANIC_system_0005_planet_00
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.0000
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
+
+## OCEANIC_system_0013_planet_01
+corr(snowAccumulation -> frozen family)=0.0000
+corr(rockExposure -> rock family)=0.2032
+corr(sedimentShare -> sand/sediment family)=0.0000
+corr(duneRelief -> sand family)=0.0000
+corr(volcanicIntensity -> volcanic dark/ash family)=0.0000
+corr(glacialRelief -> frozen family)=0.0000
+corr(spireIntensity -> spire family)=0.0000
