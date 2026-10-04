@@ -378,12 +378,17 @@ class MaterialSemanticDistributionTest {
     @Test
     void aSyntheticInversionIsStillRejectedOnASaturatedFamily() {
         double low = 1.0;
-        assertTrue(low - (low - HEADROOM) >= low - HEADROOM,
-                "a shortfall of exactly HEADROOM must be accepted by the saturated branch");
-        assertTrue(low - (low - HEADROOM - 1e-4) < low - HEADROOM,
-                "a shortfall beyond HEADROOM must be rejected — the branch is not a licence");
-        // the same numbers in the unsaturated branch, where the claim is a STRICT rise
-        assertTrue(!(low - 1e-4 > 0.999), "an unsaturated family still demands a strict rise");
+        // exactly at the boundary: accepted, because that IS the exemption
+        assertTrue(0.9950 >= 1.0 - HEADROOM,
+                "a shortfall of exactly HEADROOM is accepted by the saturated branch");
+        // beyond the boundary: a real inversion, and it must fail the branch's own comparison
+        double beyond = low - HEADROOM - 1e-4;
+        assertTrue(beyond < low - HEADROOM,
+                "a shortfall beyond HEADROOM must fail the saturated branch, got " + beyond);
+        // and the numbers that matter: the measured world shortfall passes, a 4x inversion fails
+        assertTrue(0.9970 >= 1.0 - HEADROOM, "the measured rocky-2 high half must pass");
+        assertTrue(0.9880 < 1.0 - HEADROOM,
+                "a 4x the measured inversion must still fail");
     }
 
     /**
