@@ -1,0 +1,9 @@
+### ACT-H H0f REGRESSED ICE SHELL (measured)
+The first version of the ACT-H bound used the absolute constant 0.35 and this
+shell lost its whole frozen family. Its own numbers:
+   seed=0 id=3_2  surface=SOLID_ICE  temp01=0.3725  band=COLD  isColdWorld=true  margin to the 0.35 constant=-0.0225
+   seed=0 id=0_1  surface=SOLID_ICE  temp01=0.3080  band=FROZEN  isColdWorld=true  margin to the 0.35 constant=+0.0420
+   seed=0 id=7_2  surface=SOLID_ICE  temp01=0.3073  band=FROZEN  isColdWorld=true  margin to the 0.35 constant=+0.0427
+   seed=0 id=15_2  surface=SOLID_ICE  temp01=0.3165  band=FROZEN  isColdWorld=true  margin to the 0.35 constant=+0.0335
+   seed=0 id=0_2  surface=SOLID_ICE  temp01=0.2745  band=FROZEN  isColdWorld=true  margin to the 0.35 constant=+0.0755
+   seed=0 id=0_4  surface=SOLID_ICE  temp01=0.1611  band=FROZEN  isColdWorld=true  margin to the 0.35 constant=+0.1889

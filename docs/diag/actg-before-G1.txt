@@ -1,15 +1,15 @@
 ### ACT-G G1 ROLE SNAPSHOT + SULFUR (measured, label=before)
 
 == (seed=0, system_0000_planet_00)  surface=SOLID_ROCKY  columns=10000
-   roleShare = PRIMARY_SURFACE 45.7%, SEDIMENT 37.5%, CRYSTAL 8.7%, MOUNTAIN 8.1%, GEOTHERMAL 0.1%
+   roleShare = PRIMARY_SURFACE 45.8%, SEDIMENT 37.5%, CRYSTAL 8.7%, MOUNTAIN 7.9%, GEOTHERMAL 0.2%
    sulfur    = (none)
 
 == (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  columns=10000
-   roleShare = PRIMARY_SURFACE 73.9%, SEDIMENT 23.7%, MOUNTAIN 2.4%, GEOTHERMAL 0.1%
+   roleShare = PRIMARY_SURFACE 74.1%, SEDIMENT 23.7%, MOUNTAIN 2.2%, GEOTHERMAL 0.1%
    sulfur    = (none)
 
 == (seed=0, system_0002_planet_01)  surface=SOLID_DESERT  columns=10000
-   roleShare = SEDIMENT 99.8%, GEOTHERMAL 0.1%, MOUNTAIN 0.1%
+   roleShare = SEDIMENT 99.8%, GEOTHERMAL 0.2%, MOUNTAIN 0.1%
    sulfur    = (none)
 
 == (seed=0, system_0005_planet_00)  surface=SOLID_DESERT  columns=10000
@@ -25,22 +25,21 @@
    sulfur    = (none)
 
 == (seed=0, system_0012_planet_00)  surface=OCEANIC  columns=10000
-   roleShare = SOIL 97.4%, SEDIMENT 1.9%, MOUNTAIN 0.4%, GEOTHERMAL 0.3%
+   roleShare = SOIL 97.4%, SEDIMENT 1.9%, GEOTHERMAL 0.4%, MOUNTAIN 0.3%
    sulfur    = (none)
 
 == (seed=0, system_0015_planet_00)  surface=OCEANIC  columns=10000
-   roleShare = PRIMARY_SURFACE 89.4%, CRYSTAL 10.1%, MOUNTAIN 0.4%, GEOTHERMAL 0.2%
+   roleShare = PRIMARY_SURFACE 89.4%, CRYSTAL 10.1%, MOUNTAIN 0.3%, GEOTHERMAL 0.3%
    sulfur    = (none)
 
 == SULFUR ON THE FIVE VOLCANIC WORLDS (the GEOTHERMAL path G1 re-orders)
    (seed=0, system_0002_planet_00)  sulfurCols=0 (0.0000)  
       roleShare = PRIMARY_SURFACE 83.3%, MOUNTAIN 16.7%, GEOTHERMAL 0.0%
-   (seed=0, system_0004_planet_00)  sulfurCols=122 (0.0122)  us.sulfurstone@GEOTHERMAL 1.2%
-      roleShare = PRIMARY_SURFACE 46.4%, GEOTHERMAL 28.3%, MOUNTAIN 25.3%
+   (seed=0, system_0004_planet_00)  sulfurCols=156 (0.0156)  us.sulfurstone@GEOTHERMAL 1.6%
+      roleShare = PRIMARY_SURFACE 46.4%, GEOTHERMAL 35.8%, MOUNTAIN 17.8%
    (seed=0, system_0006_planet_01)  sulfurCols=0 (0.0000)  
-      roleShare = PRIMARY_SURFACE 54.0%, GEOTHERMAL 44.9%, MOUNTAIN 1.0%
+      roleShare = PRIMARY_SURFACE 54.0%, GEOTHERMAL 45.8%, MOUNTAIN 0.2%
    (seed=0, system_0011_planet_02)  sulfurCols=0 (0.0000)  
-      roleShare = PRIMARY_SURFACE 54.9%, GEOTHERMAL 35.6%, MOUNTAIN 9.5%
-   (seed=0, system_0014_planet_02)  sulfurCols=227 (0.0227)  us.sulfurstone@GEOTHERMAL 2.3%
-      roleShare = PRIMARY_SURFACE 48.8%, GEOTHERMAL 40.7%, MOUNTAIN 10.4%
-WRITTEN C:\Users\trasa\OneDrive\Desktop\unlimitedSpaceFolder\docs\diag\actg-before-G1.txt
+      roleShare = PRIMARY_SURFACE 54.9%, GEOTHERMAL 39.1%, MOUNTAIN 6.0%
+   (seed=0, system_0014_planet_02)  sulfurCols=246 (0.0246)  us.sulfurstone@GEOTHERMAL 2.5%
+      roleShare = PRIMARY_SURFACE 48.8%, GEOTHERMAL 45.5%, MOUNTAIN 5.6%

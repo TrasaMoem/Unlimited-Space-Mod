@@ -10,4 +10,3 @@ world (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  type=BARREN
    of the SANDY columns, roleShare = SEDIMENT 100.0%
    of the SANDY columns, SEDIMENT role = 728  (1.0000)
    of the SANDY columns, macroGeology = CRATER 57.0%, PLAINS 19.8%, MOUNTAIN 12.6%, BASIN 10.6%
-WRITTEN C:\Users\trasa\OneDrive\Desktop\unlimitedSpaceFolder\docs\diag\actg-before-G0b.txt

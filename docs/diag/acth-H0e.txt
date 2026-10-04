@@ -1,0 +1,9 @@
+### ACT-H H0e ICE-SHELL COLD-BAND CHECK (measured)
+The ACT-H bound admits a CRYOGENIC material only when profile.isColdWorld()
+is true. Each real SOLID_ICE shell of seed 0, and its distance to that decision.
+   seed=0 id=0_1  temp01=0.3080  band=FROZEN  isColdWorld=true  cryoAdmissible=true
+   seed=0 id=7_2  temp01=0.3073  band=FROZEN  isColdWorld=true  cryoAdmissible=true
+   seed=0 id=15_2  temp01=0.3165  band=FROZEN  isColdWorld=true  cryoAdmissible=true
+   seed=0 id=0_2  temp01=0.2745  band=FROZEN  isColdWorld=true  cryoAdmissible=true
+   seed=0 id=0_4  temp01=0.1611  band=FROZEN  isColdWorld=true  cryoAdmissible=true
+   seed=0 id=3_2  temp01=0.3725  band=COLD  isColdWorld=true  cryoAdmissible=true

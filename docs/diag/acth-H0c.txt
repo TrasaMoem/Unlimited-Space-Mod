@@ -6,7 +6,7 @@
    DEEP_STONE       n=6  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.tuff/VOLCANIC_ASH  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
    ACCENT           n=4  us.luminite_rock/CRYSTALLINE  van.calcite/ROCK [ROCK]  van.dripstone/ROCK [ROCK]  van.obsidian/VOLCANIC_DARK [ROCK]
    RARE             n=1  van.obsidian/VOLCANIC_DARK [ROCK]
-   SOIL             n=2  us.frost_soil/FROZEN_SNOW  van.snow/FROZEN_SNOW
+   SOIL             n=1  us.astral_basalt/DARK_ROCK [ROCK]
    SEDIMENT         n=2  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
    ORE_HOST         n=2  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]
    CAVE             n=6  us.astral_basalt/DARK_ROCK [ROCK]  us.luminite_rock/CRYSTALLINE  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.calcite/ROCK [ROCK]  van.tuff/VOLCANIC_ASH

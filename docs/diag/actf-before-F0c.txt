@@ -1,9 +1,9 @@
 ### ACT-F F0c VOLCANIC-2 ROLE / TIER PATH (measured, label=before)
 world=volcanic-2  seed=0x3900ef  columns=6000
    median(volcanicIntensity)=0.2103
-   LOW  n=3000  rockExposure>=1.0 = 176 (0.0587)  van.stone=140
-   HIGH n=3000  rockExposure>=1.0 = 428 (0.1427)  van.stone=183
-   LOW  roleShare = PRIMARY_SURFACE 89.5%, MOUNTAIN 10.0%, GEOTHERMAL 0.4%
-   HIGH roleShare = GEOTHERMAL 54.1%, PRIMARY_SURFACE 30.8%, MOUNTAIN 15.1%
-   LOW  blockShare = us.cinderstone 45.8%, us.ember_basalt 40.3%, van.basalt 7.7%, van.stone 4.7%, us.astral_basalt 1.1%, van.blackstone 0.3%, van.tuff 0.1%
-   HIGH blockShare = van.basalt 40.3%, us.cinderstone 28.2%, us.ember_basalt 14.2%, van.tuff 7.8%, van.stone 6.1%, us.sulfurstone 2.6%, us.astral_basalt 0.6%, van.blackstone 0.2%, van.magma 0.1%
+   LOW  n=3000  rockExposure>=1.0 = 176 (0.0587)  van.stone=139
+   HIGH n=3000  rockExposure>=1.0 = 428 (0.1427)  van.stone=39
+   LOW  roleShare = PRIMARY_SURFACE 89.5%, MOUNTAIN 9.9%, GEOTHERMAL 0.6%
+   HIGH roleShare = GEOTHERMAL 66.8%, PRIMARY_SURFACE 30.8%, MOUNTAIN 2.4%
+   LOW  blockShare = us.cinderstone 45.8%, us.ember_basalt 40.3%, van.basalt 7.7%, van.stone 4.6%, us.astral_basalt 1.1%, van.blackstone 0.3%, van.tuff 0.1%
+   HIGH blockShare = van.basalt 41.7%, us.cinderstone 30.8%, us.ember_basalt 12.8%, van.tuff 9.8%, us.sulfurstone 2.9%, van.stone 1.3%, us.astral_basalt 0.5%, van.magma 0.1%

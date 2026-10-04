@@ -25,7 +25,7 @@ ICE rockExposure -> rock-family share rises    ice-4        0.0040   0.2593     
 ICE snowAccumulation -> snow-family share does not fall ice-5        0.9983   1.0000       PASS
 ICE rockExposure -> rock-family share rises    ice-5        0.0057   0.0200       PASS
 ROCKY rockExposure -> rock-family dominance    rocky-1      0.0000   0.9993       PASS
-ROCKY rockExposure -> rock-family dominance    rocky-2      0.8739   0.7893        RED
+ROCKY rockExposure -> rock-family dominance    rocky-2      1.0000   0.9970 RED (saturated)
 ROCKY rockExposure -> rock-family dominance    rocky-3      1.0000   0.9970 RED (saturated)
 ROCKY rockExposure -> rock-family dominance    rocky-4      0.8260   0.9340       PASS
 ROCKY rockExposure -> rock-family dominance    rocky-5      0.0000   0.9977       PASS
@@ -33,12 +33,12 @@ ROCKY rockExposure -> rock-family dominance    rocky-5      0.0000   0.9977     
 == RED WORLDS: 2 of 25
 
 -- RED ROCKY rockExposure -> rock-family dominance  world=rocky-2  seed=0x3902ef
-   low=0.8739 (2585/2958)   high=0.7893 (2401/3042)
-   min(low,high)=0.7893   SATURATED=0.999   headroom in low half=0.1261
-   OUTSIDE family, LOW  half = van.snow[FROZEN_SNOW] 6.5%, us.frost_soil[FROZEN_SNOW] 6.1%
-   OUTSIDE family, HIGH half = van.snow[FROZEN_SNOW] 13.4%, us.frost_soil[FROZEN_SNOW] 7.3%, van.tuff[VOLCANIC_ASH] 0.3%
+   low=1.0000 (2958/2958)   high=0.9970 (3033/3042)
+   min(low,high)=0.9970   SATURATED=0.999   headroom in low half=0.0000
+   OUTSIDE family, LOW  half = 
+   OUTSIDE family, HIGH half = van.tuff[VOLCANIC_ASH] 0.3%
    HIGH roleShare = PRIMARY_SURFACE 42.3%, SEDIMENT 30.5%, SOIL 20.8%, MOUNTAIN 6.1%, GEOTHERMAL 0.4%
-   HIGH blockShare = van.stone[ROCK] 27.5%, van.basalt[VOLCANIC_DARK] 19.4%, van.sandstone[ROCK] 18.6%, van.snow[FROZEN_SNOW] 13.4%, van.terracotta[ROCK] 12.3%, us.frost_soil[FROZEN_SNOW] 7.3%
+   HIGH blockShare = van.stone[ROCK] 27.5%, us.astral_basalt[DARK_ROCK] 21.5%, van.basalt[VOLCANIC_DARK] 19.4%, van.sandstone[ROCK] 18.6%, van.terracotta[ROCK] 12.3%, van.calcite[ROCK] 0.3%
 
 -- RED ROCKY rockExposure -> rock-family dominance  world=rocky-3  seed=0x3921de
    low=1.0000 (2021/2021)   high=0.9970 (3967/3979)

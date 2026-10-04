@@ -3,13 +3,13 @@ world=rocky-2  seed=0x3902ef  surface=SOLID_ROCKY  columns=6000
 
 median(rockExposure)=0.0308
 
--- LOW half n=2958  rock-family=2585 (0.8739)  nonRock=373
+-- LOW half n=2958  rock-family=2958 (1.0000)  nonRock=0
    dominant rockExposure term = slope 98.6%, elevation01 1.4%, volcanicRelief 0.0%
    snowAccumulation band       = <=0.10 70.6%, 0.10..0.30 29.4%
    mean snowAccumulation       = 0.0500
    mean temperature01          = 0.4411
 
--- HIGH half n=3042  rock-family=2401 (0.7893)  nonRock=641
+-- HIGH half n=3042  rock-family=3033 (0.9970)  nonRock=9
    dominant rockExposure term = slope 55.6%, elevation01 44.0%, volcanicRelief 0.5%
    snowAccumulation band       = <=0.10 71.1%, 0.10..0.30 28.8%, 0.30..0.55 0.1%
    mean snowAccumulation       = 0.0592
@@ -23,10 +23,10 @@ median(rockExposure)=0.0308
    mean |glacialRelief|   low=0.0000  high=0.0000
 
 -- HIGH half: the NON rock-family columns, by material
-   van.snow 63.8%, us.frost_soil 34.8%, van.tuff 1.4%
+   van.tuff 100.0%
 -- HIGH half: the NON rock-family columns, by role
-   SOIL 98.6%, GEOTHERMAL 1.4%
+   GEOTHERMAL 100.0%
 -- HIGH half: the NON rock-family columns, by roleAt branch
-   6:organic->SOIL 98.6%, 2:geothermal->GEOTHERMAL 1.4%
+   2:geothermal->GEOTHERMAL 100.0%
 -- HIGH half: ALL columns by role
    PRIMARY_SURFACE 42.3%, SEDIMENT 30.5%, SOIL 20.8%, MOUNTAIN 6.1%, GEOTHERMAL 0.4%

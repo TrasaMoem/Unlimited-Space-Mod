@@ -1,0 +1,10 @@
+### ACT-G G3 rocky-2 rockExposure -> rock family (measured, label=before)
+world=rocky-2  seed=0x3902ef  relief=ROLLING  (mirrors MaterialSemanticDistributionTest.rockies()[1])
+   median(rockExposure)=0.0308
+   LOW  n=2958  rockFamilyShare=1.0000
+   HIGH n=3042  rockFamilyShare=0.9970
+   HIGH > LOW ? false
+   LOW  roleShare = PRIMARY_SURFACE 52.9%, SEDIMENT 34.5%, SOIL 12.6%
+   HIGH roleShare = PRIMARY_SURFACE 42.3%, SEDIMENT 30.5%, SOIL 20.8%, MOUNTAIN 6.1%, GEOTHERMAL 0.4%
+   LOW  blockShare = van.stone[ROCK] 28.6%, van.basalt[VOLCANIC_DARK] 22.4%, van.terracotta[ROCK] 17.4%, van.sandstone[ROCK] 17.1%, us.astral_basalt[DARK_ROCK] 13.6%, van.calcite[ROCK] 0.9%
+   HIGH blockShare = van.stone[ROCK] 27.5%, us.astral_basalt[DARK_ROCK] 21.5%, van.basalt[VOLCANIC_DARK] 19.4%, van.sandstone[ROCK] 18.6%, van.terracotta[ROCK] 12.3%, van.calcite[ROCK] 0.3%, van.tuff[VOLCANIC_ASH] 0.3%

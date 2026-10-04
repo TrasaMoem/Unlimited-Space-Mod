@@ -113,16 +113,67 @@ public final class MaterialRules {
                 && profile.tectonicActivity() < spec.minTectonicActivity() - EPS) return false;
 
         // --- tag-level cross-checks (kept minimal; the flags above carry the real logic) ---
-        // The CRYOGENIC bound is a temperature window, so it follows the same switch: on the
-        // ACT-A relaxed tier a frozen world keeps its frozen crust even at 160 K, while the
-        // cold-only FAMILY ban two blocks above is untouched either way.
-        if (temperatureWindow && spec.hasTag(MaterialTag.CRYOGENIC)
-                && profile.temperature() > 0.35 + EPS) return false;
+        //
+        // ACT-H: the CRYOGENIC bound is NOT part of the temperature window the relaxed tier
+        // removes, and this line is where that is decided. Measured consequence of it being
+        // gated on `temperatureWindow` (rocky-2, seed 0x3902ef, SOLID_ROCKY, temp01 = 0.45):
+        //
+        //   SOIL pool, tier 1   = {}                     (empty)
+        //   SOIL pool, relaxed  = { us.frost_soil/FROZEN_SNOW, van.snow/FROZEN_SNOW }
+        //   SOIL pool, rocky-3  = { us.astral_basalt/DARK_ROCK }      (temp01 = 0.62, rock)
+        //
+        // So on the WARMER rocky world the soil role is competent rock, and on the COOLER one it is
+        // 100% cryogenic. Both snow materials cap out at temperature01 0.25 / 0.32 and both carry
+        // CRYOGENIC, so the strict tier refuses them at 0.45 — but the ACT-A relaxed tier dropped
+        // this bound together with the window, and tier 2 then filled the empty role with frozen
+        // ground. `family().isColdOnly()` cannot catch it either, because it is keyed on
+        // `isHotWorld()`, and 0.45 is TEMPERATE, not HOT.
+        //
+        // The result was the measured inversion in MaterialSemanticDistributionTest: role SOIL
+        // carried 20.8% of rocky-2's high-exposure half and resolved 100% to FROZEN_SNOW, so
+        // rock-family share FELL from 0.8739 to 0.7893 as exposure rose.
+        //
+        // The bound is therefore unconditional. It does not touch the case ACT-A was written for:
+        // a SOLID_ICE world at temperature01 = 0.33 is below 0.35, so its frozen crust still
+        // arrives through the relaxed tier exactly as before.
+        // The bound is therefore unconditional — it survives the relaxed tier. Its SHAPE is the
+        // project's own `TemperatureBand`, not an absolute constant: see `cryoAdmissible` for the
+        // measured real ice shell at temperature01 0.3725 that an absolute 0.35 ceiling broke.
+        if (spec.hasTag(MaterialTag.CRYOGENIC) && !cryoAdmissible(profile)) return false;
         if (spec.hasTag(MaterialTag.MOLTEN) && profile.temperature() < 0.65 - EPS) return false;
         if (spec.hasTag(MaterialTag.SULFUROUS) && !profile.isVolcanicallyDriven()) return false;
         if (spec.hasTag(MaterialTag.SALINE) && profile.waterAbundance() < 0.20 - EPS) return false;
 
         return true;
+    }
+
+    /**
+     * ACT-H: whether a CRYOGENIC material may appear here AT ALL, on EVERY tier.
+     *
+     * <p>A cryogenic material is inadmissible because the planet is not cold — that is a physical
+     * ceiling, not a climate window, so it survives the ACT-A relaxed tier.
+     *
+     * <h2>Why the test is {@code isColdWorld()} and not a temperature constant</h2>
+     * The first version of this bound was the absolute constant {@code temperature01 <= 0.35}, and
+     * it broke a REAL ice shell. Measured, seed 0, {@code SOLID_ICE system_0003_planet_02}:
+     *
+     * <pre>
+     *   id=3_2  temp01=0.3725  band=COLD   isColdWorld=true   margin to 0.35 = -0.0225  REGRESSED
+     *   id=0_1  temp01=0.3080  band=FROZEN isColdWorld=true   margin to 0.35 = +0.0420
+     *   id=7_2  temp01=0.3073  band=FROZEN isColdWorld=true   margin to 0.35 = +0.0427
+     * </pre>
+     *
+     * That world is genuinely cryogenic — {@code isColdWorld()} is true — but it sits 0.0225 above
+     * the constant, so the constant refused its whole frozen family and
+     * {@code ActAIcedGateAudit} measured it at frozen 0.000 / DARK_ROCK 85.3%. A real ice shell at
+     * 0.3725 is COLD by the project's own {@code TemperatureBand}; the constant contradicted it.
+     *
+     * <p>The band is therefore the authority. It is also exactly the band the neighbouring
+     * cold-only FAMILY ban already uses one screen above, so the tag bound and the family ban now
+     * agree instead of being calibrated against two different definitions of "cold".
+     */
+    private static boolean cryoAdmissible(PlanetPhysicalProfile profile) {
+        return profile.isColdWorld();
     }
 
     /** "Has enough water" test shared by {@link MaterialTag#SALINE} and {@code requiresWater}. */

@@ -586,4 +586,66 @@ class ActHCorrelationMap {
         }
         flush("H0d");
     }
+
+// ------------------------------------------------------------------ H0e the ICE regression check
+
+    /**
+     * H0e — DID the CRYOGENIC ceiling change the ice-shell contract?
+     *
+     * <p>{@code ActAIcedGateAudit} asserts the frozen family holds >= 40% of every real SOLID_ICE
+     * shell. The ACT-H change refuses CRYOGENIC material above temperature01 0.35 on EVERY tier,
+     * and an ice world sits near 0.30..0.34 — so this measures each real ice shell's temperature01
+     * and its distance to that bound, which is the input that test judges on.
+     */
+    @Test
+    void h0e_iceShellCeilingMargin() throws IOException {
+        LINES.clear();
+        out("### ACT-H H0e ICE-SHELL COLD-BAND CHECK (measured)");
+        out("The ACT-H bound admits a CRYOGENIC material only when profile.isColdWorld()");
+        out("is true. Each real SOLID_ICE shell of seed 0, and its distance to that decision.");
+        for (int[] id : new int[][]{{0, 1}, {7, 2}, {15, 2}, {0, 2}, {0, 4}, {3, 2}}) {
+            var profile =
+                    com.modscreating.unlimitedspace.core.worldgen.DiagHMeasurementHarnessAccess
+                            .profileOf(id[0], id[1], 0L);
+            if (profile.properties().surface() != PlanetSurface.SOLID_ICE) {
+                continue;
+            }
+            var phys = profile.geology().physical();
+            out(String.format(Locale.ROOT,
+                    "   seed=0 id=%d_%d  temp01=%.4f  band=%s  isColdWorld=%s  cryoAdmissible=%s",
+                    id[0], id[1], phys.temperature(), phys.temperatureBand(),
+                    phys.isColdWorld(), phys.isColdWorld()));
+        }
+        flush("H0e");
+    }
+
+// ------------------------------------------------------------------ H0f the regressed ice shell
+
+    /**
+     * H0f — WHY one real ice shell lost its frozen family.
+     *
+     * <p>{@code ActAIcedGateAudit} measured {@code SOLID_ICE_system_0003_planet_02} at frozen
+     * 0.000 / DARK_ROCK 85.3% after the ACT-H bound. This prints that world's own numbers, so the
+     * ceiling is compared against a real ice shell rather than assumed to clear it.
+     */
+    @Test
+    void h0f_regressedIceShellTemperature() throws IOException {
+        LINES.clear();
+        out("### ACT-H H0f REGRESSED ICE SHELL (measured)");
+        out("The first version of the ACT-H bound used the absolute constant 0.35 and this");
+        out("shell lost its whole frozen family. Its own numbers:");
+        for (int[] id : new int[][]{{3, 2}, {0, 1}, {7, 2}, {15, 2}, {0, 2}, {0, 4}}) {
+            var profile =
+                    com.modscreating.unlimitedspace.core.worldgen.DiagHMeasurementHarnessAccess
+                            .profileOf(id[0], id[1], 0L);
+            var phys = profile.geology().physical();
+            out(String.format(Locale.ROOT,
+                    "   seed=0 id=%d_%d  surface=%s  temp01=%.4f  band=%s  isColdWorld=%s"
+                            + "  margin to the 0.35 constant=%+.4f",
+                    id[0], id[1], profile.properties().surface(), phys.temperature(),
+                    phys.temperatureBand(), phys.isColdWorld(),
+                    0.35 - phys.temperature()));
+        }
+        flush("H0f");
+    }
 }

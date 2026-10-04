@@ -1,0 +1,18 @@
+### ACT-H H0d SATURATION and GROWING OUTSIDER per red world (measured)
+SATURATED threshold = 0.999
+
+== world=rocky-2  seed=0x3902ef
+   low=1.0000  high=0.9970  min=0.9970
+   saturated (low >= 0.999)? true
+   headroom left in the LOW half = 0.0000
+   OUTSIDE family LOW  = 
+   OUTSIDE family HIGH = van.tuff[VOLCANIC_ASH] 0.3%
+   materials OUTSIDE the family that GROW toward the high half: van.tuff[VOLCANIC_ASH] 0.00%->0.30% (+0.30 pp)
+
+== world=rocky-3  seed=0x3921de
+   low=1.0000  high=0.9970  min=0.9970
+   saturated (low >= 0.999)? true
+   headroom left in the LOW half = 0.0000
+   OUTSIDE family LOW  = 
+   OUTSIDE family HIGH = van.tuff[VOLCANIC_ASH] 0.3%
+   materials OUTSIDE the family that GROW toward the high half: van.tuff[VOLCANIC_ASH] 0.00%->0.30% (+0.30 pp)

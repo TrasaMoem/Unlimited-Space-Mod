@@ -19,7 +19,7 @@ GEOTHERMAL_INTENSITY = 0.35
    A only                          = 1293
    B only                          = 2832
    neither                         = 5123
-   of the overlap, resolved role: MOUNTAIN=752  GEOTHERMAL=0  other=0
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=752  other=0
 
 == (seed=0, system_0006_planet_01)  columns=10000
    A (rockExposure>=1.0)          = 103  (0.0103)
@@ -28,7 +28,7 @@ GEOTHERMAL_INTENSITY = 0.35
    A only                          = 19
    B only                          = 4492
    neither                         = 5405
-   of the overlap, resolved role: MOUNTAIN=84  GEOTHERMAL=0  other=0
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=84  other=0
 
 == (seed=0, system_0011_planet_02)  columns=10000
    A (rockExposure>=1.0)          = 747  (0.0747)
@@ -37,7 +37,7 @@ GEOTHERMAL_INTENSITY = 0.35
    A only                          = 397
    B only                          = 3562
    neither                         = 5691
-   of the overlap, resolved role: MOUNTAIN=350  GEOTHERMAL=0  other=0
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=350  other=0
 
 == (seed=0, system_0014_planet_02)  columns=10000
    A (rockExposure>=1.0)          = 877  (0.0877)
@@ -46,5 +46,4 @@ GEOTHERMAL_INTENSITY = 0.35
    A only                          = 396
    B only                          = 4073
    neither                         = 5050
-   of the overlap, resolved role: MOUNTAIN=481  GEOTHERMAL=0  other=0
-WRITTEN C:\Users\trasa\OneDrive\Desktop\unlimitedSpaceFolder\docs\diag\actg-before-G0c.txt
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=481  other=0

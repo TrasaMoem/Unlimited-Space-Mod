@@ -11,4 +11,3 @@ world (seed=0, system_0002_planet_00)  surface=SOLID_VOLCANIC
    its macroGeology  = CRATER 37.4%, MOUNTAIN 23.8%, CANYON 17.1%, PLAINS 14.9%, BASIN 6.8%
    its biomeShare    = dune_sea 50.3%, arid_rock 27.1%, rocky_highland 22.7%
    its categoryShare = DUSTY 82.5%, ROCKY 17.5%
-WRITTEN C:\Users\trasa\OneDrive\Desktop\unlimitedSpaceFolder\docs\diag\actg-before-G0a.txt
