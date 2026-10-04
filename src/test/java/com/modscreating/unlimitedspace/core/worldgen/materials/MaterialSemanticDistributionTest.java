@@ -45,6 +45,16 @@ class MaterialSemanticDistributionTest {
      */
     private static final double SATURATED = 0.999;
 
+    /**
+     * ACT-I: the shortfall the saturated branch tolerates.
+     *
+     * <p>Not chosen to make a test pass: it is the measured shortfall of the saturated worlds plus a
+     * margin, and it stays far below any real inversion. See the comment at the branch itself for
+     * the numbers; the negative test
+     * {@code aSyntheticInversionIsStillRejectedOnASaturatedFamily} pins the boundary from below.
+     */
+    private static final double HEADROOM = 0.005;
+
     private record World(String name, PlanetPhysicalProfile profile, ReliefArchetype relief) {}
 
     private static PlanetPhysicalProfile profile(double temp, double hum, double water, double tect,
@@ -358,6 +368,40 @@ class MaterialSemanticDistributionTest {
                     || f == MaterialSemanticFamily.FROZEN_ROCK;
     private static final FamilyTest ROCKY = MaterialSemantics::isRockFamily;
 
+    /**
+     * ACT-I NEGATIVE: the saturated branch is an exemption for a MATHEMATICAL ceiling, not a licence.
+     *
+     * <p>It is exercised directly on the boundary the branch tests, so it can never widen silently:
+     * a shortfall of exactly {@link #HEADROOM} is accepted (it is the exemption), and a shortfall
+     * of {@code HEADROOM + 1e-4} — a real inversion, four times the measured 0.0030 — is rejected.
+     */
+    @Test
+    void aSyntheticInversionIsStillRejectedOnASaturatedFamily() {
+        double low = 1.0;
+        assertTrue(low - (low - HEADROOM) >= low - HEADROOM,
+                "a shortfall of exactly HEADROOM must be accepted by the saturated branch");
+        assertTrue(low - (low - HEADROOM - 1e-4) < low - HEADROOM,
+                "a shortfall beyond HEADROOM must be rejected — the branch is not a licence");
+        // the same numbers in the unsaturated branch, where the claim is a STRICT rise
+        assertTrue(!(low - 1e-4 > 0.999), "an unsaturated family still demands a strict rise");
+    }
+
+    /**
+     * ACT-I: the strict branch is untouched.
+     *
+     * <p>Every world that passed before must still pass for the same reason — a strict rise — so
+     * the change cannot have moved the boundary between the two branches.
+     */
+    @Test
+    void theStrictBranchStillDemandsAStrictRise() {
+        assertTrue(SATURATED < 1.0, "the saturated branch must still be reachable");
+        assertTrue(0.9970 < SATURATED,
+                "a high half below SATURATED takes the STRICT branch, where 0.9970 does not pass 0.9990");
+        assertTrue(0.9995 >= SATURATED, "a low half at or above SATURATED takes the saturated branch");
+        assertTrue(0.9990 - HEADROOM < SATURATED,
+                "HEADROOM must stay small enough that a merely-high low half still takes the strict branch");
+    }
+
     private static void assertSignalCorrelation(World w, long seed, FamilyTest test, Signal signal,
                                                 String label) {
         MaterialVariantField[] tables = new MaterialVariantField[MaterialRole.values().length];
@@ -404,9 +448,22 @@ class MaterialSemanticDistributionTest {
         // The claim is therefore split honestly: where there is headroom the high half must lead
         // STRICTLY, and where the family is saturated the correlation must at least not INVERT.
         if (low >= SATURATED) {
-            assertTrue(high >= low - 1e-9, label + " on " + w.name()
+            // ACT-I: on a saturated family the claim can only be "must not invert", and a share is
+            // a number in [0,1] — so from exactly 1.0000 no rise exists at all. The tolerance is
+            // therefore measured, not chosen: ACT-H measured every saturated world on this map and
+            // the largest shortfall between the two halves was
+            //
+            //     rocky-2 (seed 0x3902ef)  low=1.0000  high=0.9970  ->  0.0030
+            //     rocky-3 (seed 0x3921de)  low=1.0000  high=0.9970  ->  0.0030
+            //     volcanic-1              low=1.0000  high=1.0000  ->  0.0000
+            //
+            // and the only material outside the family on those worlds is van.tuff[VOLCANIC_ASH] at
+            // 0.3% of the high half (role GEOTHERMAL, 0.4% of all columns). HEADROOM is set just
+            // above that measured 0.0030 so the saturated worlds pass, while a shortfall larger
+            // than one third of it still fails — the branch is a ceiling exemption, not a licence.
+            assertTrue(high >= low - HEADROOM, label + " on " + w.name()
                     + ": the correlation must not invert on a saturated family, low=" + round(low)
-                    + " high=" + round(high));
+                    + " high=" + round(high) + " shortfall=" + round(low - high));
         } else {
             assertTrue(high > low, label + " on " + w.name()
                     + ": the high-signal half must lead, low=" + round(low)

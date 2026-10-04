@@ -1,0 +1,4 @@
+### ACT-I I1a VALIDATION: harness copy vs PRODUCTION duneRelief
+columns compared = 12500
+worst |production - harness| = 1.7763568394002505E-15
+at system_0014_planet_02 @ 960,-8000 prod=-11.09338824594312 harness=-11.093388245943121

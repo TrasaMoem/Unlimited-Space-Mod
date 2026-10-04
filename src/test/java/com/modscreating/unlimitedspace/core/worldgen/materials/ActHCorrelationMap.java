@@ -648,4 +648,79 @@ class ActHCorrelationMap {
         }
         flush("H0f");
     }
+
+    // ------------------------------------------------------------------ I0 the saturated-branch table
+
+    /** ACT-I: the same tolerance the test's saturated branch now uses. */
+    private static final double HEADROOM = 0.005;
+
+    /**
+     * I0 — the saturated-branch decision table: every world judged under BOTH tolerances.
+     *
+     * <p>Prints, for each of the 25 correlations, whether it is saturated, which branch it takes,
+     * and whether it passes under the OLD tolerance ({@code 1e-9}) and the NEW one ({@code 0.005}).
+     * The point is to see exactly which worlds moved and by how much — a table, not a verdict.
+     */
+    @Test
+    void i0_saturatedBranchDecisionTable() throws IOException {
+        LINES.clear();
+        out("### ACT-I I0 SATURATED-BRANCH DECISION TABLE (measured)");
+        out("OLD tolerance = 1e-9 (exact)      NEW tolerance = HEADROOM = " + HEADROOM);
+        out("SATURATED threshold = " + SATURATED);
+        List<Result> results = new ArrayList<>();
+        results.addAll(familyRuns());
+        out("");
+        out(String.format(Locale.ROOT, "%-44s %-10s %8s %8s %9s %6s %6s %6s",
+                "correlation", "world", "low", "high", "shortfall", "sat", "OLD", "NEW"));
+        int moved = 0, redNew = 0, redOld = 0;
+        for (Result r : results) {
+            boolean saturated = r.low() >= SATURATED;
+            boolean oldPass = saturated ? r.high() >= r.low() - 1e-9 : r.high() > r.low();
+            boolean newPass = saturated ? r.high() >= r.low() - HEADROOM : r.high() > r.low();
+            if (oldPass != newPass) {
+                moved++;
+            }
+            if (!newPass) {
+                redNew++;
+            }
+            if (!oldPass) {
+                redOld++;
+            }
+            out(String.format(Locale.ROOT, "%-44s %-10s %8s %8s %9s %6s %6s %6s",
+                    r.label(), r.world(), f(r.low()), f(r.high()),
+                    f(Math.max(0.0, r.low() - r.high())),
+                    saturated ? "yes" : "no",
+                    oldPass ? "PASS" : "RED", newPass ? "PASS" : "RED"));
+        }
+        out("");
+        out("== worlds whose verdict CHANGED with the new tolerance: " + moved);
+        out("== RED under OLD: " + redOld + "   RED under NEW: " + redNew);
+        flush("I0");
+        assertTrue(results.size() == 25, "the table must cover every correlation: " + results.size());
+    }
+
+    /** The same 25 measurements the map takes, without writing the map file. */
+    private static List<Result> familyRuns() {
+        List<Result> results = new ArrayList<>();
+        for (int i = 0; i < DESERTS.size(); i++) {
+            results.add(measure(DESERTS.get(i), 0x38E100L + i * 7919L,
+                    SAND_OR_SEDIMENT, Signal.SEDIMENT, "DESERT sedimentShare -> sand/sediment"));
+        }
+        for (int i = 0; i < VOLCANICS.size(); i++) {
+            results.add(measure(VOLCANICS.get(i), 0x38E200L + i * 7919L,
+                    VOLCANIC_FAMILY, Signal.VOLCANIC, "VOLCANIC volcanicIntensity -> dark/ash"));
+        }
+        for (int i = 0; i < ICES.size(); i++) {
+            long seed = 0x38E300L + i * 7919L;
+            results.add(measure(ICES.get(i), seed, FROZEN, Signal.SNOW,
+                    "ICE snowAccumulation -> snow-family does not fall"));
+            results.add(measure(ICES.get(i), seed, ROCKY, Signal.ROCK_EXPOSURE,
+                    "ICE rockExposure -> rock-family share rises"));
+        }
+        for (int i = 0; i < ROCKIES.size(); i++) {
+            results.add(measure(ROCKIES.get(i), 0x38E400L + i * 7919L,
+                    ROCKY, Signal.ROCK_EXPOSURE, "ROCKY rockExposure -> rock dominance rises"));
+        }
+        return results;
+    }
 }

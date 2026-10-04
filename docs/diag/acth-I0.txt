@@ -1,0 +1,33 @@
+### ACT-I I0 SATURATED-BRANCH DECISION TABLE (measured)
+OLD tolerance = 1e-9 (exact)      NEW tolerance = HEADROOM = 0.005
+SATURATED threshold = 0.999
+
+correlation                                  world           low     high shortfall    sat    OLD    NEW
+DESERT sedimentShare -> sand/sediment        desert-1     0.0000   0.9562    0.0000     no   PASS   PASS
+DESERT sedimentShare -> sand/sediment        desert-2     0.0000   0.9992    0.0000     no   PASS   PASS
+DESERT sedimentShare -> sand/sediment        desert-3     0.0000   0.9972    0.0000     no   PASS   PASS
+DESERT sedimentShare -> sand/sediment        desert-4     0.0000   0.9918    0.0000     no   PASS   PASS
+DESERT sedimentShare -> sand/sediment        desert-5     0.0000   0.9428    0.0000     no   PASS   PASS
+VOLCANIC volcanicIntensity -> dark/ash       volcanic-1   1.0000   1.0000    0.0000    yes   PASS   PASS
+VOLCANIC volcanicIntensity -> dark/ash       volcanic-2   0.9423   0.9817    0.0000     no   PASS   PASS
+VOLCANIC volcanicIntensity -> dark/ash       volcanic-3   0.9980   1.0000    0.0000     no   PASS   PASS
+VOLCANIC volcanicIntensity -> dark/ash       volcanic-4   0.9830   0.9990    0.0000     no   PASS   PASS
+VOLCANIC volcanicIntensity -> dark/ash       volcanic-5   0.9770   1.0000    0.0000     no   PASS   PASS
+ICE snowAccumulation -> snow-family does not fall ice-1        0.9980   1.0000    0.0000     no   PASS   PASS
+ICE rockExposure -> rock-family share rises  ice-1        0.0037   0.0537    0.0000     no   PASS   PASS
+ICE snowAccumulation -> snow-family does not fall ice-2        0.9953   1.0000    0.0000     no   PASS   PASS
+ICE rockExposure -> rock-family share rises  ice-2        0.0060   0.1880    0.0000     no   PASS   PASS
+ICE snowAccumulation -> snow-family does not fall ice-3        0.9943   1.0000    0.0000     no   PASS   PASS
+ICE rockExposure -> rock-family share rises  ice-3        0.0040   0.1385    0.0000     no   PASS   PASS
+ICE snowAccumulation -> snow-family does not fall ice-4        0.9920   1.0000    0.0000     no   PASS   PASS
+ICE rockExposure -> rock-family share rises  ice-4        0.0040   0.2593    0.0000     no   PASS   PASS
+ICE snowAccumulation -> snow-family does not fall ice-5        0.9983   1.0000    0.0000     no   PASS   PASS
+ICE rockExposure -> rock-family share rises  ice-5        0.0057   0.0200    0.0000     no   PASS   PASS
+ROCKY rockExposure -> rock dominance rises   rocky-1      0.0000   0.9993    0.0000     no   PASS   PASS
+ROCKY rockExposure -> rock dominance rises   rocky-2      1.0000   0.9970    0.0030    yes    RED   PASS
+ROCKY rockExposure -> rock dominance rises   rocky-3      1.0000   0.9970    0.0030    yes    RED   PASS
+ROCKY rockExposure -> rock dominance rises   rocky-4      0.8260   0.9340    0.0000     no   PASS   PASS
+ROCKY rockExposure -> rock dominance rises   rocky-5      0.0000   0.9977    0.0000     no   PASS   PASS
+
+== worlds whose verdict CHANGED with the new tolerance: 2
+== RED under OLD: 2   RED under NEW: 0
