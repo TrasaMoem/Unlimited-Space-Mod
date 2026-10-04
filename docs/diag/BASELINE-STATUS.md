@@ -173,6 +173,9 @@ Production последний раз менялся в ACT-H (`MaterialRules`, C
 
 ## Guards (последний прогон)
 
+Финальный полный `./gradlew test`: **BUILD SUCCESSFUL**, 1 ч 16 м 40 с, **1262 теста, 0 failures,
+0 skipped, 0 errors** (208 классов, все XML одной временной метки).
+
 | Guard | База | После ACT-I/J | Лимит |
 |---|---|---|---|
 | `longestRun` (0xc100 / 0xc101 / 0xc102) | 32 / 55 / 37 | 32 / 55 / 37 | ≤ 60 |
