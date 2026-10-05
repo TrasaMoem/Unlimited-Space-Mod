@@ -217,19 +217,21 @@ public final class MaterialSemantics {
      * fills it therefore has to be the planet's own loose material, otherwise the role's own
      * majority silently paints a world in a foreign language.
      *
-     * <p>The family set is never empty on a real profile, because the volcanic / frozen / sand /
-     * sorted branches are mutually exclusive and the fallback is the broadest of them.
+     * <p>ACT-N IDENTITY IS AUTHORITY: ferruginous regolith leads a deposit only where the planet's OWN
+     * geology is a loose aeolian surface — an erg (SOLID_DESERT) or a sand sea (OCEANIC). It is
+     * forbidden on a rocky highland, whose loose material is WEATHERED ROCK (talus, scree, grit),
+     * and on an ice shell, whose drift is snow and firn.
+     *
+     * <p>Why this is an authority fix and not a threshold: the previous early return
+     * {@code RED_DUST && surface != SOLID_VOLCANIC -> true} answered "is this planet hot and arid?"
+     * (CLIMATE) instead of "what IS this planet?" (GEOLOGY), so a SOLID_ROCKY world at 330 K with
+     * duneWeight 0.719 elected SEDIMENT on 60.3% of its columns and red dust took 40.3% of the whole
+     * surface (measured, seed 19234, {@code ROCKY_system_0000_planet_01}). No share threshold is
+     * introduced here: the material stays fully legal in the roles it belongs to (ACCENT / RARE /
+     * CRATER / DEEP_STONE / CAVE / ORE_HOST, all unrestricted) and still enters the deposit table
+     * as an earned, context-gated variant — it simply cannot LEAD a world whose geology is rock.
      */
     private static boolean mayLeadSediment(MaterialSemanticFamily family, PlanetSurface surface) {
-        // Ferruginous regolith is a legal LOCAL deposit where a climate + mineral context actually
-        // supports iron-oxide weathering (MaterialSemantics.redDustContext). It is nevertheless
-        // FORBIDDEN on a hot volcanic surface, where it must never read as an ordinary blanket:
-        // volcanic terrain leads with ash / tuff, and an iron-oxide sand is at most a sparse accent,
-        // never the dominant substrate. This is a SEMANTIC restriction, not an unconditional global
-        // allow - the early "always true" return was exactly the leak the ACT names.
-        if (family == MaterialSemanticFamily.RED_DUST && surface != PlanetSurface.SOLID_VOLCANIC) {
-            return true;
-        }
         if (surface == null) {
             return family == MaterialSemanticFamily.SAND
                     || family == MaterialSemanticFamily.SEDIMENT;
@@ -251,9 +253,14 @@ public final class MaterialSemantics {
             case SOLID_ROCKY -> family == MaterialSemanticFamily.ROCK
                     || family == MaterialSemanticFamily.DARK_ROCK
                     || family == MaterialSemanticFamily.SEDIMENT;
+            // ACT-N: the erg and the sand sea are the two places where ferruginous regolith is the
+            // planet's OWN loose material, so there it may lead the deposit role (still additionally
+            // gated by MaterialSemantics.redDustContext inside MaterialVariantField, so it stays an
+            // earned reading rather than a default).
             case SOLID_DESERT, OCEANIC, GASEOUS ->
                     family == MaterialSemanticFamily.SAND
-                            || family == MaterialSemanticFamily.SEDIMENT;
+                            || family == MaterialSemanticFamily.SEDIMENT
+                            || family == MaterialSemanticFamily.RED_DUST;
         };
     }
 

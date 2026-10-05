@@ -73,7 +73,8 @@ class RockyIdentityContractTest {
         }
         assertTrue(rocky > 0, "the walk must actually reach rocky worlds of the ACT-N seeds");
     }
-@Test
+
+    @Test
     void redDustNeverLeadsOnARockyWorld() {
         // The material side of the same identity: a rocky world may CARRY red dust as a local tint,
         // but the LEADING surface family must be a rock family (crystal worlds are excluded — a

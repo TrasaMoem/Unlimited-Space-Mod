@@ -223,7 +223,17 @@ public final class TransectMetrics {
         double[] p90p10 = new double[WINDOW_OFFSETS.length];
         double[] deltas = new double[WINDOW_OFFSETS.length];
         long slopePairs = 0;
-        long slopeOver30 = 0;
+            long slopeOver30 = 0;
+        // ACT-N N0c/N2: the metric the task asks for is a HEIGHT step, not an angle: the share
+        // of neighbouring sample pairs whose composed height differs by >= 6 blocks. The old
+        // SLOPE30 answers an angle question (atan(|dh|/4) > 30 deg = |dh| >= 3 blocks) and
+        // cannot be read as "slope >= 6 blocks", so it is kept and reported next to it.
+        long stepPairs = 0;
+        long stepOver6 = 0;
+        // ACT-N N2: local maxima that stand PROMINENT over their surroundings by >= 20 blocks,
+        // i.e. mountains and ridges rather than every noise bump (FEATURES_KM2 counts all of
+        // them at R=32, which smooth terrain reports as ~0).
+        long peak20Total = 0;
         long[] slopeBuckets = new long[5]; // 0-10 / 10-20 / 20-30 / 30-40 / 40+ degrees
         long featureTotal = 0;
         long featureTotalR8 = 0;
@@ -249,8 +259,13 @@ public final class TransectMetrics {
                 for (int ix = 0; ix < GRID; ix++) {
                     int i = iz * GRID + ix;
                     if (ix + 1 < GRID) {
+                        int dh = Math.abs(heights[i] - heights[i + 1]);
+                        stepPairs++;
+                        if (dh >= 6) {
+                            stepOver6++;
+                        }
                         double deg = Math.toDegrees(
-                                Math.atan2(Math.abs(heights[i] - heights[i + 1]), STEP));
+                                Math.atan2(dh, STEP));
                         slopePairs++;
                         if (deg > 30.0) {
                             slopeOver30++;
@@ -258,8 +273,12 @@ public final class TransectMetrics {
                         slopeBuckets[Math.min(4, (int) (deg / 10.0))]++;
                     }
                     if (iz + 1 < GRID) {
-                        double deg = Math.toDegrees(Math.atan2(
-                                Math.abs(heights[i] - heights[(iz + 1) * GRID + ix]), STEP));
+                        int dz = Math.abs(heights[i] - heights[(iz + 1) * GRID + ix]);
+                        stepPairs++;
+                        if (dz >= 6) {
+                            stepOver6++;
+                        }
+                        double deg = Math.toDegrees(Math.atan2(dz, STEP));
                         slopePairs++;
                         if (deg > 30.0) {
                             slopeOver30++;
@@ -272,6 +291,7 @@ public final class TransectMetrics {
             // Diagnostic companion: an 8-block radius counts CREST-scale maxima (dune ridges,
             // ripples), which the 32-block radius by design cannot see in smooth terrain.
             featureTotalR8 += localMaxima(heights, 2);
+            peak20Total += prominentMaxima(heights, RADIUS_CELLS, 20);
         }
         double slope30 = slopePairs == 0 ? 0.0 : slopeOver30 / (double) slopePairs;
         double shareSum = 0;
@@ -294,6 +314,11 @@ public final class TransectMetrics {
                 + " windows=" + join(p90p10)
                 + " H_DELTA_MAX=" + f(maxValue(deltas)));
         out.add("SLOPE30=" + f(slope30) + " slopeHistogram=" + hist);
+        out.add("STEP6=" + f(stepPairs == 0 ? 0.0 : stepOver6 / (double) stepPairs)
+                + " (share of neighbouring pairs with |Δh| >= 6 blocks, step " + STEP + ")"
+                + " PEAKS20=" + peak20Total
+                + " (local maxima >= 20 blocks above their R=" + (RADIUS_CELLS * STEP)
+                + "blk surroundings, all windows)");
         out.add("FEATURES_KM2=" + f(featuresKm2)
                 + " FEATURES_KM2_R8=" + f(featuresKm2R8)
                 + " landShare=" + f(allCells == 0 ? 0.0 : landCells / (double) allCells));
@@ -560,6 +585,41 @@ public final class TransectMetrics {
                     }
                 }
                 if (max) {
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    /**
+     * ACT-N N2: STRICT local maxima that also stand at least {@code prominence} blocks above
+     * everything in their {@code radius}-cell neighbourhood. This is the "mountains and ridges"
+     * reading the specs ask for, as opposed to {@link #localMaxima}, which counts every 1-block
+     * bump of smooth noise. Same determinism rules: border cells are not candidates, a tie is not
+     * a maximum.
+     */
+    private static long prominentMaxima(int[] h, int radius, int prominence) {
+        long n = 0;
+        for (int iz = radius; iz < GRID - radius; iz++) {
+            for (int ix = radius; ix < GRID - radius; ix++) {
+                int v = h[iz * GRID + ix];
+                boolean max = true;
+                int lowest = Integer.MAX_VALUE;
+                for (int dz = -radius; dz <= radius && max; dz++) {
+                    for (int dx = -radius; dx <= radius; dx++) {
+                        int nv = h[(iz + dz) * GRID + (ix + dx)];
+                        if (dx == 0 && dz == 0) {
+                            continue;
+                        }
+                        lowest = Math.min(lowest, nv);
+                        if (nv >= v) {
+                            max = false;
+                            break;
+                        }
+                    }
+                }
+                if (max && lowest != Integer.MAX_VALUE && v - lowest >= prominence) {
                     n++;
                 }
             }

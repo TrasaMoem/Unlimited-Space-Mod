@@ -156,10 +156,22 @@ public final class V3PreviewChannels {
         return new Pipeline(new V3ColumnSampler(shaper, climateField, biomeField, provinces), shaper);
     }
 
-    /** The surface mode implied by a synthetic profile (the same rule the runtime uses). */
+    /**
+     * The production surface-mode rule, read through the ONE authority the chunk generator uses.
+     *
+     * <p>ACT-N N1a: this used to call the identity-FREE legacy overload, so a preview of a real
+     * world dropped its own geological identity and fell back to the climate tendencies. That is
+     * the exact place where {@code SOLID_ROCKY} became {@code DUNE_ARID} and the UI label became
+     * "Desert": measured on {@code ROCKY_system_0000_planet_01} (seed 19234, SOLID_ROCKY, 330.5 K,
+     * duneWeight 0.719) the preview reported {@code surfaceMode=DUNE_ARID} while production
+     * {@code PlanetChunkGenerator.resolveSurfaceMode} resolved {@code SOLID_ROCKY}. The preview now
+     * passes the planet's OWN {@code PlanetSurface}, so the tool can no longer invent an identity
+     * the world does not have.
+     */
     public static PlanetSurfaceMode surfaceMode(PlanetPhysicalProfile p, boolean gaseous) {
         PlanetCharacter ch = new PlanetCharacter(p);
-        return PlanetSurfaceMode.of(gaseous, p.temperature01(), p.humidity(), ch.duneWeight(),
+        return PlanetSurfaceMode.of(p == null ? null : p.surface(), gaseous,
+                p.temperature01(), p.humidity(), ch.duneWeight(),
                 ch.glacialWeight(), ch.volcanicWeight(), p.crystalAbundance(), p.waterAbundance());
     }
     /**
