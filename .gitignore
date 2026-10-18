@@ -48,3 +48,6 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+# visual screenshot session (dev client, own game dir)
+run_visual/

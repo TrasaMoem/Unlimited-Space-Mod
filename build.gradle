@@ -69,6 +69,19 @@ neoForge {
             client()
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // VISUAL (ACT-Q protocol): opt-in world autoload so a screenshot session is one
+            // command and lands in the SAME world every iteration:
+            //   ./gradlew runClient -PquickPlayWorld=ACTQ-19234 -PvisualRun
+            // -PvisualRun isolates the session in run_visual/ (own logs, screenshots, saves), so
+            // a visual pass never fights with a client the user has open in run/. Without the
+            // properties the run config is unchanged (normal main-menu start in run/).
+            if (project.hasProperty('visualRun')) {
+                gameDirectory = project.file('run_visual')
+            }
+            if (project.hasProperty('quickPlayWorld')) {
+                programArgument '--quickPlaySingleplayer'
+                programArgument project.property('quickPlayWorld').toString()
+            }
         }
 
                 server {
