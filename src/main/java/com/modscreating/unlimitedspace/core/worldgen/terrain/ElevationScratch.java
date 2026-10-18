@@ -23,6 +23,14 @@ public final class ElevationScratch {
     public double glacialRelief;
     public double volcanicRelief;
     public double elevation01;
+    /**
+     * ACT-P: the family edifice rise in blocks (volcano / spire / serac / mega-dune). It is kept
+     * OUT of {@link #delta()} on purpose: an edifice is a summit that rides ABOVE the legal
+     * terrain band, while {@code delta()} is the band-bound skeleton. The shaper adds this after
+     * its own soft bound, otherwise a 60-120 block cone on a flat world is compressed into a
+     * constant shelf and disappears (measured: PEAKS_KM2 = 0 on 5 of 9 worlds).
+     */
+    public double edifice;
 
     /** Reset every field (called at the start of every sample). */
     public void reset() {
@@ -40,6 +48,7 @@ public final class ElevationScratch {
         glacialRelief = 0.0;
         volcanicRelief = 0.0;
         elevation01 = 0.5;
+        edifice = 0.0;
     }
 
     /** The V3 delta applied on top of the legacy continental skeleton (levels 1-3). */

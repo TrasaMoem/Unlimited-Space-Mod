@@ -223,6 +223,16 @@ registerLane('fastTest', 'FAST: untagged unit/invariant tests. Excludes worldgen
     excludeTags 'worldgen', 'perf', 'audit', 'final'
 }
 
+// ACT-P: the before/after audit has to switch ONE production member off inside the test JVM.
+// The switch is forwarded only when it is set explicitly on the command line, so a normal build
+// never sees it: `./gradlew auditTest -Dus.worldgen.edifices=false --tests "*TransectMetricsTest*"`.
+tasks.withType(Test).configureEach { t ->
+    def edifices = System.getProperty('us.worldgen.edifices')
+    if (edifices != null) {
+        t.systemProperty 'us.worldgen.edifices', edifices
+    }
+}
+
 // WORLDGEN - FAST + the worldgen integration lane, without the heavy audits.
 registerLane('worldgenTest', 'WORLDGEN: fast + worldgen integration. Excludes perf, audit, final.') {
     excludeTags 'perf', 'audit', 'final'

@@ -1,0 +1,226 @@
+# M2 - TRANSECT METRICS (pre-write column decisions; pipeline mapping: docs/diag/COLUMN-TO-BLOCK.md)
+# windows: 256x256 blocks, step 4, offsets (0,0) (1024,-512) (-1536,768); material grid: 100x100 step 160
+# family label 'ICE' corresponds to docs/spec/ICED.md
+# ACT-P edifices: OFF (pre-ACT-P emulation: -Dus.worldgen.edifices=false) | VOLCANIC h=40..120 w=150..300 1/km2 caldera=yes; ROCKY h=60..120 w=60..140 6/km2; ICE h=40..100 w=100..300 3/km2; DESERT h=25..45 L=300..600 1/km2 (mega-dune + mesa)
+
+## DESERT_system_0013_planet_05
+surface=SOLID_DESERT dominantBiome=rocky_highland sea=70 hasWater=true
+H_P90P10_median=1.0000 windows=0.0000 1.0000 1.0000 H_DELTA_MAX=3.0000
+SLOPE30=0.0000 slopeHistogram=0-10deg:0.9603 10-20deg:0.0397 20-30deg:0.0000 30-40deg:0.0000 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=0 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=0.0000 landShare=0.0000
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=0/3
+familyShare=SAND 73.7%, RED_DUST 24.8%, SEDIMENT 1.5%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.2671 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.2654 glacialReliefShare=0.0000 volcanicReliefShare=0.0099 spireSignalShare=0.0000
+largestVariantComponentShare=0.1929 distinctVariants=5 components=817
+## DESERT_system_0016_planet_03
+surface=SOLID_DESERT dominantBiome=rocky_highland sea=55 hasWater=true
+H_P90P10_median=4.0000 windows=4.0000 7.0000 4.0000 H_DELTA_MAX=11.0000
+SLOPE30=0.0000 slopeHistogram=0-10deg:0.8361 10-20deg:0.1637 20-30deg:0.0001 30-40deg:0.0000 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=3 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=20.3451 landShare=0.0000
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=3/3
+familyShare=SAND 99.9%, ROCK 0.1%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.2710 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.3744 glacialReliefShare=0.8226 volcanicReliefShare=0.0095 spireSignalShare=0.0000
+largestVariantComponentShare=0.9995 distinctVariants=2 components=3
+## DESERT_system_0021_planet_02
+surface=SOLID_DESERT dominantBiome=rocky_highland sea=55 hasWater=true
+H_P90P10_median=9.0000 windows=6.0000 9.0000 31.0000 H_DELTA_MAX=63.0000
+SLOPE30=0.0192 slopeHistogram=0-10deg:0.5775 10-20deg:0.3757 20-30deg:0.0277 30-40deg:0.0100 40-50deg:0.0093
+STEP6=0.0021 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=3 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=35.6038 landShare=0.0304
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=3/3
+familyShare=SAND 79.0%, RED_DUST 20.7%, VOLCANIC_DARK 0.2%, VOLCANIC_ASH 0.1%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.2712 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.3561 glacialReliefShare=0.0000 volcanicReliefShare=0.0313 spireSignalShare=0.0000
+largestVariantComponentShare=0.7575 distinctVariants=3 components=234
+
+## VOLCANIC_system_0004_planet_01
+surface=SOLID_VOLCANIC dominantBiome=dune_sea sea=72 hasWater=true
+H_P90P10_median=4.0000 windows=4.0000 4.0000 3.0000 H_DELTA_MAX=11.0000
+SLOPE30=0.0006 slopeHistogram=0-10deg:0.7604 10-20deg:0.2292 20-30deg:0.0097 30-40deg:0.0006 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=2 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=5.0863 FEATURES_KM2_R8=20.3451 landShare=0.1919
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=2/3
+familyShare=VOLCANIC_ASH 61.0%, VOLCANIC_DARK 32.9%, DARK_ROCK 6.1%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0068 standingWaterShare=0.0000
+lavaNearEdifice=0.2059 lavaDistMedian=449.3455 baselineColumnShareWithin300=0.2768 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.2980 glacialReliefShare=0.0000 volcanicReliefShare=0.0327 spireSignalShare=0.0000
+largestVariantComponentShare=0.7862 distinctVariants=3 components=256
+## VOLCANIC_system_0004_planet_02
+surface=SOLID_VOLCANIC dominantBiome=dune_sea sea=62 hasWater=true
+H_P90P10_median=7.0000 windows=9.0000 5.0000 7.0000 H_DELTA_MAX=18.0000
+SLOPE30=0.0155 slopeHistogram=0-10deg:0.6497 10-20deg:0.2965 20-30deg:0.0383 30-40deg:0.0132 40-50deg:0.0023
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=2 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=20.3451 landShare=0.5654
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=2/3
+familyShare=VOLCANIC_ASH 51.9%, VOLCANIC_DARK 43.2%, DARK_ROCK 4.9%
+riverMaskShare=0.0034 lakeMaskShare=0.0283 lavaMaskShare=0.1892 standingWaterShare=0.0221
+lavaNearEdifice=0.2791 lavaDistMedian=435.7002 baselineColumnShareWithin300=0.2737 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.2988 glacialReliefShare=0.0000 volcanicReliefShare=0.0623 spireSignalShare=0.0000
+largestVariantComponentShare=0.7547 distinctVariants=3 components=244
+## VOLCANIC_system_0006_planet_00
+surface=SOLID_VOLCANIC dominantBiome=dune_sea sea=49 hasWater=true
+H_P90P10_median=7.0000 windows=7.0000 5.0000 15.0000 H_DELTA_MAX=23.0000
+SLOPE30=0.0011 slopeHistogram=0-10deg:0.6719 10-20deg:0.3171 20-30deg:0.0100 30-40deg:0.0010 40-50deg:0.0001
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=3 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=30.5176 landShare=0.5553
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=3/3
+familyShare=VOLCANIC_ASH 53.3%, VOLCANIC_DARK 42.4%, DARK_ROCK 4.4%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0611 standingWaterShare=0.0000
+lavaNearEdifice=0.2946 lavaDistMedian=430.9652 baselineColumnShareWithin300=0.2713 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.3346 glacialReliefShare=0.0000 volcanicReliefShare=0.0447 spireSignalShare=0.0000
+largestVariantComponentShare=0.3115 distinctVariants=4 components=345
+
+## ICE_system_0000_planet_03
+surface=SOLID_ICE dominantBiome=tundra sea=57 hasWater=true
+H_P90P10_median=2.0000 windows=2.0000 2.0000 5.0000 H_DELTA_MAX=7.0000
+SLOPE30=0.0001 slopeHistogram=0-10deg:0.9005 10-20deg:0.0946 20-30deg:0.0048 30-40deg:0.0001 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=1 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=5.0863 landShare=0.0031
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=1/3
+familyShare=FROZEN_ICE 43.3%, FROZEN_ROCK 37.0%, FROZEN_SNOW 10.9%, CRYSTALLINE 7.9%, ROCK 0.8%, DARK_ROCK 0.1%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.6722 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.2251 glacialReliefShare=0.8203 volcanicReliefShare=0.0144 spireSignalShare=0.0001
+largestVariantComponentShare=0.3498 distinctVariants=4 components=572
+## ICE_system_0000_planet_05
+surface=SOLID_ICE dominantBiome=tundra sea=46 hasWater=true
+H_P90P10_median=4.0000 windows=4.0000 4.0000 4.0000 H_DELTA_MAX=9.0000
+SLOPE30=0.0000 slopeHistogram=0-10deg:0.8947 10-20deg:0.1007 20-30deg:0.0046 30-40deg:0.0000 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=0 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=0.0000 landShare=0.0000
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=0/3
+familyShare=FROZEN_ICE 54.0%, FROZEN_SNOW 36.6%, CRYSTALLINE 9.1%, FROZEN_ROCK 0.3%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.6739 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.1366 glacialReliefShare=0.8350 volcanicReliefShare=0.0095 spireSignalShare=0.0003
+largestVariantComponentShare=0.4843 distinctVariants=4 components=317
+## ICE_system_0002_planet_02
+surface=SOLID_ICE dominantBiome=tundra sea=55 hasWater=true
+H_P90P10_median=3.0000 windows=3.0000 1.0000 3.0000 H_DELTA_MAX=5.0000
+SLOPE30=0.0010 slopeHistogram=0-10deg:0.9169 10-20deg:0.0797 20-30deg:0.0024 30-40deg:0.0005 40-50deg:0.0005
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=1 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=5.0863 landShare=0.0000
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=1/3
+familyShare=FROZEN_ICE 53.2%, FROZEN_SNOW 34.9%, CRYSTALLINE 11.6%, FROZEN_ROCK 0.4%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.6776 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.2916 glacialReliefShare=0.8090 volcanicReliefShare=0.0046 spireSignalShare=0.0001
+largestVariantComponentShare=0.5122 distinctVariants=4 components=563
+
+## ROCKY_system_0000_planet_00
+surface=SOLID_ROCKY dominantBiome=rocky_highland sea=80 hasWater=true
+H_P90P10_median=3.0000 windows=3.0000 3.0000 1.0000 H_DELTA_MAX=6.0000
+SLOPE30=0.0000 slopeHistogram=0-10deg:0.9117 10-20deg:0.0883 20-30deg:0.0000 30-40deg:0.0000 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=2 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=20.3451 landShare=0.5264
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=2/3
+familyShare=ROCK 52.8%, VOLCANIC_DARK 44.8%, DARK_ROCK 2.5%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.9364 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.2875 glacialReliefShare=0.0000 volcanicReliefShare=0.0109 spireSignalShare=0.0000
+largestVariantComponentShare=0.5430 distinctVariants=4 components=750
+## ROCKY_system_0001_planet_00
+surface=SOLID_ROCKY dominantBiome=crystal_field sea=31 hasWater=true
+H_P90P10_median=23.0000 windows=23.0000 40.0000 8.0000 H_DELTA_MAX=58.0000
+SLOPE30=0.0385 slopeHistogram=0-10deg:0.5027 10-20deg:0.3943 20-30deg:0.0645 30-40deg:0.0183 40-50deg:0.0202
+STEP6=0.0050 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=1 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=20.3451 landShare=0.0975
+PEAKS_KM2=1 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=1/3
+familyShare=ROCK 56.0%, VOLCANIC_DARK 27.0%, SEDIMENT 9.7%, CRYSTALLINE 4.0%, DARK_ROCK 3.1%, VOLCANIC_ASH 0.2%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.9456 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.3538 glacialReliefShare=0.8068 volcanicReliefShare=0.0203 spireSignalShare=0.0000
+largestVariantComponentShare=0.4514 distinctVariants=4 components=333
+## ROCKY_system_0002_planet_00
+surface=SOLID_ROCKY dominantBiome=crystal_field sea=77 hasWater=true
+H_P90P10_median=2.0000 windows=2.0000 2.0000 2.0000 H_DELTA_MAX=6.0000
+SLOPE30=0.0003 slopeHistogram=0-10deg:0.9189 10-20deg:0.0789 20-30deg:0.0019 30-40deg:0.0003 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=1 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=5.0863 landShare=0.4332
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=1/3
+familyShare=ROCK 85.9%, CRYSTALLINE 7.6%, DARK_ROCK 6.5%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.9416 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.3751 glacialReliefShare=0.8057 volcanicReliefShare=0.0102 spireSignalShare=0.0001
+largestVariantComponentShare=0.7267 distinctVariants=3 components=296
+
+## EARTHLIKE_system_0012_planet_01
+surface=SOLID_ROCKY dominantBiome=steppe sea=66 hasWater=true
+H_P90P10_median=11.0000 windows=11.0000 6.0000 11.0000 H_DELTA_MAX=24.0000
+SLOPE30=0.0058 slopeHistogram=0-10deg:0.6233 10-20deg:0.3539 20-30deg:0.0169 30-40deg:0.0050 40-50deg:0.0009
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=3 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=5.0863 FEATURES_KM2_R8=45.7764 landShare=0.0000
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=3/3
+familyShare=ORGANIC 96.0%, SEDIMENT 2.9%, VOLCANIC_DARK 0.5%, ROCK 0.4%, CRYSTALLINE 0.1%, VOLCANIC_ASH 0.1%
+riverMaskShare=0.0019 lakeMaskShare=0.0361 lavaMaskShare=0.0000 standingWaterShare=0.0001
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.9399 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.3452 glacialReliefShare=0.8062 volcanicReliefShare=0.0115 spireSignalShare=0.0001
+largestVariantComponentShare=0.5377 distinctVariants=4 components=302
+## EARTHLIKE_system_0021_planet_03
+surface=SOLID_ROCKY dominantBiome=steppe sea=78 hasWater=true
+H_P90P10_median=3.0000 windows=3.0000 6.0000 3.0000 H_DELTA_MAX=9.0000
+SLOPE30=0.0010 slopeHistogram=0-10deg:0.8862 10-20deg:0.1098 20-30deg:0.0030 30-40deg:0.0010 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=2 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=5.0863 FEATURES_KM2_R8=20.3451 landShare=0.0000
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=2/3
+familyShare=ORGANIC 100.0%
+riverMaskShare=0.0001 lakeMaskShare=0.0350 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.9438 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.1131 glacialReliefShare=0.8059 volcanicReliefShare=0.0178 spireSignalShare=0.0000
+largestVariantComponentShare=0.6734 distinctVariants=3 components=291
+## EARTHLIKE_system_0045_planet_00
+surface=SOLID_ROCKY dominantBiome=steppe sea=73 hasWater=true
+H_P90P10_median=15.0000 windows=15.0000 11.0000 15.0000 H_DELTA_MAX=29.0000
+SLOPE30=0.0144 slopeHistogram=0-10deg:0.4637 10-20deg:0.4510 20-30deg:0.0709 30-40deg:0.0081 40-50deg:0.0063
+STEP6=0.0016 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=3 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=55.9489 landShare=0.0000
+PEAKS_KM2=1 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=3/3
+familyShare=VOLCANIC_DARK 30.6%, ROCK 30.3%, ORGANIC 25.1%, VOLCANIC_ASH 11.7%, SEDIMENT 1.3%, DARK_ROCK 1.1%
+riverMaskShare=0.0550 lakeMaskShare=0.0437 lavaMaskShare=0.0000 standingWaterShare=0.0408
+lavaNearEdifice=n/a baselineColumnShareWithin300=0.9398 (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.1478 glacialReliefShare=0.0000 volcanicReliefShare=0.0455 spireSignalShare=0.0000
+largestVariantComponentShare=0.4741 distinctVariants=4 components=298
+
+## OCEANIC_system_0018_planet_00
+surface=OCEANIC dominantBiome=tundra sea=74 hasWater=true
+H_P90P10_median=11.0000 windows=15.0000 11.0000 10.0000 H_DELTA_MAX=33.0000
+SLOPE30=0.0041 slopeHistogram=0-10deg:0.5711 10-20deg:0.4031 20-30deg:0.0216 30-40deg:0.0020 40-50deg:0.0021
+STEP6=0.0005 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=2 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=5.0863 FEATURES_KM2_R8=76.2939 landShare=0.0000
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=2/3
+familyShare=SAND 99.3%, VOLCANIC_ASH 0.3%, VOLCANIC_DARK 0.2%, ROCK 0.2%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=n/a (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.2846 glacialReliefShare=0.8047 volcanicReliefShare=0.0265 spireSignalShare=0.0000
+largestVariantComponentShare=0.9949 distinctVariants=3 components=25
+## OCEANIC_system_0018_planet_01
+surface=OCEANIC dominantBiome=tundra sea=67 hasWater=true
+H_P90P10_median=2.0000 windows=2.0000 2.0000 2.0000 H_DELTA_MAX=5.0000
+SLOPE30=0.0000 slopeHistogram=0-10deg:0.8958 10-20deg:0.1031 20-30deg:0.0012 30-40deg:0.0000 40-50deg:0.0000
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=2 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=0.0000 FEATURES_KM2_R8=15.2588 landShare=0.0000
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=2/3
+familyShare=SEDIMENT 100.0%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=n/a (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.0018 glacialReliefShare=0.8220 volcanicReliefShare=0.0126 spireSignalShare=0.0000
+largestVariantComponentShare=0.9997 distinctVariants=3 components=4
+## OCEANIC_system_0023_planet_00
+surface=OCEANIC dominantBiome=tundra sea=87 hasWater=true
+H_P90P10_median=4.0000 windows=3.0000 4.0000 5.0000 H_DELTA_MAX=12.0000
+SLOPE30=0.0039 slopeHistogram=0-10deg:0.8006 10-20deg:0.1801 20-30deg:0.0154 30-40deg:0.0035 40-50deg:0.0004
+STEP6=0.0000 (share of neighbouring pairs with |Δh| >= 6 blocks, step 4) PEAKS20=2 (local maxima >= 20 blocks above their R=32blk surroundings, all windows)
+FEATURES_KM2=5.0863 FEATURES_KM2_R8=20.3451 landShare=0.3325
+PEAKS_KM2=0 (strict local maxima >= 20 blk prominence over the R=32blk neighbourhood inside one 1000x1000 window, step 8) PEAKS20_256windows=2/3
+familyShare=SAND 99.9%
+riverMaskShare=0.0000 lakeMaskShare=0.0000 lavaMaskShare=0.0000 standingWaterShare=0.0000
+lavaNearEdifice=n/a baselineColumnShareWithin300=n/a (share of lava-eligible columns within 300 blk of an edifice centre vs the share of ALL columns there)
+duneReliefShare=0.0829 glacialReliefShare=0.8010 volcanicReliefShare=0.0180 spireSignalShare=0.0000
+largestVariantComponentShare=0.9944 distinctVariants=3 components=34

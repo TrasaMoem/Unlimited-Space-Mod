@@ -336,19 +336,37 @@ final class TerrainFields {
                 double centerZ = (cz + dz + fz) * cellSize;
                 double d = Math.hypot(x - centerX, z - centerZ) / radius;
                 if (d >= 1.0) continue;
-                // Positive outer edifice.
-                double cone = height * (1.0 - d) * (1.0 - d);
-                // Broad central caldera depression (smooth everywhere; no cylindrical hole).
-                double calderaEdge = 0.40;
-                double outward = d / calderaEdge;
-                double caldera = -height * 0.30 * (1.0 - outward) * (1.0 - outward);
-                // Raised caldera rim ring (smooth positive transition just inside the edge).
-                double rimBand = smoothstep01((d - 0.28) / 0.18) * smoothstep01((1.0 - d) / 0.18);
-                cone += caldera + height * 0.30 * rimStrength * 0.35 * rimBand;
-                deform += cone * fade;
+                deform += calderaEdifice(d, height, rimStrength) * fade;
             }
         }
         return deform;
+    }
+
+    /**
+     * ACT-P: the caldera edifice PROFILE, extracted verbatim from
+     * {@link #volcanicCalderaDeform} so the SAME caldera member can be placed at an explicitly
+     * chosen centre / height / radius (the ACT-P edifice field) instead of only on its own
+     * 512-block grid. Geometry is unchanged: positive outer edifice, broad central depression,
+     * raised rim ring. {@code d} is the normalised distance to the centre (0 = summit, 1 = base).
+     */
+    static double calderaEdifice(double d, double height, double rimStrength) {
+        if (d >= 1.0) return 0.0;
+        // Positive outer edifice.
+        double cone = height * (1.0 - d) * (1.0 - d);
+        // Broad central caldera depression (smooth everywhere; no cylindrical hole).
+        double calderaEdge = 0.40;
+        double outward = d / calderaEdge;
+        // ACT-P FIX: outside the caldera edge the term must be ZERO. The old expression squared
+        // (1 - outward) with outward > 1, so it turned POSITIVE again and reached -0.675 * height
+        // at d = 1, where the profile then jumped back to 0: a ring-shaped cliff of up to ~80
+        // blocks around every cone. That is also why the O1 audit saw "caldera max 14.1" and why
+        // the R=8 peak metric could never photograph an edifice.
+        double caldera = outward < 1.0
+                ? -height * 0.30 * (1.0 - outward) * (1.0 - outward)
+                : 0.0;
+        // Raised caldera rim ring (smooth positive transition just inside the edge).
+        double rimBand = smoothstep01((d - 0.28) / 0.18) * smoothstep01((1.0 - d) / 0.18);
+        return cone + caldera + height * 0.30 * rimStrength * 0.35 * rimBand;
     }
 
     /** ACT 4: MEGA-GULLY — a broad regional drainage channel at ~900-block scale (family of the

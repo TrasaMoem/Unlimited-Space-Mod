@@ -16,6 +16,7 @@ import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialVariantFi
 import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetMaterial;
 import com.modscreating.unlimitedspace.core.worldgen.materials.SurfaceMaterialField;
 import com.modscreating.unlimitedspace.core.worldgen.profile.PlanetPhysicalProfile;
+import com.modscreating.unlimitedspace.core.worldgen.terrain.ElevationField;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;
@@ -96,6 +97,17 @@ public final class TransectMetrics {
 
     /** M2 target: three real worlds per family (fewer is reported, never padded). */
     private static final int MIN_PER_FAMILY = 3;
+
+    /**
+     * ACT-P P1: the unit the task asks about is a 1000x1000-block window, not the 256-block
+     * transect window. Sampled every 8 blocks (125x125 cells) - the edifice corridors start at
+     * 60..150 blocks of base width, so an 8-block grid always lands on the summit plateau.
+     */
+    private static final int KM_WINDOW = 1000;
+    private static final int KM_STEP = 8;
+    private static final int KM_GRID = KM_WINDOW / KM_STEP;
+    /** ACT-P P3: "next to a cone" = within this radius of the edifice centre. */
+    private static final double LAVA_NEAR_RADIUS = 300.0;
 
     private static final List<String> FAMILIES =
             List.of("DESERT", "VOLCANIC", "ICE", "ROCKY", "EARTHLIKE", "OCEANIC");
@@ -192,6 +204,7 @@ public final class TransectMetrics {
                 + ", offsets " + offsetsString()
                 + "; material grid: " + AUDIT_GRID + "x" + AUDIT_GRID + " step " + AUDIT_STEP);
         summary.add("# family label 'ICE' corresponds to docs/spec/ICED.md");
+        summary.add("# ACT-P edifices: " + edificeProfileLine());
         for (Map.Entry<String, List<PlanetEntry>> e : found.entrySet()) {
             summary.add("");
             if (e.getValue().isEmpty()) {
@@ -323,6 +336,24 @@ public final class TransectMetrics {
                 + " FEATURES_KM2_R8=" + f(featuresKm2R8)
                 + " landShare=" + f(allCells == 0 ? 0.0 : landCells / (double) allCells));
 
+        // ---- ACT-P P1: edifices per 1000x1000 blocks (the unit the ACT-P brief names) ----
+        // A separate 1000-block window: the 256-block transect windows cover only 0.065 km^2, so a
+        // guaranteed 1/km^2 producer legitimately reads PEAKS20=0 there. This is the honest unit.
+        int[] kmHeights = new int[KM_GRID * KM_GRID];
+        for (int iz = 0; iz < KM_GRID; iz++) {
+            for (int ix = 0; ix < KM_GRID; ix++) {
+                pe.sampler().sampleColumn(ix * KM_STEP, iz * KM_STEP, col);
+                kmHeights[iz * KM_GRID + ix] = col.height;
+            }
+        }
+        // ACT-P: R = 4 cells = 32 blocks. A volcano with a 150-300-block base rises ~2 blocks per
+        // block at its foot, so an R=8-block neighbourhood cannot see its prominence at all - the
+        // R=8 rule is kept only as the legacy 256-window companion metric below.
+        int peaksKm2 = prominentMaximaIn(kmHeights, KM_GRID, 4, 20);
+        out.add("PEAKS_KM2=" + peaksKm2 + " (strict local maxima >= 20 blk prominence over the "
+                + "R=32blk neighbourhood inside one 1000x1000 window, step " + KM_STEP + ")"
+                + " PEAKS20_256windows=" + peak20Total + "/" + WINDOW_OFFSETS.length);
+
         // ---- material / feature / liquid pass on the SAME grid as FinalWorldgenPackage,
         // so every share below is directly comparable with run/final-worldgen/*.txt
         MaterialVariantField[] tables =
@@ -333,6 +364,14 @@ public final class TransectMetrics {
         int lakeCols = 0;
         int lavaCols = 0;
         int standingCols = 0;
+        // ACT-P P3: does the EXISTING lava channel (LavaEligibility -> FeaturePlacementField
+        // .lavaMask -> PlanetFeaturePlacer) actually fire next to the new edifices? Measured as a
+        // distance comparison, never as a new lava pipeline.
+        int lavaNearEdifice = 0;
+        int lavaWithEdifice = 0;
+        int colsNearEdifice = 0;
+        int colsWithEdifice = 0;
+        double lavaDistSum = 0.0;
         int duneCols = 0;
         int glacialCols = 0;
         int volcanicCols = 0;
@@ -361,6 +400,21 @@ public final class TransectMetrics {
                 if (col.lavaMask > LAVA_GATE) {
                     lavaCols++;
                 }
+                double dEdifice = ElevationField.nearestEdificeDistance(
+                        pe.profile().planetSeed(), pe.surface(), x, z);
+                if (Double.isFinite(dEdifice)) {
+                    colsWithEdifice++;
+                    if (dEdifice <= LAVA_NEAR_RADIUS) {
+                        colsNearEdifice++;
+                    }
+                    if (col.lavaMask > LAVA_GATE) {
+                        lavaWithEdifice++;
+                        lavaDistSum += dEdifice;
+                        if (dEdifice <= LAVA_NEAR_RADIUS) {
+                            lavaNearEdifice++;
+                        }
+                    }
+                }
                 if (HydrologyColumnGate.columnFor(col.riverMask, col.lakeMask, col.height,
                         sea, WORLD_FLOOR, WORLD_CEIL) != null) {
                     standingCols++;
@@ -385,6 +439,13 @@ public final class TransectMetrics {
                 + " lakeMaskShare=" + f(lakeCols / (double) n)
                 + " lavaMaskShare=" + f(lavaCols / (double) n)
                 + " standingWaterShare=" + f(standingCols / (double) n));
+        out.add("lavaNearEdifice=" + (lavaWithEdifice == 0 ? "n/a"
+                        : f(lavaNearEdifice / (double) lavaWithEdifice)
+                        + " lavaDistMedian=" + f(lavaDistSum / lavaWithEdifice))
+                + " baselineColumnShareWithin" + (int) LAVA_NEAR_RADIUS + "="
+                + (colsWithEdifice == 0 ? "n/a" : f(colsNearEdifice / (double) colsWithEdifice))
+                + " (share of lava-eligible columns within " + (int) LAVA_NEAR_RADIUS
+                + " blk of an edifice centre vs the share of ALL columns there)");
         out.add("duneReliefShare=" + f(duneCols / (double) n)
                 + " glacialReliefShare=" + f(glacialCols / (double) n)
                 + " volcanicReliefShare=" + f(volcanicCols / (double) n)
@@ -499,6 +560,15 @@ public final class TransectMetrics {
     }
 
     // ------------------------------------------------------------------ statistics helpers
+
+    private static String edificeProfileLine() {
+        String mode = Boolean.parseBoolean(System.getProperty("us.worldgen.edifices",
+                System.getenv().getOrDefault("US_WORLDGEN_EDIFICES", "true")))
+                ? "ON (ACT-P)" : "OFF (pre-ACT-P emulation: -Dus.worldgen.edifices=false)";
+        return mode + " | VOLCANIC h=40..120 w=150..300 1/km2 caldera=yes;"
+                + " ROCKY h=60..120 w=60..140 6/km2; ICE h=40..100 w=100..300 3/km2;"
+                + " DESERT h=25..45 L=300..600 1/km2 (mega-dune + mesa)";
+    }
 
     private static String offsetsString() {
         StringBuilder sb = new StringBuilder();
@@ -626,15 +696,20 @@ public final class TransectMetrics {
      * a maximum.
      */
     private static long prominentMaxima(int[] h, int radius, int prominence) {
-        long n = 0;
-        for (int iz = radius; iz < GRID - radius; iz++) {
-            for (int ix = radius; ix < GRID - radius; ix++) {
-                int v = h[iz * GRID + ix];
+        return prominentMaximaIn(h, GRID, radius, prominence);
+    }
+
+    /** ACT-P: the same strict-maximum rule on an arbitrary square grid (the 1000x1000 pass). */
+    private static int prominentMaximaIn(int[] h, int grid, int radius, int prominence) {
+        int n = 0;
+        for (int iz = radius; iz < grid - radius; iz++) {
+            for (int ix = radius; ix < grid - radius; ix++) {
+                int v = h[iz * grid + ix];
                 boolean max = true;
                 int lowest = Integer.MAX_VALUE;
                 for (int dz = -radius; dz <= radius && max; dz++) {
                     for (int dx = -radius; dx <= radius; dx++) {
-                        int nv = h[(iz + dz) * GRID + (ix + dx)];
+                        int nv = h[(iz + dz) * grid + (ix + dx)];
                         if (dx == 0 && dz == 0) {
                             continue;
                         }

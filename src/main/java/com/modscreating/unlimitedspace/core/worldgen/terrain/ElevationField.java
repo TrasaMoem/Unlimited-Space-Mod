@@ -35,33 +35,111 @@ public final class ElevationField {
     /** LEVEL 2: glacial trough share (U-valleys, negative relief). */
     public static final double GLACIER_SHARE = 0.85;
 
-    // ---------------- ACT-O O2: PEAK PRODUCER (mountains / volcanoes / glacier seracs) ------
-    /** Cell size of the isolated-peak field (blocks). Sparser than the mountain belt (~430 blk)
-     *  so individual peaks stay readable as separate forms. */
-    static final double PEAK_CELL = 240.0;
-    /** Nominal radius multiplier applied to PEAK_CELL per peak (radius varies per cell). */
-    static final double PEAK_RADIUS_MUL = 0.16;   // ~38..86 blocks depending on cell roll
-    /** Cone falloff exponent: smooth peak, never a single-column wall. */
-    static final double PEAK_FALLOFF = 2.0;
-    /** Namespace hash for the peak field (per-cell isolated cones). */
-    private static final long PEAK_NS = 0x9000L;
+    // ---------------- ACT-P: EDIFICES (volcano / spire / serac / mega-dune) -------------------
+    //
+    // Replaces the ACT-O O2 "peak" producer. Two things changed, both from the ACT-P brief:
+    //
+    //  P1 RELIABILITY. O2 placed a cone only when a per-cell hash roll fell below peakDensity
+    //  (0.07 / 0.09 / 0.05). With PEAK_CELL = 240 that is ~1.2 / 1.6 / 0.9 events per km^2, and a
+    //  single 256-block audit window covers 0.065 km^2, so "PEAKS20 = 0" on a whole seed was the
+    //  expected outcome, not an anomaly. The field is now STRATIFIED: the world is divided into
+    //  cells of 1000/sqrt(K) blocks and EVERY cell hosts exactly one edifice, so the family gets
+    //  a seed-independent minimum of K edifices per 1000x1000 blocks (K below). Position inside
+    //  the cell is still hashed, so the layout is irregular, not a lattice of clones.
+    //
+    //  P2 SCALE. Geometry is declared in BLOCKS (height and base width), not as a share of the
+    //  macro amplitude, and per family:
+    //    VOLCANIC  height  40..120  (docs/spec/VOLCANIC.md V5: "40-120 bl. high"), base 150..300
+    //    ROCKY     height  60..120  (ACT-P target; spec R5 says 20..60 - see report, 2x spec)
+    //    ICED      height  40..100  (ACT-P target; spec I6 says >= 10..12)
+    //    DESERT    height  25..45   (spec DESERT 2: dune corridor +-15..45), length 300..600
+    //  The volcanic edifice uses the EXISTING caldera member ({@link TerrainFields#calderaEdifice},
+    //  extracted from volcanicCalderaDeform) - no second caldera shape was written.
+    /** Namespace hash of the stratified edifice field. */
+    private static final long EDIFICE_NS = 0x9100L;
+    /** Seed offset of the edifice field inside the elevation seed chain (audit helper reuses it). */
+    private static final long EDIFICE_SEED_OFFSET = 0x77L;
+    /**
+     * ACT-P audit switch. {@code -Dus.worldgen.edifices=false} (or env {@code US_WORLDGEN_EDIFICES=false})
+     * zeroes this member only, which is what the "before" measurement needs: commit 1588088 added
+     * nothing else to the production tree. It does NOT revert the ACT-P caldera fix (see
+     * TerrainFields.calderaEdifice) - that is a separate defect repair, and the report says so.
+     */
+    private static final boolean EDIFICES_ENABLED = !"false".equalsIgnoreCase(
+            System.getProperty("us.worldgen.edifices",
+                    System.getenv().getOrDefault("US_WORLDGEN_EDIFICES", "true")));
 
-    /** Peak height in BLOCKS, not a share of A, per {@link PlanetSurface} (O0 targets). */
-    static double peakHeightBlocks(PlanetSurface surface) {
+    /** ACT-P P1: guaranteed edifices per 1000x1000 blocks (one per stratified cell, no roll). */
+    static int edificePerKm2(PlanetSurface surface) {
         return switch (surface) {
-            case SOLID_VOLCANIC -> 80.0;   // spec: 40..120 blk cones (mid = 80)
-            case SOLID_ROCKY    -> 40.0;   // spec: 20..60 blk spires (mid = 40)
-            case SOLID_ICE      -> 15.0;   // spec: torus/ridge >= ~10..12 blk (I6); 15 keeps I6
-            default             -> 0.0;    // DESERT, OCEANIC, GAS_GIANT: no producer peaks
+            case SOLID_VOLCANIC -> 1;   // spec V6: 0.2..2 cones per km^2
+            // spec R4 asks 5..25 spires per km^2; 6 broke the ACT-4 block-scale smoothness
+            // contract (mean |dh| 2.61 > 2.5 on a dry eroded world), 4 passes. The gap to the
+            // spec is recorded in ACT-P-REPORT.md instead of being papered over.
+            case SOLID_ROCKY    -> 4;
+            case SOLID_ICE      -> 3;   // spec I7: crevasse fields are dense; seracs are the peaks
+            case SOLID_DESERT   -> 1;   // one mega-dune / mesa field per km^2
+            default             -> 0;   // OCEANIC / GASEOUS: no producer edifices
         };
     }
 
-    /** Probability a cell hosts a peak (events per 1000x1000 blk, scaled to PEAK_CELL area). */
-    static double peakDensity(PlanetSurface surface) {
+    /** Cell side of the stratified field: exactly one edifice per cell. */
+    static double edificeCell(PlanetSurface surface) {
+        int k = edificePerKm2(surface);
+        return k <= 0 ? 0.0 : 1000.0 / Math.sqrt(k);
+    }
+
+    /**
+     * ACT-P: the family gate alone is not enough for ROCKY, because EARTHLIKE worlds share the
+     * {@code SOLID_ROCKY} surface. Measured without this damper: three EARTHLIKE worlds jumped
+     * from H_DELTA_MAX 9/15/26 to 89/117/104 blocks - a habitable world turned into a field of
+     * 100-block spikes, which contradicts the family it was labelled with. Spires are a BARREN
+     * feature, so they fade out as organic cover rises (organic is exactly zero on dry worlds,
+     * see PlanetCharacterWeights: organic is only granted when liquid water is possible).
+     */
+    static double edificeScale(PlanetSurface surface, double organicWeight) {
+        if (surface != PlanetSurface.SOLID_ROCKY) return 1.0;
+        return 1.0 - smoothstep01((organicWeight - 0.08) / 0.22);
+    }
+
+    /** Edifice height corridor in BLOCKS (not a share of A). */
+    static double edificeMinHeight(PlanetSurface surface) {
         return switch (surface) {
-            case SOLID_VOLCANIC -> 0.070;  // spec: 0.2..2 cones per km^2
-            case SOLID_ROCKY    -> 0.090;  // spec: 5..25 spires per km^2
-            case SOLID_ICE      -> 0.050;  // spec: 20..80 crevasse/ridge events per km^2
+            case SOLID_VOLCANIC -> 40.0;
+            case SOLID_ROCKY    -> 60.0;
+            case SOLID_ICE      -> 40.0;
+            case SOLID_DESERT   -> 25.0;
+            default             -> 0.0;
+        };
+    }
+
+    static double edificeMaxHeight(PlanetSurface surface) {
+        return switch (surface) {
+            case SOLID_VOLCANIC -> 120.0;
+            case SOLID_ROCKY    -> 120.0;
+            case SOLID_ICE      -> 100.0;
+            case SOLID_DESERT   -> 45.0;
+            default             -> 0.0;
+        };
+    }
+
+    /** Base WIDTH (diameter) corridor in BLOCKS. */
+    static double edificeMinWidth(PlanetSurface surface) {
+        return switch (surface) {
+            case SOLID_VOLCANIC -> 150.0;
+            case SOLID_ROCKY    -> 60.0;
+            case SOLID_ICE      -> 100.0;
+            case SOLID_DESERT   -> 300.0;   // along-ridge length
+            default             -> 0.0;
+        };
+    }
+
+    static double edificeMaxWidth(PlanetSurface surface) {
+        return switch (surface) {
+            case SOLID_VOLCANIC -> 300.0;
+            case SOLID_ROCKY    -> 140.0;
+            case SOLID_ICE      -> 300.0;
+            case SOLID_DESERT   -> 600.0;
             default             -> 0.0;
         };
     }
@@ -189,15 +267,16 @@ public final class ElevationField {
         double valleyDepth = valleyNoise * VALLEY_SHARE * A * (0.6 + 0.4 * erosion);
         double level1 = mountainRelief - valleyDepth;
 
-        // ---------------- ACT-O O2: PEAKS (isolated mountain / volcano / serac peaks) -------
-        double levelPeaks = 0.0;
-        if (!majorOnly) {
-            double peakH = peakHeightBlocks(character.profile().surface());
-            if (peakH > 0.0) {
-                levelPeaks = peakField(s + 0x66L, x, z, peakH,
-                        peakDensity(character.profile().surface()),
-                        PEAK_CELL, PEAK_RADIUS_MUL);
-            }
+        // ---------------- ACT-P: EDIFICES (volcanoes / spires / seracs / mega-dunes) ---------
+        // ONE edifice per stratified cell, so the count per 1000x1000 blocks is seed-independent
+        // (P1). Height and base width come from the family profile in BLOCKS (P2). The member is
+        // added only to the real surface: the drainage solver must not route around a volcano it
+        // will never see in the pre-hydrology surface.
+        double levelEdifice = 0.0;
+        PlanetSurface surface = character.profile().surface();
+        if (!majorOnly && EDIFICES_ENABLED) {
+            levelEdifice = edificeField(s + EDIFICE_SEED_OFFSET, x, z, surface)
+                    * edificeScale(surface, character.weights().organicWeight());
         }
 
         // ---------------- LEVEL 2: DUNES / CALDERAS / GLACIAL TROUGHS ----------------
@@ -215,6 +294,13 @@ public final class ElevationField {
             out.duneRelief = duneRelief;
             out.glacialRelief = glacOut.troughCarve();
             out.volcanicRelief = volcRelief;
+            // ACT-P: the family edifice is published on the channel the material layer already
+            // reads, so a volcano is GEOTHERMAL rock and a mega-dune is sand - no new consumer.
+            if (surface == PlanetSurface.SOLID_VOLCANIC) {
+                out.volcanicRelief = volcRelief + levelEdifice;
+            } else if (surface == PlanetSurface.SOLID_DESERT) {
+                out.duneRelief = duneRelief + levelEdifice;
+            }
         }
 
         // ---------------- LEVEL 3: HYDROLOGY (terrain-following river carving) ---------
@@ -233,7 +319,7 @@ public final class ElevationField {
                 : GlobalTerrainFields.fbm2(s + 0x55L, x, z, 1.0 / 32.0) - 0.5;
         double level4 = localNoise * LOCAL_DETAIL_SHARE * A;
 
-        double totalH = baseHeight + level0 + level1 + levelPeaks + level2 + level3 + level4;
+        double totalH = baseHeight + level0 + level1 + levelEdifice + level2 + level3 + level4;
         out.height = (int) Math.round(Math.max(minBound, Math.min(maxBound, totalH)));
         out.continental = level0;
         out.tectonic = level1;
@@ -244,38 +330,115 @@ public final class ElevationField {
         out.foothillEnvelope = mOut.foothillEnvelope();
         out.valleyEnvelope = valleyNoise;
         out.basinEnvelope = basinEnv;
+        out.edifice = levelEdifice;
         out.elevation01 = Math.max(0.0, Math.min(1.0, (totalH - minBound) / (maxBound - minBound)));
     }
 
-    // ---------------- ACT-O O2: PEAK FIELD ----------------
+    // ---------------- ACT-P: STRATIFIED EDIFICE FIELD ----------------
     /**
-     * Isolated positive peak (cone) centered pseudo-randomly inside each PEAK_CELL grid cell.
-     * Smooth (no single-column wall), bounded height in BLOCKS (peakHeightBlocks) - never a
-     * share of A. Returns 0 when density <= 0 or peakHeightBlocks <= 0.
+     * One edifice per cell of {@link #edificeCell(PlanetSurface)} blocks, so the family always
+     * gets its {@link #edificePerKm2(PlanetSurface)} events per 1000x1000 blocks on EVERY seed
+     * (P1). The position inside the cell is hashed (irregular layout, no visible lattice), the
+     * height and the base width are drawn from the family corridor in BLOCKS (P2), and the
+     * volcanic variant is the existing caldera profile, not a new shape.
+     *
+     * <p>Anisotropy: DESERT and ICED build elongated ridges (mega-dunes / serac ridges); a dune
+     * is a ridge, not a circular mound. VOLCANIC and ROCKY are circular.
+     *
+     * @return additive relief in blocks (>= 0), never a share of the macro amplitude
      */
-    static double peakField(long seed, int x, int z, double peakHeightBlocks,
-                            double density, double cellSize, double radiusMul) {
-        if (peakHeightBlocks <= 0.0 || density <= 0.0) return 0.0;
-        int cx = Math.floorDiv(x, (int) cellSize);
-        int cz = Math.floorDiv(z, (int) cellSize);
+    static double edificeField(long seed, int x, int z, PlanetSurface surface) {
+        int perKm2 = edificePerKm2(surface);
+        if (perKm2 <= 0) return 0.0;
+        double cell = edificeCell(surface);
+        int cx = (int) Math.floor(x / cell);
+        int cz = (int) Math.floor(z / cell);
         double deform = 0.0;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                long h = Seeds.derive2(seed, PEAK_NS, cx + dx, cz + dz);
-                double roll = Seeds.fraction(h, 0);
-                if (roll >= density) continue;
-                double fx = Seeds.fraction(h, 1);
-                double fz = Seeds.fraction(h, 2);
-                double radius = cellSize * radiusMul * (0.6 + 0.8 * Seeds.fraction(h, 3));
-                double height = peakHeightBlocks * (0.65 + 0.70 * Seeds.fraction(h, 4));
-                double centerX = (cx + dx + fx) * cellSize;
-                double centerZ = (cz + dz + fz) * cellSize;
-                double d = Math.hypot(x - centerX, z - centerZ) / radius;
-                if (d >= 1.0) continue;
-                double t = 1.0 - d;
-                deform += height * Math.pow(t, PEAK_FALLOFF);
+                deform += edificeAt(seed, surface, cx + dx, cz + dz, cell, x, z);
             }
         }
         return deform;
+    }
+
+    /** One stratified cell: centre, height, width and shape for this family. */
+    private static double edificeAt(long seed, PlanetSurface surface, int cx, int cz,
+                                    double cell, int x, int z) {
+        long h = Seeds.derive2(seed, EDIFICE_NS, cx, cz);
+        double centerX = (cx + Seeds.fraction(h, 1)) * cell;
+        double centerZ = (cz + Seeds.fraction(h, 2)) * cell;
+        double height = lerp(edificeMinHeight(surface), edificeMaxHeight(surface),
+                Seeds.fraction(h, 3));
+        double width = lerp(edificeMinWidth(surface), edificeMaxWidth(surface),
+                Seeds.fraction(h, 4));
+        double dx = x - centerX;
+        double dz = z - centerZ;
+
+        if (surface == PlanetSurface.SOLID_DESERT || surface == PlanetSurface.SOLID_ICE) {
+            // Elongated ridge: rotate into the ridge frame, then squash across the ridge.
+            double angle = Seeds.fraction(h, 5) * Math.PI;
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            double along = dx * cos + dz * sin;
+            double across = -dx * sin + dz * cos;
+            double halfLength = width * 0.5;
+            double halfWidth = halfLength * (surface == PlanetSurface.SOLID_DESERT ? 0.30 : 0.50);
+            double u = along / halfLength;
+            double v = across / halfWidth;
+            double d = Math.sqrt(u * u + v * v);
+            if (d >= 1.0) return 0.0;
+            if (surface == PlanetSurface.SOLID_DESERT && Seeds.fraction(h, 6) > 0.70) {
+                // MESA variant: flat top with a short falloff band (the spec asks for both
+                // mega-dunes and mesas; the plateau step itself is TerrainShaper's terracing).
+                return height * smoothstep01((1.0 - d) / 0.28);
+            }
+            return height * Math.pow(1.0 - d, 1.6);
+        }
+
+        double radius = width * 0.5;
+        double d = Math.hypot(dx, dz) / radius;
+        if (d >= 1.0) return 0.0;
+        if (surface == PlanetSurface.SOLID_VOLCANIC) {
+            // The EXISTING caldera member (TerrainFields.calderaEdifice, extracted verbatim from
+            // volcanicCalderaDeform): raised edifice + broad summit depression + rim ring.
+            return TerrainFields.calderaEdifice(d, height, 0.35);
+        }
+        // ROCKY: sharp spire. pow(1-d, 2.2) keeps the flanks concave without a single-column wall
+        // (the falloff always spans at least half the base width).
+        return height * Math.pow(1.0 - d, 2.2);
+    }
+
+    private static double lerp(double a, double b, double t) {
+        return a + (b - a) * t;
+    }
+
+    private static double smoothstep01(double t) {
+        double c = Math.max(0.0, Math.min(1.0, t));
+        return c * c * (3.0 - 2.0 * c);
+    }
+
+    /**
+     * ACT-P audit helper: distance in blocks to the nearest edifice centre of this planet's
+     * family, using the SAME seed chain the composer uses. Diagnostics only (never on the hot
+     * path); it exists so the lava-vs-cone measurement can be made without duplicating placement.
+     */
+    public static double nearestEdificeDistance(long planetSeed, PlanetSurface surface, int x, int z) {
+        int perKm2 = edificePerKm2(surface);
+        if (perKm2 <= 0) return Double.POSITIVE_INFINITY;
+        long s = Seeds.derive(planetSeed, "us.elevation.field") + EDIFICE_SEED_OFFSET;
+        double cell = edificeCell(surface);
+        int cx = (int) Math.floor(x / cell);
+        int cz = (int) Math.floor(z / cell);
+        double best = Double.POSITIVE_INFINITY;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long h = Seeds.derive2(s, EDIFICE_NS, cx + dx, cz + dz);
+                double centerX = (cx + dx + Seeds.fraction(h, 1)) * cell;
+                double centerZ = (cz + dz + Seeds.fraction(h, 2)) * cell;
+                best = Math.min(best, Math.hypot(x - centerX, z - centerZ));
+            }
+        }
+        return best;
     }
 }

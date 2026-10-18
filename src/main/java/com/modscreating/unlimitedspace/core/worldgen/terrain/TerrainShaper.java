@@ -1,5 +1,6 @@
 package com.modscreating.unlimitedspace.core.worldgen.terrain;
 
+import com.modscreating.unlimitedspace.core.planets.PlanetSurface;
 import com.modscreating.unlimitedspace.core.seed.Seeds;
 import com.modscreating.unlimitedspace.core.worldgen.geography.MacroGeography;
 import com.modscreating.unlimitedspace.core.worldgen.geography.MacroSample;
@@ -55,6 +56,12 @@ public final class TerrainShaper {
     private static final int SPIRE_CELL = 192;
     /** ACT 4: crater-chain cell size — chains are even rarer, very large events. */
     private static final int CHAIN_CELL = 1280;
+    /**
+     * ACT-P: hard cap for an edifice summit, in world Y. The world ceiling is 382; keeping the
+     * cap below it means a volcano can ride above the terrain band but never out of the build
+     * height, even on a world whose skeleton already sits high.
+     */
+    private static final int MAX_EDIFICE_SURFACE_Y = 370;
 
     /**
      * ACT 6 section 3-A/D: bench height of the intentional PLATEAU terracing, in blocks.
@@ -505,6 +512,19 @@ public final class TerrainShaper {
     /** Upper height bound of the shaper (diagnostics / normalization). */
     public double maxBound() { return maxHeight; }
 
+    /**
+     * ACT-P: the real upper surface bound, i.e. the band PLUS the tallest edifice this planet's
+     * family can place (already scaled by the habitable-world damper). A volcano summit is
+     * deliberately allowed to ride above {@link #maxBound()}, so any caller that checks "is this
+     * height legal" must use this method, not the band alone.
+     */
+    public double maxSurfaceBound() {
+        PlanetSurface surface = character.profile().surface();
+        double rise = ElevationField.edificeMaxHeight(surface)
+                * ElevationField.edificeScale(surface, character.weights().organicWeight());
+        return Math.min(MAX_EDIFICE_SURFACE_Y, maxHeight + rise);
+    }
+
     /** The amplitude scale of the hierarchical composer (diagnostics). */
     public double amplitudeBound() { return amplitude; }
 
@@ -842,7 +862,19 @@ public final class TerrainShaper {
         double local = GlobalTerrainFields.fbm2(fieldSeed + 0x99L, x, z, 1.0 / 26.0) - 0.5;
         y += 2.0 * localAmp * local;
 
-        out.height = clamp(y);
+        // ---------------------------------------------------------------- 6b. ACT-P EDIFICES
+        // A summit is allowed to ride ABOVE the legal band: the band is the skeleton's budget,
+        // not a ceiling for a volcano. Added after clamp() on purpose - softBound() compresses
+        // everything past the knee into one asymptotic value, so an edifice folded into `y`
+        // would be flattened into a shelf (measured before this fix: PEAKS_KM2 = 0 on 5 of 9
+        // worlds, including every ROCKY world with six cones per km^2). The rise is capped well
+        // under the world ceiling so a cone can never push the surface out of the build height.
+        int surface = clamp(y);
+        if (elevationScratch.edifice > 0.0) {
+            surface = Math.min(MAX_EDIFICE_SURFACE_Y,
+                    surface + (int) Math.round(elevationScratch.edifice));
+        }
+        out.height = surface;
         out.continentalness = cont;
         out.erosion = ero;
         out.ridge = ridge;

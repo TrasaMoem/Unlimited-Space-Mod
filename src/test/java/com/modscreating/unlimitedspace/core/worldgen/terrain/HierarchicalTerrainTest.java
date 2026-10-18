@@ -59,7 +59,9 @@ class HierarchicalTerrainTest {
         for (int x = -2048; x <= 2048; x += 13) {
             for (int z = -2048; z <= 2048; z += 17) {
                 int h = sh.surfaceHeight(x, z);
-                assertTrue(h >= sh.minBound() && h <= sh.maxBound(),
+                // ACT-P: a family edifice (volcano / spire / serac) is added AFTER the soft band
+                // on purpose, so the legal ceiling is maxSurfaceBound(), not the band itself.
+                assertTrue(h >= sh.minBound() && h <= sh.maxSurfaceBound(),
                         "height out of shaper bounds: " + h);
             }
         }
