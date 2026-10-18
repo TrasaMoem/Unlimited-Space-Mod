@@ -62,6 +62,8 @@ public final class TerrainShaper {
      * height, even on a world whose skeleton already sits high.
      */
     private static final int MAX_EDIFICE_SURFACE_Y = 370;
+    /** ACT-Q: world floor, so a negative background trough can never leave the build height. */
+    private static final int WORLD_FLOOR_Y = -63;
 
     /**
      * ACT 6 section 3-A/D: bench height of the intentional PLATEAU terracing, in blocks.
@@ -783,7 +785,8 @@ public final class TerrainShaper {
         //     (itself a visible contour line) is gone.
         // The mesa silhouette — flat-ish benches with distinct risers — is preserved.
         if (grammar.plateauTendency() > 0.30
-                && signature != null && signature.primary() == TerrainMorphology.PLATEAU) {
+                && signature != null && signature.primary() == TerrainMorphology.PLATEAU
+                && plateauBenchesAllowed()) {
             double plateauNoise = TerrainFields.warped(fieldSeed + 0xB3L, x, z, 0.006, 5, 1.0);
             double blend = Math.min(PLATEAU_MAX_BLEND, smoothstep01((plateauNoise - 0.52) / 0.22)
                     * grammar.plateauTendency());
@@ -870,9 +873,16 @@ public final class TerrainShaper {
         // worlds, including every ROCKY world with six cones per km^2). The rise is capped well
         // under the world ceiling so a cone can never push the surface out of the build height.
         int surface = clamp(y);
-        if (elevationScratch.edifice > 0.0) {
-            surface = Math.min(MAX_EDIFICE_SURFACE_Y,
-                    surface + (int) Math.round(elevationScratch.edifice));
+        // ACT-Q: the background relief rides with the edifice, ABOVE the band clamp. The band is
+        // the macro skeleton's budget, not a ceiling for the family's own landforms; folding the
+        // background into `y` clipped it to nothing on low-amplitude worlds (measured: volcanic
+        // H_P90P10 stayed at 2 blocks on a world whose whole band is 24 blocks tall).
+        double aboveBand = elevationScratch.edifice + elevationScratch.background;
+        if (aboveBand > 0.0) {
+            surface = Math.min(MAX_EDIFICE_SURFACE_Y, surface + (int) Math.round(aboveBand));
+        } else if (aboveBand < 0.0) {
+            // The negative half (a trough between ridges) may not sink below the world floor.
+            surface = Math.max(WORLD_FLOOR_Y, surface + (int) Math.round(aboveBand));
         }
         out.height = surface;
         out.continentalness = cont;
@@ -883,6 +893,28 @@ public final class TerrainShaper {
         out.mountainEnvelope = core;
         out.foothillEnvelope = wide;
         out.localMountainCoverage = coverage;
+    }
+
+    /**
+     * ACT-Q PHASE C - which worlds may carry PLATEAU benches at all.
+     *
+     * <p>The terracing stage is already gated by the planet's PRIMARY morphology being
+     * {@link TerrainMorphology#PLATEAU}, but the signature is a weighted DRAW over scored
+     * candidates, so a volcanic or glacial world can legitimately draw PLATEAU as its primary
+     * morphology. On such a world the quantised bench is not a mesa: it is a 6-30 block step
+     * across a lava plain or an ice sheet, which is exactly the "terracing instead of slopes"
+     * the visual review reports.
+     *
+     * <p>The gate is a property of the surface class, not a tuning constant: a volcano's flank and
+     * a glacier's tongue are CONTINUOUS by definition, so they never take a bench. Mesas remain
+     * fully available where they are real geology (desert, rocky, earthlike).
+     */
+    private boolean plateauBenchesAllowed() {
+        if (character == null || character.profile() == null) return true;
+        return switch (character.profile().surface()) {
+            case SOLID_VOLCANIC, SOLID_ICE, OCEANIC, GASEOUS -> false;
+            case SOLID_DESERT, SOLID_ROCKY -> true;
+        };
     }
 
     /**

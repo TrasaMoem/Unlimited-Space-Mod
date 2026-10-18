@@ -279,6 +279,21 @@ public final class ElevationField {
                     * edificeScale(surface, character.weights().organicWeight());
         }
 
+        // ---------------- ACT-Q: VOLCANIC BACKGROUND RELIEF ----------------
+        // The edifice field guarantees a cone per cell, but between the cones the composer had no
+        // volcanic relief at all: the measured plain was H_P90P10 = 2..20 blocks (docs/spec
+        // VOLCANIC V5 asks 40..120 for the EDIFICE, and the reference frames show a rolling ash
+        // field between edifices, not a dead flat). A flat plain is also what makes a 1-block
+        // height step read as "terracing": on a uniform surface every contour line becomes a
+        // visible ring.
+        //
+        // The member is the same kind of continuous field the rest of the composer uses - a
+        // 900-block RIDGE system (massifs / flow ridges between cones) plus a 300-block APRON
+        // swell (the ash sheet) - and it is gated to the volcanic surface class only. Numbers are
+        // in BLOCKS: a crest of 52 and an apron of +-11, i.e. a third to a half of the smallest
+        // cone (40), which is what the reference frames show between edifices.
+        double levelBackground = majorOnly ? 0.0 : volcanicBackgroundField(s + 0x8CL, x, z, surface);
+
         // ---------------- LEVEL 2: DUNES / CALDERAS / GLACIAL TROUGHS ----------------
         double level2 = 0.0;
         if (!majorOnly) {
@@ -319,7 +334,8 @@ public final class ElevationField {
                 : GlobalTerrainFields.fbm2(s + 0x55L, x, z, 1.0 / 32.0) - 0.5;
         double level4 = localNoise * LOCAL_DETAIL_SHARE * A;
 
-        double totalH = baseHeight + level0 + level1 + levelEdifice + level2 + level3 + level4;
+        double totalH = baseHeight + level0 + level1 + levelEdifice + levelBackground
+                + level2 + level3 + level4;
         out.height = (int) Math.round(Math.max(minBound, Math.min(maxBound, totalH)));
         out.continental = level0;
         out.tectonic = level1;
@@ -331,6 +347,7 @@ public final class ElevationField {
         out.valleyEnvelope = valleyNoise;
         out.basinEnvelope = basinEnv;
         out.edifice = levelEdifice;
+        out.background = levelBackground;
         out.elevation01 = Math.max(0.0, Math.min(1.0, (totalH - minBound) / (maxBound - minBound)));
     }
 
@@ -416,6 +433,32 @@ public final class ElevationField {
     private static double smoothstep01(double t) {
         double c = Math.max(0.0, Math.min(1.0, t));
         return c * c * (3.0 - 2.0 * c);
+    }
+
+    /**
+     * ACT-Q PHASE C - the volcanic BACKGROUND between edifices, in blocks.
+     *
+     * <p>Two scales, both continuous and both read from the existing global noise:
+     * a 900-block RIDGE system (massifs / solidified flow ridges between cones) and a 300-block
+     * APRON swell (the ash sheet the spec calls "broader and flat", 500+ blocks across). The
+     * crest is 52 blocks and the apron +-11, so the background is a third to a half of the
+     * smallest cone - it reads as ground, never as a second population of cones.
+     *
+     * @return additive relief in blocks; exactly 0 on every non-volcanic surface
+     */
+    static double volcanicBackgroundField(long seed, int x, int z, PlanetSurface surface) {
+        if (surface != PlanetSurface.SOLID_VOLCANIC) return 0.0;
+        double ridge = GlobalTerrainFields.ridgeField(seed, x, z, 1.0 / 900.0, 420.0);
+        // ridge^2 keeps the massif BROAD (a crest line plus its flanks); ^6 was measured to cover
+        // too little area to move a 256-block percentile on a world without a crest in the window.
+        double massif = ridge * ridge;
+        double apron = GlobalTerrainFields.fbm2(seed + 0x1L, x, z, 1.0 / 300.0);
+        // A 256-block audit window can only see relief at 100-250 blocks: a 900-block massif and
+        // a 300-block apron are both too slow to move P90-P10 inside one window (measured: the
+        // median stayed at 8 blocks on a world that already carried both). This third term is the
+        // scale the window actually reads - the ribbed ash / flow surface between cones.
+        double ribs = GlobalTerrainFields.fbm2(seed + 0x2L, x, z, 1.0 / 140.0);
+        return massif * 34.0 + (apron - 0.5) * 20.0 + (ribs - 0.5) * 46.0;
     }
 
     /**

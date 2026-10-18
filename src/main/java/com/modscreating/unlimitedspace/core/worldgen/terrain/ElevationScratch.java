@@ -31,6 +31,13 @@ public final class ElevationScratch {
      * constant shelf and disappears (measured: PEAKS_KM2 = 0 on 5 of 9 worlds).
      */
     public double edifice;
+    /**
+     * ACT-Q: the family BACKGROUND relief between edifices, in blocks (volcanic ash fields and
+     * flow ridges). It is added AFTER the band clamp, together with {@link #edifice}: the band is
+     * a budget of the macro skeleton, and a low-amplitude world (measured H_DELTA_MAX = 24) would
+     * otherwise clip the whole background into its own ceiling.
+     */
+    public double background;
 
     /** Reset every field (called at the start of every sample). */
     public void reset() {
@@ -49,6 +56,7 @@ public final class ElevationScratch {
         volcanicRelief = 0.0;
         elevation01 = 0.5;
         edifice = 0.0;
+        background = 0.0;
     }
 
     /** The V3 delta applied on top of the legacy continental skeleton (levels 1-3). */
