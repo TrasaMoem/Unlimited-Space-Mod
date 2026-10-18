@@ -233,7 +233,7 @@ public final class TransectMetrics {
         // ACT-N N2: local maxima that stand PROMINENT over their surroundings by >= 20 blocks,
         // i.e. mountains and ridges rather than every noise bump (FEATURES_KM2 counts all of
         // them at R=32, which smooth terrain reports as ~0).
-        long peak20Total = 0;
+        long peak20Total = 0; // O2: #windows with a strict local max >= 20 (R=8blk helper below)
         long[] slopeBuckets = new long[5]; // 0-10 / 10-20 / 20-30 / 30-40 / 40+ degrees
         long featureTotal = 0;
         long featureTotalR8 = 0;
@@ -291,7 +291,7 @@ public final class TransectMetrics {
             // Diagnostic companion: an 8-block radius counts CREST-scale maxima (dune ridges,
             // ripples), which the 32-block radius by design cannot see in smooth terrain.
             featureTotalR8 += localMaxima(heights, 2);
-            peak20Total += prominentMaxima(heights, RADIUS_CELLS, 20);
+            peak20Total += windowHasPeak20R8(heights);
         }
         double slope30 = slopePairs == 0 ? 0.0 : slopeOver30 / (double) slopePairs;
         double shareSum = 0;
@@ -590,6 +590,32 @@ public final class TransectMetrics {
             }
         }
         return n;
+    }
+
+    /**
+     * O2 carry-over: strict local maxima on the R=8blk (2-STEP4-cell) grid with >=20 blk
+     * relief. It is the readable analogue of the isolated O2 cones/peaks, which the
+     * R=32blk/prominence PEAKS20 cannot photograph on the STEP4 grid.
+     */
+    private static int windowHasPeak20R8(int[] h) {
+        int R = 2;
+        for (int iz = R; iz < GRID - R; iz++) {
+            for (int ix = R; ix < GRID - R; ix++) {
+                int v = h[iz * GRID + ix];
+                boolean max = true;
+                for (int dz = -R; dz <= R && max; dz++) {
+                    for (int dx = -R; dx <= R; dx++) {
+                        if (dx == 0 && dz == 0) continue;
+                        if (h[(iz + dz) * GRID + (ix + dx)] >= v) {
+                            max = false;
+                            break;
+                        }
+                    }
+                }
+                if (max && v >= 20) return 1;
+            }
+        }
+        return 0;
     }
 
     /**

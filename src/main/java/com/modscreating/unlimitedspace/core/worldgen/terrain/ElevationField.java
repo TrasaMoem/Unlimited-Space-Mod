@@ -1,5 +1,6 @@
 package com.modscreating.unlimitedspace.core.worldgen.terrain;
 
+import com.modscreating.unlimitedspace.core.planets.PlanetSurface;
 import com.modscreating.unlimitedspace.core.seed.Seeds;
 import com.modscreating.unlimitedspace.core.worldgen.character.PlanetCharacter;
 import com.modscreating.unlimitedspace.core.worldgen.hydrology.HydrologyField;
@@ -33,6 +34,37 @@ public final class ElevationField {
     public static final double LOCAL_DETAIL_SHARE = 0.24;
     /** LEVEL 2: glacial trough share (U-valleys, negative relief). */
     public static final double GLACIER_SHARE = 0.85;
+
+    // ---------------- ACT-O O2: PEAK PRODUCER (mountains / volcanoes / glacier seracs) ------
+    /** Cell size of the isolated-peak field (blocks). Sparser than the mountain belt (~430 blk)
+     *  so individual peaks stay readable as separate forms. */
+    static final double PEAK_CELL = 240.0;
+    /** Nominal radius multiplier applied to PEAK_CELL per peak (radius varies per cell). */
+    static final double PEAK_RADIUS_MUL = 0.16;   // ~38..86 blocks depending on cell roll
+    /** Cone falloff exponent: smooth peak, never a single-column wall. */
+    static final double PEAK_FALLOFF = 2.0;
+    /** Namespace hash for the peak field (per-cell isolated cones). */
+    private static final long PEAK_NS = 0x9000L;
+
+    /** Peak height in BLOCKS, not a share of A, per {@link PlanetSurface} (O0 targets). */
+    static double peakHeightBlocks(PlanetSurface surface) {
+        return switch (surface) {
+            case SOLID_VOLCANIC -> 80.0;   // spec: 40..120 blk cones (mid = 80)
+            case SOLID_ROCKY    -> 40.0;   // spec: 20..60 blk spires (mid = 40)
+            case SOLID_ICE      -> 15.0;   // spec: torus/ridge >= ~10..12 blk (I6); 15 keeps I6
+            default             -> 0.0;    // DESERT, OCEANIC, GAS_GIANT: no producer peaks
+        };
+    }
+
+    /** Probability a cell hosts a peak (events per 1000x1000 blk, scaled to PEAK_CELL area). */
+    static double peakDensity(PlanetSurface surface) {
+        return switch (surface) {
+            case SOLID_VOLCANIC -> 0.070;  // spec: 0.2..2 cones per km^2
+            case SOLID_ROCKY    -> 0.090;  // spec: 5..25 spires per km^2
+            case SOLID_ICE      -> 0.050;  // spec: 20..80 crevasse/ridge events per km^2
+            default             -> 0.0;
+        };
+    }
 
     private final long planetSeed;
     private final PlanetCharacter character;
@@ -157,6 +189,17 @@ public final class ElevationField {
         double valleyDepth = valleyNoise * VALLEY_SHARE * A * (0.6 + 0.4 * erosion);
         double level1 = mountainRelief - valleyDepth;
 
+        // ---------------- ACT-O O2: PEAKS (isolated mountain / volcano / serac peaks) -------
+        double levelPeaks = 0.0;
+        if (!majorOnly) {
+            double peakH = peakHeightBlocks(character.profile().surface());
+            if (peakH > 0.0) {
+                levelPeaks = peakField(s + 0x66L, x, z, peakH,
+                        peakDensity(character.profile().surface()),
+                        PEAK_CELL, PEAK_RADIUS_MUL);
+            }
+        }
+
         // ---------------- LEVEL 2: DUNES / CALDERAS / GLACIAL TROUGHS ----------------
         double level2 = 0.0;
         if (!majorOnly) {
@@ -190,7 +233,7 @@ public final class ElevationField {
                 : GlobalTerrainFields.fbm2(s + 0x55L, x, z, 1.0 / 32.0) - 0.5;
         double level4 = localNoise * LOCAL_DETAIL_SHARE * A;
 
-        double totalH = baseHeight + level0 + level1 + level2 + level3 + level4;
+        double totalH = baseHeight + level0 + level1 + levelPeaks + level2 + level3 + level4;
         out.height = (int) Math.round(Math.max(minBound, Math.min(maxBound, totalH)));
         out.continental = level0;
         out.tectonic = level1;
@@ -202,5 +245,37 @@ public final class ElevationField {
         out.valleyEnvelope = valleyNoise;
         out.basinEnvelope = basinEnv;
         out.elevation01 = Math.max(0.0, Math.min(1.0, (totalH - minBound) / (maxBound - minBound)));
+    }
+
+    // ---------------- ACT-O O2: PEAK FIELD ----------------
+    /**
+     * Isolated positive peak (cone) centered pseudo-randomly inside each PEAK_CELL grid cell.
+     * Smooth (no single-column wall), bounded height in BLOCKS (peakHeightBlocks) - never a
+     * share of A. Returns 0 when density <= 0 or peakHeightBlocks <= 0.
+     */
+    static double peakField(long seed, int x, int z, double peakHeightBlocks,
+                            double density, double cellSize, double radiusMul) {
+        if (peakHeightBlocks <= 0.0 || density <= 0.0) return 0.0;
+        int cx = Math.floorDiv(x, (int) cellSize);
+        int cz = Math.floorDiv(z, (int) cellSize);
+        double deform = 0.0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long h = Seeds.derive2(seed, PEAK_NS, cx + dx, cz + dz);
+                double roll = Seeds.fraction(h, 0);
+                if (roll >= density) continue;
+                double fx = Seeds.fraction(h, 1);
+                double fz = Seeds.fraction(h, 2);
+                double radius = cellSize * radiusMul * (0.6 + 0.8 * Seeds.fraction(h, 3));
+                double height = peakHeightBlocks * (0.65 + 0.70 * Seeds.fraction(h, 4));
+                double centerX = (cx + dx + fx) * cellSize;
+                double centerZ = (cz + dz + fz) * cellSize;
+                double d = Math.hypot(x - centerX, z - centerZ) / radius;
+                if (d >= 1.0) continue;
+                double t = 1.0 - d;
+                deform += height * Math.pow(t, PEAK_FALLOFF);
+            }
+        }
+        return deform;
     }
 }
