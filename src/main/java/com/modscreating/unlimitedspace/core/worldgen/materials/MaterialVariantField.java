@@ -311,7 +311,7 @@ public final class MaterialVariantField {
         List<MaterialSpec> suitable = new ArrayList<>(legal.size());
         for (MaterialSpec s : legal) {
             if (contextExcluded(s, redDust, sorted, role)) continue;
-            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, surface)) {
+            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, surface, profile)) {
                 suitable.add(s);
             }
         }
@@ -323,7 +323,7 @@ public final class MaterialVariantField {
         List<MaterialSpec> relaxed = new ArrayList<>(legal.size());
         for (MaterialSpec s : MaterialCatalog.temperatureRelaxedCandidatesFor(profile, role)) {
             if (contextExcluded(s, redDust, sorted, role)) continue;
-            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, surface)) {
+            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, surface, profile)) {
                 relaxed.add(s);
             }
         }

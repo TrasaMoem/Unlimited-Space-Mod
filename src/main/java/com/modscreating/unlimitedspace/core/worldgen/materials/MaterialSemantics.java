@@ -170,16 +170,37 @@ public final class MaterialSemantics {
      */
     public static boolean mayLead(MaterialSemanticFamily family, MaterialRole role,
                                  PlanetSurface surface) {
+        return mayLead(family, role, surface, null);
+    }
+
+    /**
+     * ACT-Q PHASE B - the same table, with the PLANET's continuous profile as an extra input.
+     *
+     * <p>The two-argument form answers from the surface CLASS alone. That is right for the
+     * dominant blanket of a barren world, but it is blind to one real distinction: a
+     * {@code SOLID_ROCKY} world can be a barren highland or a habitable world with soil, rivers
+     * and forest. Both carry the same surface class, so a class-only table answered "rock" for
+     * both - which is exactly why an earthlike world was measured 100% stone (see
+     * {@code docs/diag/PALETTE-PATHS.md}).
+     *
+     * <p>The profile is used ONLY for that one distinction, through the EXISTING
+     * {@link com.modscreating.unlimitedspace.core.worldgen.fluids.OceanEcology#hasLiquid()}
+     * authority the hydrology already reads. No new classifier, no new threshold.
+     */
+    public static boolean mayLead(MaterialSemanticFamily family, MaterialRole role,
+                                 PlanetSurface surface, PlanetPhysicalProfile profile) {
         if (family == null || role == null) return false;
         // Molten rock is a FEATURE, never the dominant substrate of any role on any planet.
         if (family == MaterialSemanticFamily.LAVA) return false;
 
         return switch (role) {
-            case PRIMARY_SURFACE, SECONDARY_SURFACE -> mayLeadSurface(family, surface);
+            case PRIMARY_SURFACE, SECONDARY_SURFACE -> mayLeadSurface(family, surface, profile);
             // A mountain / high-relief substrate is competent rock. Loose sand or a frozen plain
             // is emphatically not the substrate of a cliff - the V3.6 lesson that a frozen block
-            // must never render a mountain.
-            case MOUNTAIN -> isRockFamily(family);
+            // must never render a mountain. ACT-Q: "competent rock" is not enough on its own -
+            // the rock must belong to the planet's own language, or a volcanic edifice is built
+            // of SANDSTONE (measured: 13% of VOLCANIC_system_0000_planet_00's mountain provinces).
+            case MOUNTAIN -> mayLeadMountain(family, surface);
             // Sediment is loose or clastic DEPOSIT material, but WHICH loose material leads a
             // deposit is a property of the planet, not of the role alone:
             //   a volcanic plain is mantled in ASH and TUFF, not in pale dune sand
@@ -187,10 +208,14 @@ public final class MaterialSemantics {
             //   an arid or fluvial world is aeolian sand and sorted clasts
             // Measured consequence of ignoring this: van.sand reached 41% of a volcanic world,
             // because the SEDIMENT role is the elected role on 41% of its columns.
-            case SEDIMENT -> mayLeadSediment(family, surface);
-            // A thermal surface is the volcanic substrate, or the ash it falls as.
-            case GEOTHERMAL -> family == MaterialSemanticFamily.VOLCANIC_DARK
-                    || family == MaterialSemanticFamily.VOLCANIC_ASH;
+            case SEDIMENT -> mayLeadSediment(family, surface, profile);
+            // A thermal surface is the volcanic substrate, or the ash it falls as - and on a world
+            // with no volcanic language at all it is the BARE ROCK of the vent, which is exactly
+            // what MaterialVariantField's GEOTHERMAL -> MOUNTAIN fallback already assumes
+            // (measured: ice shells and rocky worlds resolved van.dripstone, a limestone, and the
+            // palette could not replace it because no role material of theirs was admissible).
+            case GEOTHERMAL -> family == MaterialSemanticFamily.VOLCANIC_ASH
+                    || mayLeadMountain(family, surface);
             // Crater floors are impact ejecta and bedrock, not sand.
             case CRATER -> isRockFamily(family) || family == MaterialSemanticFamily.CRYSTALLINE;
             // Soil is the organic reading, or frozen soil / sorted sediment on a cold or dry world.
@@ -232,6 +257,11 @@ public final class MaterialSemantics {
      * as an earned, context-gated variant — it simply cannot LEAD a world whose geology is rock.
      */
     private static boolean mayLeadSediment(MaterialSemanticFamily family, PlanetSurface surface) {
+        return mayLeadSediment(family, surface, null);
+    }
+
+    private static boolean mayLeadSediment(MaterialSemanticFamily family, PlanetSurface surface,
+                                          PlanetPhysicalProfile profile) {
         if (surface == null) {
             return family == MaterialSemanticFamily.SAND
                     || family == MaterialSemanticFamily.SEDIMENT;
@@ -252,7 +282,8 @@ public final class MaterialSemantics {
             // only candidate left standing.
             case SOLID_ROCKY -> family == MaterialSemanticFamily.ROCK
                     || family == MaterialSemanticFamily.DARK_ROCK
-                    || family == MaterialSemanticFamily.SEDIMENT;
+                    || family == MaterialSemanticFamily.SEDIMENT
+                    || (organicCover(profile) && family == MaterialSemanticFamily.ORGANIC);
             // ACT-N: the erg and the sand sea are the two places where ferruginous regolith is the
             // planet's OWN loose material, so there it may lead the deposit role (still additionally
             // gated by MaterialSemantics.redDustContext inside MaterialVariantField, so it stays an
@@ -265,6 +296,21 @@ public final class MaterialSemantics {
     }
 
     /**
+     * ACT-Q PHASE B - does this planet actually carry an organic cover?
+     *
+     * <p>Reads the EXISTING character authority: {@code PlanetCharacterWeights.of(profile)}
+     * grants a non-zero organic weight only when the water phase allows liquid AND the surface
+     * temperature is inside the biological window. Nothing is re-derived here and no new threshold
+     * is introduced - the question "can this world grow soil" already has exactly one answer in
+     * the tree, and this is it.
+     */
+    public static boolean organicCover(PlanetPhysicalProfile p) {
+        if (p == null) return false;
+        return com.modscreating.unlimitedspace.core.worldgen.character.PlanetCharacterWeights
+                .of(p).organicWeight() > 0.0;
+    }
+
+    /**
      * Whether a family belongs to the dominant language of a planet with this surface class.
      *
      * <p>This generalizes the old {@code coherentForSurface} visual-role veto, which the STAGE 0
@@ -272,6 +318,31 @@ public final class MaterialSemantics {
      * desert while only the PRIMARY role was consulted at all.
      */
     public static boolean mayLeadSurface(MaterialSemanticFamily family, PlanetSurface surface) {
+        return mayLeadSurface(family, surface, null);
+    }
+
+    /**
+     * ACT-Q PHASE B - surface language with the planet's continuous profile.
+     *
+     * <p>Two corrections to the class-only table, both of them measured in
+     * {@code docs/diag/PALETTE-PATHS.md} and both phrased as "the class is too coarse", never as
+     * "loosen the rule":
+     *
+     * <ul>
+     *   <li><b>OCEANIC</b> - the visible surface of an ocean world is its SEAFLOOR, which is
+     *       organic ooze / clay / mud. The class-only table did not list {@code ORGANIC}, so every
+     *       ocean world was 77-100% "forbidden" by its own authority while looking perfectly
+     *       correct. The family is admitted here; the generator's measured output (mud/clay) does
+     *       not change.</li>
+     *   <li><b>SOLID_ROCKY with an organic cover</b> - a habitable world and a barren highland
+     *       share one surface class. Where the planet really can hold surface liquid (the existing
+     *       {@link com.modscreating.unlimitedspace.core.worldgen.fluids.OceanEcology} authority),
+     *       the blanket is soil and vegetation, not bare stone. A dry rocky world is unaffected
+     *       because the cover is false there.</li>
+     * </ul>
+     */
+    public static boolean mayLeadSurface(MaterialSemanticFamily family, PlanetSurface surface,
+                                         PlanetPhysicalProfile profile) {
         if (surface == null) return true;
         if (family == null) return false;
         return switch (surface) {
@@ -289,15 +360,21 @@ public final class MaterialSemantics {
             case SOLID_ICE -> family == MaterialSemanticFamily.FROZEN_ICE
                     || family == MaterialSemanticFamily.FROZEN_SNOW
                     || family == MaterialSemanticFamily.FROZEN_ROCK;
-            // A rocky world leads with rock and mineral rock.
+            // A rocky world leads with rock and mineral rock. Where the planet actually carries an
+            // organic cover (liquid water is possible), the visible blanket is soil / vegetation:
+            // a habitable world must never read as bare stone.
             case SOLID_ROCKY -> isRockFamily(family)
                     || family == MaterialSemanticFamily.CRYSTALLINE
-                    || family == MaterialSemanticFamily.VOLCANIC_DARK;
-            // An ocean world leads with sediment; a gas giant has no surface at all, so its
-            // surface path never runs and the rule is left permissive.
+                    || family == MaterialSemanticFamily.VOLCANIC_DARK
+                    || (organicCover(profile)
+                            && (family == MaterialSemanticFamily.ORGANIC
+                                || family == MaterialSemanticFamily.SAND
+                                || family == MaterialSemanticFamily.SEDIMENT));
+            // An ocean world's visible surface is its seafloor: organic ooze, clay and mud.
             case OCEANIC -> family == MaterialSemanticFamily.SAND
                     || family == MaterialSemanticFamily.SEDIMENT
-                    || family == MaterialSemanticFamily.FROZEN_ICE;
+                    || family == MaterialSemanticFamily.FROZEN_ICE
+                    || family == MaterialSemanticFamily.ORGANIC;
             case GASEOUS -> true;
         };
     }
@@ -384,8 +461,35 @@ public final class MaterialSemantics {
         return scaled > 1.0 ? 1.0 : scaled;
     }
 
-    /** The competent-rock families: what an exposed face or a high-relief substrate can be. */
-    public static boolean isRockFamily(MaterialSemanticFamily family) {
+    /**
+     * ACT-Q PHASE B - may this family build the HIGH-RELIEF substrate of this planet?
+     *
+     * <p>Same shape as {@link #mayLeadSurface}: the surface class names the rock language, and a
+     * mountain is an EXPOSED piece of that language rather than a foreign outcrop. A desert mesa is
+     * competent sedimentary rock; a volcano is built of its own cooled lava and ash; a nunatak in an
+     * ice shell is frozen rock; a rocky world is rock by definition.
+     */
+    public static boolean mayLeadMountain(MaterialSemanticFamily family, PlanetSurface surface) {
+        if (family == null) return false;
+        if (surface == null) return isRockFamily(family);
+        return switch (surface) {
+            case SOLID_VOLCANIC -> family == MaterialSemanticFamily.VOLCANIC_DARK
+                    || family == MaterialSemanticFamily.VOLCANIC_ASH
+                    || family == MaterialSemanticFamily.DARK_ROCK;
+            case SOLID_ICE -> family == MaterialSemanticFamily.FROZEN_ROCK
+                    || family == MaterialSemanticFamily.FROZEN_ICE
+                    || family == MaterialSemanticFamily.DARK_ROCK;
+            // A mesa / butte is cemented sediment: the desert's own competent rock.
+            case SOLID_DESERT -> isRockFamily(family)
+                    || family == MaterialSemanticFamily.SEDIMENT;
+            case SOLID_ROCKY -> isRockFamily(family);
+            // Volcanic islands and impact rock are real on an ocean world.
+            case OCEANIC -> isRockFamily(family);
+            case GASEOUS -> true;
+        };
+    }
+
+    /** The competent-rock families: what an exposed face or a high-relief substrate can be. */    public static boolean isRockFamily(MaterialSemanticFamily family) {
         if (family == null) return false;
         return switch (family) {
             case ROCK, DARK_ROCK, MINERAL_ROCK, SPIRE_ROCK, VOLCANIC_DARK, FROZEN_ROCK -> true;

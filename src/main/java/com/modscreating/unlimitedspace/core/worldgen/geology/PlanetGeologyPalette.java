@@ -1,9 +1,12 @@
 package com.modscreating.unlimitedspace.core.worldgen.geology;
 
 import com.modscreating.unlimitedspace.core.seed.Seeds;
+import com.modscreating.unlimitedspace.core.planets.PlanetSurface;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialCatalog;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialRole;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialRules;
+import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemanticFamily;
+import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemantics;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSpec;
 import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetColorTheme;
 import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetMaterial;
@@ -65,30 +68,69 @@ public record PlanetGeologyPalette(
                                               PlanetColorTheme theme) {
         long roleSeed = Seeds.derive(planetSeed, "us.material.palette");
 
-        PlanetMaterial primary = themed(profile, MaterialRole.PRIMARY_SURFACE, roleSeed, theme);
+        PlanetMaterial primaryRaw = themed(profile, MaterialRole.PRIMARY_SURFACE, roleSeed, theme);
         // R23 (I): a second PRIMARY from the SAME theme - the micro-facies texture partner. It
         // must differ from the primary, otherwise the texture would be invisible.
-        PlanetMaterial primaryVariant = themed(profile, MaterialRole.PRIMARY_SURFACE, roleSeed + 20, theme);
-        for (int i = 21; i <= 30 && primaryVariant != null && primary.equals(primaryVariant); i++) {
-            primaryVariant = themed(profile, MaterialRole.PRIMARY_SURFACE, roleSeed + i, theme);
+        PlanetMaterial primaryVariantRaw = themed(profile, MaterialRole.PRIMARY_SURFACE, roleSeed + 20, theme);
+        for (int i = 21; i <= 30 && primaryVariantRaw != null && primaryRaw.equals(primaryVariantRaw); i++) {
+            primaryVariantRaw = themed(profile, MaterialRole.PRIMARY_SURFACE, roleSeed + i, theme);
         }
-        PlanetMaterial secondary = themed(profile, MaterialRole.SECONDARY_SURFACE, roleSeed + 1, theme);
-        PlanetMaterial deep = themed(profile, MaterialRole.DEEP_STONE, roleSeed + 2, theme);
-        PlanetMaterial accent = themed(profile, MaterialRole.ACCENT, roleSeed + 3, theme);
-        PlanetMaterial rare = themed(profile, MaterialRole.RARE, roleSeed + 4, theme);
-        PlanetMaterial soil = themed(profile, MaterialRole.SOIL, roleSeed + 5, theme);
-        PlanetMaterial sediment = themed(profile, MaterialRole.SEDIMENT, roleSeed + 6, theme);
-        PlanetMaterial oreHost = themed(profile, MaterialRole.ORE_HOST, roleSeed + 7, theme);
-        PlanetMaterial cave = themed(profile, MaterialRole.CAVE, roleSeed + 8, theme);
-        PlanetMaterial mountain = themed(profile, MaterialRole.MOUNTAIN, roleSeed + 9, theme);
-        PlanetMaterial crater = themed(profile, MaterialRole.CRATER, roleSeed + 10, theme);
-        PlanetMaterial geothermal = themed(profile, MaterialRole.GEOTHERMAL, roleSeed + 11, theme);
-        PlanetMaterial crystal = themed(profile, MaterialRole.CRYSTAL, roleSeed + 12, theme);
+        PlanetMaterial secondaryRaw = themed(profile, MaterialRole.SECONDARY_SURFACE, roleSeed + 1, theme);
+        PlanetMaterial deepRaw = themed(profile, MaterialRole.DEEP_STONE, roleSeed + 2, theme);
+        PlanetMaterial accentRaw = themed(profile, MaterialRole.ACCENT, roleSeed + 3, theme);
+        PlanetMaterial rareRaw = themed(profile, MaterialRole.RARE, roleSeed + 4, theme);
+        PlanetMaterial soilRaw = themed(profile, MaterialRole.SOIL, roleSeed + 5, theme);
+        PlanetMaterial sedimentRaw = themed(profile, MaterialRole.SEDIMENT, roleSeed + 6, theme);
+        PlanetMaterial oreHostRaw = themed(profile, MaterialRole.ORE_HOST, roleSeed + 7, theme);
+        PlanetMaterial caveRaw = themed(profile, MaterialRole.CAVE, roleSeed + 8, theme);
+        PlanetMaterial mountainRaw = themed(profile, MaterialRole.MOUNTAIN, roleSeed + 9, theme);
+        PlanetMaterial craterRaw = themed(profile, MaterialRole.CRATER, roleSeed + 10, theme);
+        PlanetMaterial geothermalRaw = themed(profile, MaterialRole.GEOTHERMAL, roleSeed + 11, theme);
+        PlanetMaterial crystalRaw = themed(profile, MaterialRole.CRYSTAL, roleSeed + 12, theme);
+
+        // ---- ACT-Q PHASE B: ONE SEMANTIC AUTHORITY FOR THE PALETTE ----------------------------
+        //
+        // Measured defect (docs/diag/PALETTE-PATHS.md, seed 19234): `surfaceFor(province)` was
+        // resolved by MaterialCatalog alone, i.e. by PHYSICAL admissibility, and was never checked
+        // against the planet's own semantic language. Consequences on real worlds:
+        //   VOLCANIC  CANYON -> van.calcite, PLAINS -> us.red_dust, VOLCANIC -> us.rustrock
+        //   ICE       GLACIAL -> van.calcite, PLAINS -> van.sand
+        //   ROCKY     PLAINS -> van.sand / us.red_dust, BASIN -> van.gravel
+        // A player standing in those provinces saw the wrong world - the "calcite on a volcano"
+        // report - because the dominant slot is what the column loop paints.
+        //
+        // The fix is NOT a new rule and NOT a share threshold: every role material is passed
+        // through the EXISTING MaterialSemantics.mayLead(family, role, surface, profile), the same
+        // call MaterialVariantField already makes, and a refused material is replaced by a legal
+        // material of the same role (the planet's own primary, else the next legal role material).
+        // The palette therefore cannot disagree with the semantic layer any more.
+        PlanetMaterial primary = legalize(profile, MaterialRole.PRIMARY_SURFACE, primaryRaw,
+                secondaryRaw, mountainRaw, deepRaw);
+        PlanetMaterial primaryVariant = legalize(profile, MaterialRole.PRIMARY_SURFACE,
+                primaryVariantRaw, primary);
+        PlanetMaterial secondary = legalize(profile, MaterialRole.SECONDARY_SURFACE, secondaryRaw,
+                primary, mountainRaw);
+        PlanetMaterial deep = deepRaw; // DEEP_STONE is never restricted by the surface class
+        PlanetMaterial accent = legalize(profile, MaterialRole.ACCENT, accentRaw, primary);
+        PlanetMaterial rare = rareRaw; // RARE is never restricted by the surface class
+        PlanetMaterial soil = legalize(profile, MaterialRole.SOIL, soilRaw, primary);
+        PlanetMaterial sediment = legalize(profile, MaterialRole.SEDIMENT, sedimentRaw, primary);
+        PlanetMaterial oreHost = oreHostRaw;
+        PlanetMaterial cave = caveRaw;
+        PlanetMaterial mountain = legalize(profile, MaterialRole.MOUNTAIN, mountainRaw, primary,
+                deepRaw);
+        PlanetMaterial crater = legalize(profile, MaterialRole.CRATER, craterRaw, mountain, deepRaw);
+        PlanetMaterial geothermal = legalize(profile, MaterialRole.GEOTHERMAL, geothermalRaw,
+                mountain, primary);
+        PlanetMaterial crystal = legalize(profile, MaterialRole.CRYSTAL, crystalRaw, mountain,
+                deepRaw);
 
         Map<GeologicalProvince, ProvinceMaterials> per = new EnumMap<>(GeologicalProvince.class);
         for (GeologicalProvince province : provinces.provinces()) {
             long seed = Seeds.derive(roleSeed, "us.material.province", province.ordinal());
-            per.put(province, provinceMaterials(profile, province, seed, theme));
+            per.put(province, provinceMaterials(profile, province, seed, theme,
+                    primary, primaryVariant, secondary, mountain, crater, geothermal, crystal,
+                    accent, sediment));
         }
 
         return new PlanetGeologyPalette(primary, primaryVariant, secondary, deep, accent,
@@ -155,7 +197,16 @@ public record PlanetGeologyPalette(
     /** Per-province surface/accent choice (deep stone and ore host stay planet-wide). */
     private static ProvinceMaterials provinceMaterials(PlanetPhysicalProfile profile,
                                                        GeologicalProvince province, long seed,
-                                                       PlanetColorTheme theme) {
+                                                       PlanetColorTheme theme,
+                                                       PlanetMaterial primary,
+                                                       PlanetMaterial primaryVariant,
+                                                       PlanetMaterial secondary,
+                                                       PlanetMaterial mountain,
+                                                       PlanetMaterial crater,
+                                                       PlanetMaterial geothermal,
+                                                       PlanetMaterial crystal,
+                                                       PlanetMaterial accent,
+                                                       PlanetMaterial sediment) {
         PlanetMaterial surface = switch (province) {
             case VOLCANIC -> themedFor(profile, province, MaterialRole.PRIMARY_SURFACE, seed, theme);
             case MOUNTAIN -> themed(profile, MaterialRole.MOUNTAIN, seed, theme);
@@ -167,16 +218,108 @@ public record PlanetGeologyPalette(
             case CANYON, BASIN -> themedFor(profile, province, MaterialRole.SECONDARY_SURFACE, seed, theme);
             case PLAINS -> null; // inherit the planet-wide primary surface
         };
-        PlanetMaterial accent = switch (province) {
+        // ACT-Q PHASE B: a province's override is a BLANKET of that province, so it must pass the
+        // gate of the ROLE the province actually means - a mountain province may be rock, a canyon
+        // may not be calcite on a volcano, a plains may not be red dust on an ice shell.
+        if (surface != null) {
+            surface = legalize(profile, provinceRole(province), surface,
+                    roleMaterial(province, primary, primaryVariant, secondary, mountain, crater,
+                            geothermal, crystal, accent, sediment));
+        }
+        PlanetMaterial accentOut = switch (province) {
             case CRYSTAL, GEOTHERMAL, VOLCANIC, CRATER ->
                     themed(profile, MaterialRole.ACCENT, seed + 1, theme);
             default -> null;
         };
-        PlanetMaterial geothermal = province == GeologicalProvince.GEOTHERMAL
+        PlanetMaterial geothermalOut = province == GeologicalProvince.GEOTHERMAL
                 ? themed(profile, MaterialRole.GEOTHERMAL, seed + 2, theme) : null;
-        PlanetMaterial crater = province == GeologicalProvince.CRATER
+        PlanetMaterial craterOut = province == GeologicalProvince.CRATER
                 ? themed(profile, MaterialRole.CRATER, seed + 3, theme) : null;
-        return new ProvinceMaterials(surface, null, accent, null, geothermal, crater);
+        return new ProvinceMaterials(surface, null, accentOut, null, geothermalOut, craterOut);
+    }
+
+    /**
+     * The role a province's surface override MEANS. This is the same mapping the palette above
+     * uses to build the override, written once so the gate and the choice cannot drift apart.
+     */
+    private static MaterialRole provinceRole(GeologicalProvince province) {
+        return switch (province) {
+            case MOUNTAIN -> MaterialRole.MOUNTAIN;
+            case CRATER -> MaterialRole.CRATER;
+            case CRYSTAL -> MaterialRole.CRYSTAL;
+            case GEOTHERMAL -> MaterialRole.GEOTHERMAL;
+            case SALT -> MaterialRole.SEDIMENT;
+            case CANYON, BASIN -> MaterialRole.SECONDARY_SURFACE;
+            case VOLCANIC, GLACIAL, PLAINS -> MaterialRole.PRIMARY_SURFACE;
+        };
+    }
+
+    /** The planet-wide material of the role a province means (the gate's first fallback). */
+    private static PlanetMaterial roleMaterial(GeologicalProvince province,
+                                               PlanetMaterial primary,
+                                               PlanetMaterial primaryVariant,
+                                               PlanetMaterial secondary,
+                                               PlanetMaterial mountain,
+                                               PlanetMaterial crater,
+                                               PlanetMaterial geothermal,
+                                               PlanetMaterial crystal,
+                                               PlanetMaterial accent,
+                                               PlanetMaterial sediment) {
+        return switch (province) {
+            case MOUNTAIN -> mountain;
+            case CRATER -> crater;
+            case CRYSTAL -> crystal;
+            case GEOTHERMAL -> geothermal;
+            case SALT -> sediment;
+            case CANYON, BASIN -> secondary;
+            case VOLCANIC, GLACIAL, PLAINS -> primary;
+        };
+    }
+
+    /**
+     * ACT-Q PHASE B - the ONE authority call of this class.
+     *
+     * <p>Returns {@code candidate} when the planet's own semantic table admits it for this role;
+     * otherwise the first fallback that is admitted; otherwise a material SELECTED from the
+     * catalogue's legal set for that role and admitted by the same table. The last tier matters:
+     * measured on {@code VOLCANIC_system_0009_planet_00}, the planet's own PRIMARY had resolved to
+     * red dust, so every fallback was illegal too and the palette would have kept a material its
+     * own authority refuses. A palette must still produce a block, and it must produce a LEGAL one.
+     */
+    private static PlanetMaterial legalize(PlanetPhysicalProfile profile, MaterialRole role,
+                                           PlanetMaterial candidate,
+                                           PlanetMaterial... fallbacks) {
+        if (candidate == null) return null;
+        PlanetSurface surface = profile == null ? null : profile.surface();
+        if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(candidate), role, surface,
+                profile)) {
+            return candidate;
+        }
+        for (PlanetMaterial fallback : fallbacks) {
+            if (fallback != null && MaterialSemantics.mayLead(
+                    MaterialSemantics.familyOf(fallback), role, surface, profile)) {
+                return fallback;
+            }
+        }
+        if (profile != null && role != null) {
+            for (MaterialSpec spec : MaterialCatalog.admissibleCandidatesFor(profile, role)) {
+                if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(spec), role, surface,
+                        profile)) {
+                    return PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
+                }
+            }
+            // STAGE 6 tier 2, reused: on a very cold world every frozen material can fall outside
+            // its strict climate window, so the strict set is empty. Widening the CLIMATE window
+            // (never the family gate) is exactly what MaterialVariantField already does, and it is
+            // the difference between an ice shell of packed ice and one of quartz sand.
+            for (MaterialSpec spec : MaterialCatalog.temperatureRelaxedCandidatesFor(profile, role)) {
+                if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(spec), role, surface,
+                        profile)) {
+                    return PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
+                }
+            }
+        }
+        return candidate;
     }
 
     /** Surface override for a province, or the planet-wide primary surface. */
