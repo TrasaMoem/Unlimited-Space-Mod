@@ -292,7 +292,8 @@ public final class ElevationField {
         // swell (the ash sheet) - and it is gated to the volcanic surface class only. Numbers are
         // in BLOCKS: a crest of 52 and an apron of +-11, i.e. a third to a half of the smallest
         // cone (40), which is what the reference frames show between edifices.
-        double levelBackground = majorOnly ? 0.0 : volcanicBackgroundField(s + 0x8CL, x, z, surface);
+        double levelBackground = majorOnly ? 0.0 : surfaceBackgroundField(s + 0x8CL, x, z, surface,
+                character.weights().organicWeight());
 
         // ---------------- LEVEL 2: DUNES / CALDERAS / GLACIAL TROUGHS ----------------
         double level2 = 0.0;
@@ -436,29 +437,76 @@ public final class ElevationField {
     }
 
     /**
-     * ACT-Q PHASE C - the volcanic BACKGROUND between edifices, in blocks.
+     * ACT-Q PHASE C - the family BACKGROUND between edifices, in blocks.
      *
-     * <p>Two scales, both continuous and both read from the existing global noise:
-     * a 900-block RIDGE system (massifs / solidified flow ridges between cones) and a 300-block
-     * APRON swell (the ash sheet the spec calls "broader and flat", 500+ blocks across). The
-     * crest is 52 blocks and the apron +-11, so the background is a third to a half of the
-     * smallest cone - it reads as ground, never as a second population of cones.
+     * <p>Why it exists at all. The edifice field guarantees one cone / spire / serac per km2, but
+     * between them the composer had no family relief: measured H_P90P10 (256-block window)
+     * was VOLCANIC 20/9/2, ICE 18/8/14, ROCKY 12/14/5, DESERT 10/3/16. Every spec asks for
+     * relief of the family's own kind on the ground itself - an ash field, a serac ridge, a scree
+     * slope, an erg - not only for isolated forms.
      *
-     * @return additive relief in blocks; exactly 0 on every non-volcanic surface
+     * <p>Three sizes, because a 256-block audit window only reads the small two (measured: a
+     * 900-block massif and a 300-block apron alone left the median at 8 blocks):
+     * a 700-900-block ridge system, a 300-500-block sheet swell, and 140-190-block ribs.
+     * All are continuous fbm fields read from the EXISTING global noise; nothing is quantised,
+     * so no dead-flat strip is introduced.
+     *
+     * <p>Amplitudes are in BLOCKS and are per family from the specs: volcanic ribs 46 against a
+     * 40-block cone floor; ice 30/26 against a 40-block serac; desert 40/18 against a 25-45
+     * mega-dune; rocky 34/20 against a 60-block spire. A world with an organic cover reads them
+     * down to zero (its relief is soil and rivers, not scree).
+     *
+     * @return additive relief in blocks; exactly 0 for every other surface class
      */
-    static double volcanicBackgroundField(long seed, int x, int z, PlanetSurface surface) {
-        if (surface != PlanetSurface.SOLID_VOLCANIC) return 0.0;
-        double ridge = GlobalTerrainFields.ridgeField(seed, x, z, 1.0 / 900.0, 420.0);
-        // ridge^2 keeps the massif BROAD (a crest line plus its flanks); ^6 was measured to cover
-        // too little area to move a 256-block percentile on a world without a crest in the window.
-        double massif = ridge * ridge;
-        double apron = GlobalTerrainFields.fbm2(seed + 0x1L, x, z, 1.0 / 300.0);
-        // A 256-block audit window can only see relief at 100-250 blocks: a 900-block massif and
-        // a 300-block apron are both too slow to move P90-P10 inside one window (measured: the
-        // median stayed at 8 blocks on a world that already carried both). This third term is the
-        // scale the window actually reads - the ribbed ash / flow surface between cones.
-        double ribs = GlobalTerrainFields.fbm2(seed + 0x2L, x, z, 1.0 / 140.0);
-        return massif * 34.0 + (apron - 0.5) * 20.0 + (ribs - 0.5) * 46.0;
+    static double surfaceBackgroundField(long seed, int x, int z, PlanetSurface surface,
+                                        double organicWeight) {
+        switch (surface) {
+            case SOLID_VOLCANIC:
+                return volcanicBackground(seed, x, z);
+            case SOLID_ICE:
+                // Serac ridges and the wind-sculpted snow surface of an ice shell. I7 asks for
+                // dense crevasse fields; these are the broad ridges between them.
+                return ridgeSheet(seed, x, z, 700.0, 30.0, 300.0, 16.0, 160.0, 26.0);
+            case SOLID_DESERT:
+                // The ERG itself: 25-45 block mega-dune swells plus barchan chains. Spec DESERT
+                // wants coverage 40-60 percent, which is why this is a sheet and not K=1 forms.
+                return ridgeSheet(seed, x, z, 520.0, 40.0, 190.0, 18.0, 0.0, 0.0);
+            case SOLID_ROCKY:
+                // Ridges and scree, damped to zero where the planet actually grows something:
+                // an earthlike world's relief is soil and rivers, and a spired field of rock
+                // there contradicts the family (ACT-P measured the damper's need).
+                double scale = 1.0 - smoothstep01(Math.max(0.0, (organicWeight - 0.02) / 0.18));
+                return ridgeSheet(seed, x, z, 800.0, 34.0, 300.0, 14.0, 150.0, 20.0) * scale;
+            default:
+                return 0.0;
+        }
+    }
+
+    private static double volcanicBackground(long seed, int x, int z) {
+        return ridgeSheet(seed, x, z, 900.0, 34.0, 300.0, 20.0, 140.0, 46.0);
+    }
+
+    /**
+     * The shared shape of a background: one ridge system, one sheet swell, one rib field.
+     * Any of the three may be switched off with a wavelength of 0.
+     */
+    private static double ridgeSheet(long seed, int x, int z, double ridgeScale, double ridgeAmp,
+                                     double sheetScale, double sheetAmp, double ribScale,
+                                     double ribAmp) {
+        double total = 0.0;
+        if (ridgeScale > 0.0 && ridgeAmp > 0.0) {
+            double ridge = GlobalTerrainFields.ridgeField(seed, x, z, 1.0 / ridgeScale, 420.0);
+            total += ridge * ridge * ridgeAmp;   // broad massif: crest plus its flanks
+        }
+        if (sheetScale > 0.0 && sheetAmp > 0.0) {
+            total += (GlobalTerrainFields.fbm2(seed + 0x1L, x, z, 1.0 / sheetScale) - 0.5)
+                    * 2.0 * sheetAmp;
+        }
+        if (ribScale > 0.0 && ribAmp > 0.0) {
+            total += (GlobalTerrainFields.fbm2(seed + 0x2L, x, z, 1.0 / ribScale) - 0.5)
+                    * 2.0 * ribAmp;
+        }
+        return total;
     }
 
     /**

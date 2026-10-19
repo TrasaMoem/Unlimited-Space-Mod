@@ -62,8 +62,6 @@ public final class TerrainShaper {
      * height, even on a world whose skeleton already sits high.
      */
     private static final int MAX_EDIFICE_SURFACE_Y = 370;
-    /** ACT-Q: world floor, so a negative background trough can never leave the build height. */
-    private static final int WORLD_FLOOR_Y = -63;
 
     /**
      * ACT 6 section 3-A/D: bench height of the intentional PLATEAU terracing, in blocks.
@@ -873,16 +871,30 @@ public final class TerrainShaper {
         // worlds, including every ROCKY world with six cones per km^2). The rise is capped well
         // under the world ceiling so a cone can never push the surface out of the build height.
         int surface = clamp(y);
-        // ACT-Q: the background relief rides with the edifice, ABOVE the band clamp. The band is
-        // the macro skeleton's budget, not a ceiling for the family's own landforms; folding the
-        // background into `y` clipped it to nothing on low-amplitude worlds (measured: volcanic
-        // H_P90P10 stayed at 2 blocks on a world whose whole band is 24 blocks tall).
-        double aboveBand = elevationScratch.edifice + elevationScratch.background;
-        if (aboveBand > 0.0) {
-            surface = Math.min(MAX_EDIFICE_SURFACE_Y, surface + (int) Math.round(aboveBand));
-        } else if (aboveBand < 0.0) {
-            // The negative half (a trough between ridges) may not sink below the world floor.
-            surface = Math.max(WORLD_FLOOR_Y, surface + (int) Math.round(aboveBand));
+        // ACT-Q: the BACKGROUND (the family's own ground: ash field / serac ridge / erg / scree)
+        // is asymmetric on purpose, and the asymmetry follows the one precedent the tree already
+        // has (ACT-P):
+        //   a CREST is a family landform, like an edifice, so it may ride above the band ceiling;
+        //   a TROUGH is ordinary ground, so it stays inside the band, never below its floor.
+        // Both directions at once was measured to break the shaper contract (HierarchicalTerrainTest
+        // terrainStaysInBounds: a -23 block trough on a low-amplitude world) and, more importantly,
+        // would have let a background dig below the skeleton's own floor - which the world's
+        // amplitude says it does not have.
+        double background = elevationScratch.background;
+        if (background > 0.0) {
+            surface = Math.min(MAX_EDIFICE_SURFACE_Y,
+                    surface + (int) Math.round(background));
+        } else if (background < 0.0) {
+            // A trough is ordinary ground: it stays inside the band, via the same soft clamp the
+            // skeleton uses (never below minBound, and never promoted above maxBound either).
+            surface = (int) clamp(surface + background);
+        }
+        if (elevationScratch.edifice > 0.0) {
+            surface = Math.min(MAX_EDIFICE_SURFACE_Y,
+                    surface + (int) Math.round(elevationScratch.edifice));
+        } else if (elevationScratch.edifice < 0.0) {
+            // Same rule for a negative edifice member: ordinary ground stays inside the band.
+            surface = (int) clamp(surface + elevationScratch.edifice);
         }
         out.height = surface;
         out.continentalness = cont;
