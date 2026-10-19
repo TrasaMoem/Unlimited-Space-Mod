@@ -3,6 +3,7 @@ param(
     [switch]$Shot,
     [switch]$HideHud,
     [switch]$Debug,
+    [int]$Key = 0,
     [int]$WaitMs = 700
 )
 
@@ -49,6 +50,11 @@ Start-Sleep -Milliseconds 500
 
 $focus = ([Key]::GetForegroundWindow() -eq $h)
 if (-not $focus) { Write-Output "FOCUS_FAILED"; exit 2 }
+
+if ($Key -ne 0) {
+    Tap $Key 100
+    Start-Sleep -Milliseconds 250
+}
 
 if ($Chat -ne "") {
     Set-Clipboard -Value $Chat

@@ -278,10 +278,22 @@ public final class PalettePathAudit {
 
     private static String rolesOf(PlanetWorldgenProfile profile) {
         var p = profile.geology().palette();
+        com.modscreating.unlimitedspace.core.worldgen.character.PlanetCharacterWeights w =
+                com.modscreating.unlimitedspace.core.worldgen.character.PlanetCharacterWeights.of(
+                        profile.geology().physical());
         return "primary=" + id(p.primarySurface()) + " variant=" + id(p.primaryVariant())
                 + " secondary=" + id(p.secondarySurface()) + " mountain=" + id(p.mountain())
                 + " accent=" + id(p.accent()) + " sediment=" + id(p.sediment())
-                + " deep=" + id(p.deepStone()) + " crystal=" + id(p.crystal());
+                + " deep=" + id(p.deepStone()) + " crystal=" + id(p.crystal())
+                + " | organicWeight=" + String.format(Locale.ROOT, "%.3f", w.organicWeight())
+                + " organicCover=" + com.modscreating.unlimitedspace.core.worldgen.materials
+                        .MaterialSemantics.organicCover(profile.geology().physical())
+                + " wet=" + String.format(Locale.ROOT, "%.3f", w.wetWeight())
+                + " rock=" + String.format(Locale.ROOT, "%.3f", w.rockWeight())
+                + " temp01=" + String.format(Locale.ROOT, "%.3f",
+                        profile.geology().physical().temperature01())
+                + " hum=" + String.format(Locale.ROOT, "%.3f",
+                        profile.geology().physical().humidity());
     }
 
     private static void measure(PlanetWorldgenProfile profile, V3ColumnSampler sampler,
