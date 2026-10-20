@@ -302,21 +302,28 @@ public record PlanetGeologyPalette(
             }
         }
         if (profile != null && role != null) {
+            // A crystal blanket is VISIBLE, so a catalogue fallback must also clear the surface
+            // language, not only the CRYSTAL role clause: an arid world has no crystal language,
+            // and the role clause alone admitted one (measured: PlanetDistributionInvariantTest
+            // counted 3 crystalline primaries on arid worlds after the fallback was introduced).
+            boolean visible = role == MaterialRole.CRYSTAL
+                    || role == MaterialRole.PRIMARY_SURFACE
+                    || role == MaterialRole.SECONDARY_SURFACE;
             for (MaterialSpec spec : MaterialCatalog.admissibleCandidatesFor(profile, role)) {
-                if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(spec), role, surface,
-                        profile)) {
-                    return PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
-                }
+                MaterialSemanticFamily fam = MaterialSemantics.familyOf(spec);
+                if (!MaterialSemantics.mayLead(fam, role, surface, profile)) continue;
+                if (visible && !MaterialSemantics.mayLeadSurface(fam, surface, profile)) continue;
+                return PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
             }
             // STAGE 6 tier 2, reused: on a very cold world every frozen material can fall outside
             // its strict climate window, so the strict set is empty. Widening the CLIMATE window
             // (never the family gate) is exactly what MaterialVariantField already does, and it is
             // the difference between an ice shell of packed ice and one of quartz sand.
             for (MaterialSpec spec : MaterialCatalog.temperatureRelaxedCandidatesFor(profile, role)) {
-                if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(spec), role, surface,
-                        profile)) {
-                    return PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
-                }
+                MaterialSemanticFamily fam = MaterialSemantics.familyOf(spec);
+                if (!MaterialSemantics.mayLead(fam, role, surface, profile)) continue;
+                if (visible && !MaterialSemantics.mayLeadSurface(fam, surface, profile)) continue;
+                return PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
             }
         }
         return candidate;

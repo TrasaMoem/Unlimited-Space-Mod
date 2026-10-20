@@ -75,7 +75,7 @@ public record PlanetReliefProfile(ReliefArchetype archetype, double mountainCove
     /** Weight of the planet-level mountain coverage. */
     private static final double HILL_SHARE_COVERAGE = 0.15;
     /** How strongly erosion flattens the hills (fraction of the share lost at erosion = 1). */
-    private static final double HILL_SHARE_EROSION_DAMP = 0.55;
+    public static final double HILL_SHARE_EROSION_DAMP = 0.55;
 
     /** Rolling-hills amplitude in blocks (10-40 scaled by the archetype, damped by erosion). */
     public double hillAmplitudeBlocks(double erosion) {

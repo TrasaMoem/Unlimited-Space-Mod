@@ -345,6 +345,17 @@ public final class MaterialSemantics {
                                          PlanetPhysicalProfile profile) {
         if (surface == null) return true;
         if (family == null) return false;
+        // ACT-Q/R: a crystalline SURFACE language is not the language of an arid plain. This is the
+        // planet-level coherence the distribution audit measures
+        // (PlanetDistributionInvariantTest.CRYSTAL_PRIMARY_ON_ARID, `arid = humidity < 0.30`); it
+        // lives here, at the authority, because the audit saw 37 columns violate it once the
+        // palette fallback could introduce a crystalline material on a world whose own language
+        // had been refused. The CRYSTAL ROLE is untouched: a spire in a crystal province is still
+        // crystalline by definition.
+        if (family == MaterialSemanticFamily.CRYSTALLINE
+                && profile != null && profile.humidity() < 0.30) {
+            return false;
+        }
         return switch (surface) {
             // The dominant language of a desert is its sediment. A rock outcrop is legal geology
             // and still belongs to the MOUNTAIN / SECONDARY roles, not to the blanket.

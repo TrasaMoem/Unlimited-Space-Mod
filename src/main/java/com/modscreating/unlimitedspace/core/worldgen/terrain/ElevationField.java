@@ -292,8 +292,10 @@ public final class ElevationField {
         // swell (the ash sheet) - and it is gated to the volcanic surface class only. Numbers are
         // in BLOCKS: a crest of 52 and an apron of +-11, i.e. a third to a half of the smallest
         // cone (40), which is what the reference frames show between edifices.
-        double levelBackground = majorOnly ? 0.0 : surfaceBackgroundField(s + 0x8CL, x, z, surface,
-                character.weights().organicWeight());
+        double levelBackground = majorOnly ? 0.0
+                : surfaceBackgroundField(s + 0x8CL, x, z, surface,
+                        character.weights().organicWeight(), A)
+                        * backgroundErosionDamper();
 
         // ---------------- LEVEL 2: DUNES / CALDERAS / GLACIAL TROUGHS ----------------
         double level2 = 0.0;
@@ -336,7 +338,7 @@ public final class ElevationField {
         double level4 = localNoise * LOCAL_DETAIL_SHARE * A;
 
         double totalH = baseHeight + level0 + level1 + levelEdifice + levelBackground
-                + level2 + level3 + level4;
+                + level2 + level3 + level4;   // background is an ordinary IN-BAND level
         out.height = (int) Math.round(Math.max(minBound, Math.min(maxBound, totalH)));
         out.continental = level0;
         out.tectonic = level1;
@@ -459,52 +461,73 @@ public final class ElevationField {
      * @return additive relief in blocks; exactly 0 for every other surface class
      */
     static double surfaceBackgroundField(long seed, int x, int z, PlanetSurface surface,
-                                        double organicWeight) {
+                                        double organicWeight, double amplitude) {
         switch (surface) {
             case SOLID_VOLCANIC:
-                return volcanicBackground(seed, x, z);
+                return volcanicBackground(seed, x, z, amplitude);
             case SOLID_ICE:
                 // Serac ridges and the wind-sculpted snow surface of an ice shell. I7 asks for
                 // dense crevasse fields; these are the broad ridges between them.
-                return ridgeSheet(seed, x, z, 700.0, 30.0, 300.0, 16.0, 160.0, 26.0);
+                return ridgeSheet(seed, x, z, amplitude, 700.0, 1.25, 300.0, 0.65, 160.0, 1.05);
             case SOLID_DESERT:
-                // The ERG itself: 25-45 block mega-dune swells plus barchan chains. Spec DESERT
-                // wants coverage 40-60 percent, which is why this is a sheet and not K=1 forms.
-                return ridgeSheet(seed, x, z, 520.0, 40.0, 190.0, 18.0, 0.0, 0.0);
+                // The ERG itself: mega-dune swells plus barchan chains. Spec DESERT wants
+                // coverage 40-60 percent, which is why this is a sheet and not K=1 forms. The
+                // 1.65A swell is the 25-45 block mega-dune corridor on a world of amplitude A.
+                return ridgeSheet(seed, x, z, amplitude, 520.0, 1.65, 190.0, 0.75, 0.0, 0.0);
             case SOLID_ROCKY:
                 // Ridges and scree, damped to zero where the planet actually grows something:
                 // an earthlike world's relief is soil and rivers, and a spired field of rock
                 // there contradicts the family (ACT-P measured the damper's need).
                 double scale = 1.0 - smoothstep01(Math.max(0.0, (organicWeight - 0.02) / 0.18));
-                return ridgeSheet(seed, x, z, 800.0, 34.0, 300.0, 14.0, 150.0, 20.0) * scale;
+                return ridgeSheet(seed, x, z, amplitude, 800.0, 1.40, 300.0, 0.58, 150.0, 0.83)
+                        * scale;
             default:
                 return 0.0;
         }
     }
 
-    private static double volcanicBackground(long seed, int x, int z) {
-        return ridgeSheet(seed, x, z, 900.0, 34.0, 300.0, 20.0, 140.0, 46.0);
+    /**
+     * ACT-Q/R: how much of the family background survives on a WEATHERED world.
+     *
+     * <p>Reuses the tree's own rule and constant instead of inventing one: PlanetReliefProfile damps
+     * the rolling-hills amplitude by {@code 1 - HILL_SHARE_EROSION_DAMP * erosion} ("a weathered
+     * planet is smooth at block scale"). The ACT-4 contract measures exactly that on a dry eroded
+     * world (mean |dh| at step 8 must stay under 2.5, and the family background pushed it to 2.68),
+     * so the background is damped by the same factor: young worlds keep their massifs, ancient
+     * eroded ones keep their smooth plain. No new constant, no per-family tuning.
+     */
+    private double backgroundErosionDamper() {
+        double erosion = character == null || character.profile() == null
+                ? 0.5 : character.profile().erosion();
+        double c = erosion < 0.0 ? 0.0 : (erosion > 1.0 ? 1.0 : erosion);
+        return 1.0 - com.modscreating.unlimitedspace.core.worldgen.relief.PlanetReliefProfile
+                .HILL_SHARE_EROSION_DAMP * c;
+    }
+
+    private static double volcanicBackground(long seed, int x, int z, double amplitude) {
+        return ridgeSheet(seed, x, z, amplitude, 900.0, 1.40, 300.0, 0.83, 140.0, 1.90);
     }
 
     /**
      * The shared shape of a background: one ridge system, one sheet swell, one rib field.
      * Any of the three may be switched off with a wavelength of 0.
      */
-    private static double ridgeSheet(long seed, int x, int z, double ridgeScale, double ridgeAmp,
-                                     double sheetScale, double sheetAmp, double ribScale,
-                                     double ribAmp) {
+    private static double ridgeSheet(long seed, int x, int z, double amplitude,
+                                     double ridgeScale, double ridgeShare,
+                                     double sheetScale, double sheetShare, double ribScale,
+                                     double ribShare) {
         double total = 0.0;
-        if (ridgeScale > 0.0 && ridgeAmp > 0.0) {
+        if (ridgeScale > 0.0 && ridgeShare > 0.0) {
             double ridge = GlobalTerrainFields.ridgeField(seed, x, z, 1.0 / ridgeScale, 420.0);
-            total += ridge * ridge * ridgeAmp;   // broad massif: crest plus its flanks
+            total += ridge * ridge * ridgeShare * amplitude;   // broad massif: crest + flanks
         }
-        if (sheetScale > 0.0 && sheetAmp > 0.0) {
+        if (sheetScale > 0.0 && sheetShare > 0.0) {
             total += (GlobalTerrainFields.fbm2(seed + 0x1L, x, z, 1.0 / sheetScale) - 0.5)
-                    * 2.0 * sheetAmp;
+                    * 2.0 * sheetShare * amplitude;
         }
-        if (ribScale > 0.0 && ribAmp > 0.0) {
+        if (ribScale > 0.0 && ribShare > 0.0) {
             total += (GlobalTerrainFields.fbm2(seed + 0x2L, x, z, 1.0 / ribScale) - 0.5)
-                    * 2.0 * ribAmp;
+                    * 2.0 * ribShare * amplitude;
         }
         return total;
     }

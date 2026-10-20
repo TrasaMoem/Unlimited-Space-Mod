@@ -108,7 +108,7 @@ class RelaxedPathRespectsFamilyGateTest {
                             tier1++;
                             for (int i = 0; i < field.size(); i++) {
                                 MaterialSemanticFamily f = MaterialSemantics.familyOf(field.at(i));
-                                assertTrue(MaterialSemantics.mayLead(f, role, surface),
+                                assertTrue(MaterialSemantics.mayLead(f, role, surface, p),
                                         where + " tier1 returned " + field.at(i).id() + " (" + f
                                                 + "), which mayLead forbids");
                             }
@@ -116,7 +116,7 @@ class RelaxedPathRespectsFamilyGateTest {
                             tier2++;
                             for (int i = 0; i < field.size(); i++) {
                                 MaterialSemanticFamily f = MaterialSemantics.familyOf(field.at(i));
-                                assertTrue(MaterialSemantics.mayLead(f, role, surface),
+                                assertTrue(MaterialSemantics.mayLead(f, role, surface, p),
                                         where + " tier2 returned " + field.at(i).id() + " (" + f
                                                 + "), which mayLead forbids");
                             }
@@ -128,7 +128,7 @@ class RelaxedPathRespectsFamilyGateTest {
                                 // the planet's own language accepts, or competent rock as the
                                 // documented universal substrate. It must never be a foreign
                                 // deposit, which is exactly what the old relaxed tier returned.
-                                assertTrue(MaterialSemantics.mayLeadSurface(f, surface)
+                                assertTrue(MaterialSemantics.mayLeadSurface(f, surface, p)
                                                 || MaterialSemantics.isRockFamily(f),
                                         where + " tier3 returned " + field.at(i).id() + " (" + f
                                                 + "), which is neither the planet's language nor "
@@ -157,7 +157,7 @@ class RelaxedPathRespectsFamilyGateTest {
     /** Whether the production tier-1 (strict) candidate set of this role is non-empty. */
     private static boolean tier1Has(PlanetPhysicalProfile p, MaterialRole role) {
         for (MaterialSpec s : MaterialCatalog.admissibleCandidatesFor(p, role)) {
-            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, p.surface())) {
+            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, p.surface(), p)) {
                 return true;
             }
         }
@@ -167,7 +167,7 @@ class RelaxedPathRespectsFamilyGateTest {
     /** Whether the production tier-2 (temperature-relaxed) candidate set is non-empty. */
     private static boolean tier2Has(PlanetPhysicalProfile p, MaterialRole role) {
         for (MaterialSpec s : MaterialCatalog.temperatureRelaxedCandidatesFor(p, role)) {
-            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, p.surface())) {
+            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, p.surface(), p)) {
                 return true;
             }
         }
