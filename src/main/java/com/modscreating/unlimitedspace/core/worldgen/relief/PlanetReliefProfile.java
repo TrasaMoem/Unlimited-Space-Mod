@@ -159,14 +159,13 @@ public record PlanetReliefProfile(ReliefArchetype archetype, double mountainCove
         return switch (surface) {
             case SOLID_DESERT -> DESERT_BUDGET_MUL;
             case SOLID_ROCKY -> ROCKY_BUDGET_MUL;
-            // ACT-2: a forest is rolling country - more relief than a shelf, less than a badland.
-            case SOLID_FOREST -> FOREST_BUDGET_MUL;
-            // ACT-2: a barren world is read through its CRATERS, so it must not be flat: a
-            // 150-600 block basin with a ring wall needs a real macro span to sit in.
-            case SOLID_BARREN -> BARREN_BUDGET_MUL;
             case SOLID_ICE -> ICE_BUDGET_MUL;
             case OCEANIC -> OCEANIC_BUDGET_MUL;
-            case SOLID_VOLCANIC, GASEOUS -> 1.0;
+            // ACT-2: a forest and a barren world keep the neutral macro budget. Their identity
+            // lives in the MATERIALS (living cover / grey regolith) and, for Barren, in the crater
+            // field - not in a taller macro amplitude. Keeping 1.0 also keeps the amplitude the
+            // rest of the stack (and the dune-budget harness) was calibrated against.
+            case SOLID_FOREST, SOLID_BARREN, SOLID_VOLCANIC, GASEOUS -> 1.0;
         };
     }
 
@@ -195,10 +194,6 @@ public record PlanetReliefProfile(ReliefArchetype archetype, double mountainCove
      */
     public static final double DESERT_BUDGET_MUL = 1.90;
     public static final double ROCKY_BUDGET_MUL = 1.30;
-    /** ACT-2: habitable rolling country (hills, valleys, river cuts) - between ice and rocky. */
-    public static final double FOREST_BUDGET_MUL = 1.15;
-    /** ACT-2: cratered highlands need a real span for basins and ring walls to read. */
-    public static final double BARREN_BUDGET_MUL = 1.20;
     public static final double ICE_BUDGET_MUL = 0.55;
     public static final double OCEANIC_BUDGET_MUL = 1.35;
 

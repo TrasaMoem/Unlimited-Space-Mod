@@ -32,77 +32,77 @@ grid 100x100 step 160; V3 delta()=tectonic+landform+hydrology
   => V3 LEVEL 0 (continental) is NOT inside delta() on any probe: true
 
 == FAMILY SOLID_DESERT ==
-  system_0001_planet_00 (seed 19234, A=31.908) final P90-P10=33.000
-  system_0005_planet_01 (seed 19234, A=10.280) final P90-P10=11.000
-  system_0010_planet_01 (seed 19234, A=13.755) final P90-P10=13.000
+  system_0001_planet_00 (seed 19234, A=31.908) final P90-P10=34.000
+  system_0005_planet_01 (seed 19234, A=10.280) final P90-P10=12.000
+  system_0010_planet_01 (seed 19234, A=13.755) final P90-P10=14.000
   system_0013_planet_05 (seed 19251, A=6.000) final P90-P10=4.000
-  system_0016_planet_03 (seed 19251, A=16.123) final P90-P10=31.000
-  system_0021_planet_02 (seed 19251, A=27.107) final P90-P10=38.000
-  system_0000_planet_00 (seed 403244903253430305, A=23.106) final P90-P10=33.000
-  system_0001_planet_00 (seed 403244903253430305, A=9.372) final P90-P10=22.000
-  system_0023_planet_00 (seed 403244903253430305, A=15.071) final P90-P10=34.000
+  system_0016_planet_03 (seed 19251, A=16.123) final P90-P10=33.000
+  system_0021_planet_02 (seed 19251, A=27.107) final P90-P10=39.000
+  system_0000_planet_00 (seed 403244903253430305, A=23.106) final P90-P10=34.000
+  system_0001_planet_00 (seed 403244903253430305, A=9.372) final P90-P10=24.000
+  system_0023_planet_00 (seed 403244903253430305, A=15.071) final P90-P10=36.000
 
 == FAMILY SOLID_ICE ==
-  system_0000_planet_03 (seed 19234, A=37.308) final P90-P10=115.000
-  system_0000_planet_04 (seed 19234, A=6.000) final P90-P10=18.000
-  system_0001_planet_02 (seed 19234, A=34.791) final P90-P10=64.000
-  system_0000_planet_03 (seed 19251, A=6.000) final P90-P10=12.000
-  system_0000_planet_05 (seed 19251, A=6.657) final P90-P10=12.000
+  system_0000_planet_03 (seed 19234, A=37.308) final P90-P10=115.100
+  system_0000_planet_04 (seed 19234, A=6.000) final P90-P10=19.000
+  system_0001_planet_02 (seed 19234, A=34.791) final P90-P10=65.000
+  system_0000_planet_03 (seed 19251, A=6.000) final P90-P10=14.000
+  system_0000_planet_05 (seed 19251, A=6.657) final P90-P10=14.000
   system_0002_planet_02 (seed 19251, A=6.777) final P90-P10=6.000
-  system_0000_planet_01 (seed 403244903253430305, A=18.333) final P90-P10=25.000
+  system_0000_planet_01 (seed 403244903253430305, A=18.333) final P90-P10=26.000
   system_0000_planet_03 (seed 403244903253430305, A=33.339) final P90-P10=50.000
-  system_0000_planet_04 (seed 403244903253430305, A=10.388) final P90-P10=11.000
+  system_0000_planet_04 (seed 403244903253430305, A=10.388) final P90-P10=12.000
 
 == FAMILY SOLID_VOLCANIC ==
   system_0000_planet_00 (seed 19234, A=35.634) final P90-P10=102.000
-  system_0005_planet_00 (seed 19234, A=22.288) final P90-P10=29.000
-  system_0009_planet_00 (seed 19234, A=6.000) final P90-P10=7.000
+  system_0005_planet_00 (seed 19234, A=22.288) final P90-P10=30.000
+  system_0009_planet_00 (seed 19234, A=6.000) final P90-P10=8.000
   system_0004_planet_01 (seed 19251, A=11.942) final P90-P10=18.000
-  system_0004_planet_02 (seed 19251, A=17.842) final P90-P10=27.000
+  system_0004_planet_02 (seed 19251, A=17.842) final P90-P10=28.000
   system_0006_planet_00 (seed 19251, A=19.551) final P90-P10=29.000
-  system_0007_planet_00 (seed 403244903253430305, A=11.956) final P90-P10=18.000
-  system_0019_planet_00 (seed 403244903253430305, A=24.477) final P90-P10=35.000
-  system_0027_planet_00 (seed 403244903253430305, A=35.275) final P90-P10=105.000
+  system_0007_planet_00 (seed 403244903253430305, A=11.956) final P90-P10=19.000
+  system_0019_planet_00 (seed 403244903253430305, A=24.477) final P90-P10=36.000
+  system_0027_planet_00 (seed 403244903253430305, A=35.275) final P90-P10=106.000
 
 == FAMILY SOLID_ROCKY ==
-  system_0000_planet_01 (seed 19234, A=24.531) final P90-P10=28.000
   system_0000_planet_02 (seed 19234, A=29.533) final P90-P10=100.000
-  system_0001_planet_03 (seed 19234, A=12.126) final P90-P10=17.000
-  system_0000_planet_00 (seed 19251, A=7.862) final P90-P10=17.000
-  system_0001_planet_00 (seed 19251, A=32.239) final P90-P10=44.000
-  system_0002_planet_00 (seed 19251, A=6.000) final P90-P10=7.000
-  system_0004_planet_01 (seed 403244903253430305, A=6.000) final P90-P10=5.000
-  system_0008_planet_00 (seed 403244903253430305, A=18.873) final P90-P10=29.000
-  system_0009_planet_00 (seed 403244903253430305, A=37.478) final P90-P10=84.100
+  system_0004_planet_00 (seed 19234, A=9.538) final P90-P10=18.000
+  system_0005_planet_02 (seed 19234, A=19.896) final P90-P10=40.000
+  system_0001_planet_00 (seed 19251, A=32.239) final P90-P10=45.000
+  system_0004_planet_03 (seed 19251, A=23.023) final P90-P10=61.000
+  system_0007_planet_01 (seed 19251, A=17.237) final P90-P10=30.000
+  system_0009_planet_01 (seed 403244903253430305, A=12.234) final P90-P10=21.000
+  system_0010_planet_00 (seed 403244903253430305, A=11.930) final P90-P10=13.000
+  system_0010_planet_01 (seed 403244903253430305, A=6.000) final P90-P10=6.000
 
 == DESERT aggregate (the ACT-L P90-P10 = 28.8 baseline) ==
-   worlds=9 MEAN final P90-P10 = 24.333
+   worlds=9 MEAN final P90-P10 = 25.556
 
 == AGGREGATE member contribution (mean over ALL 36 measured worlds) ==
    member                  mean span     mean r  mean blocks
-   global_dome                17.409     0.5130       -1.452
-   province_bias               3.160     0.1001        0.255
-   mountain_core              10.461     0.3372        2.461
-   mountain_band               1.354     0.0709        0.308
-   valley                      3.513     0.2227       -2.035
-   legacy_basin                3.935     0.1930       -0.975
-   uplift_bias                -0.000    -0.0000       -1.510
-   craters                     0.185     0.0357       -0.001
-   calderas                    0.000     0.0431       -0.011
-   crystal_ridge               0.604     0.0362        0.182
-   spire                       0.000    -0.0012        0.000
-   lava                        0.086     0.0117       -0.052
-   canyon                      0.000     0.0221       -0.054
-   mega_gully                  1.909     0.0705       -0.468
-   slump                       0.000    -0.0047        0.000
-   landforms                   3.632     0.1437       -1.569
-   V3_tectonic                12.525     0.4776       -3.849
-   V3_landform                 7.487     0.3096       -2.528
+   global_dome                17.384     0.4409       -1.614
+   province_bias               3.147     0.0805        0.377
+   mountain_core               9.612     0.2944        2.295
+   mountain_band               1.295     0.0641        0.298
+   valley                      3.528     0.1868       -2.047
+   legacy_basin                3.606     0.1645       -0.904
+   uplift_bias                -0.000     0.0000       -1.088
+   craters                     0.092     0.0272       -0.003
+   calderas                    0.006     0.0295        0.042
+   crystal_ridge               0.674     0.0348        0.203
+   spire                       0.000    -0.0005        0.000
+   lava                        0.086     0.0122       -0.054
+   canyon                      0.000     0.0184       -0.062
+   mega_gully                  1.973     0.0589       -0.488
+   slump                       0.000    -0.0088        0.000
+   landforms                   3.790     0.1232       -1.648
+   V3_tectonic                12.581     0.4203       -3.636
+   V3_landform                 7.843     0.2685       -2.989
    V3_hydrology                0.000    -0.0001       -0.000
-   hills                       0.690     0.0190       -0.002
-   medium                      3.085     0.0934       -0.004
-   local                       1.750     0.0535        0.000
-   V3_LEVEL0_continental      17.905    -0.0170       -2.222
-   closure_error               2.770    -0.1002       -0.329
+   hills                       0.777     0.0187       -0.002
+   medium                      3.069     0.0814       -0.002
+   local                       1.786     0.0468       -0.000
+   V3_LEVEL0_continental      17.309    -0.0290       -2.299
+   closure_error               3.028     0.3713        0.143
 
 MEASUREMENT ONLY. Production unchanged. Lever chosen from these rows; see report.

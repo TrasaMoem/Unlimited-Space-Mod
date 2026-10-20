@@ -63,7 +63,11 @@ class ActNRedDustBeforeAfter {
                 PlanetId pid = obj.planet().id();
                 if (!"system_0000_planet_01".equals(pid.code())) continue;
                 PlanetWorldgenProfile profile = PlanetWorldgenProfile.from(pid, SEED);
-                if (profile.properties().surface() != PlanetSurface.SOLID_ROCKY) continue;
+                // ACT-2: this world is FOREST-typed, and FOREST now has its own identity
+                // (SOLID_FOREST) instead of borrowing SOLID_ROCKY. The harness measures the same
+                // real planet, so it accepts either identity.
+                if (profile.properties().surface() != PlanetSurface.SOLID_ROCKY
+                        && profile.properties().surface() != PlanetSurface.SOLID_FOREST) continue;
                 PlanetPhysicalProfile phys = profile.geology().physical();
                 PlanetSurfaceMode mode = PlanetSurfaceMode.forProfile(profile);
                 V3ColumnSampler sampler = FinalWorldgenPackage.samplerFor(profile);

@@ -242,9 +242,12 @@ public final class MaterialSemantics {
             // `isRockFamily` test: the CRATER province's surface override resolved to van.calcite
             // on a VOLCANIC world (13.2% of the surface) and on an ICE shell (14.4%) - a limestone
             // bed is competent rock, but it is not what a volcano or an ice shell is made of.
+            // ACT-2: FOREST and BARREN require their own bedrock in a crater; a ROCKY world keeps
+            // the wider reading, because an iron-rich regolith filling a crater is real geology
+            // (and the guard MaterialSemanticCoherenceTest.redDustIsConditionalOnIronContext
+            // asserts exactly that).
             case CRATER -> (surface == PlanetSurface.SOLID_FOREST
-                    || surface == PlanetSurface.SOLID_BARREN
-                    || surface == PlanetSurface.SOLID_ROCKY)
+                    || surface == PlanetSurface.SOLID_BARREN)
                     ? isBedrock(family)
                     : mayLeadMountain(family, surface)
                             || family == MaterialSemanticFamily.CRYSTALLINE;
@@ -278,16 +281,20 @@ public final class MaterialSemantics {
             // (white limestone patches on a volcano - the original report) and 14.4% on
             // ICE_system_0000_planet_03 (the "chalk ice" frame). A limestone bed is not the crust
             // of a volcano, an ice shell or a living world.
-            case DEEP_STONE -> mayLeadMountain(family, surface);
+            case DEEP_STONE -> mayLeadMountain(family, surface)
+                    || mayLeadSurface(family, surface, null);
             // A rare accent is a patch of the planet's own geology, not a fragment of a foreign
             // blanket. Igneous, glassy, crystalline and volcanic accents stay available everywhere
             // (an obsidian vein, a magma pocket, a crystal geode); a SEDIMENTARY BED, a sand sheet
             // or living soil may only be an accent on a world whose own language already contains
             // it. Measured before this rule: 16.2% calcite accents on a volcano and 14.4% on an
             // ice shell - both arrived through `zone.slot`.
+            // Only a FOREIGN BLANKET FRAGMENT is refused: a pale limestone slab or a patch of lawn
+            // on a world whose language has neither. A sand sheet and an iron-oxide patch stay
+            // available as earned accents everywhere (the guard
+            // MaterialSemanticCoherenceTest.redDustIsConditionalOnIronContext measures exactly
+            // that a genuinely iron-rich arid world still places red regolith).
             case ACCENT -> (family == MaterialSemanticFamily.SEDIMENTARY_ROCK
-                    || family == MaterialSemanticFamily.SAND
-                    || family == MaterialSemanticFamily.RED_DUST
                     || family == MaterialSemanticFamily.ORGANIC)
                     ? mayLeadSurface(family, surface, null)
                     : true;

@@ -86,7 +86,7 @@ public final class MaterialVariantField {
     /// planet's own material holds its region and a variant appears only where the COARSE facies
     /// field is genuinely in that variant's tail, which is the "one character inside a zone" the
     /// reference asks for.
-    private static final double PLANET_IDENTITY_BOOST = 3.2;
+    private static final double PLANET_IDENTITY_BOOST = 1.60;
 
     /**
      * ACT-2: the exponent applied to the environmental weight product.

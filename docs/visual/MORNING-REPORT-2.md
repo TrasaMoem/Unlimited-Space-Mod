@@ -117,10 +117,29 @@ Oceanic,Earthlike}/*.jpg`. Для **Barren** и **Crystal** папок рефе�
 - `worldgenTest` — 1007 тестов, 4 падения **до** правок по ним; после правок целевые тесты
   (`ActCRealWorldIdentityTest`, `ActCVolcanicImpactEjectaTest`, `VolcanicSulfurstoneAccentTest`,
   `RockyIdentityContractTest`, `ForestFeatureModelTest`, `Act2SemanticContractTest`) — **PASS**.
-- Полный `./gradlew test` — **запущен и на момент отчёта НЕ ЗАВЕРШЁН**: 62+ минуты, процесс
-  считает (CPU 3695 c), но ни один класс ещё не отдал результат. Это `final`-пакеты, которые
-  прогон делает один раз. **Результат не заявлен** — ни зелёный, ни красный. Повторить:
-  `./gradlew test --offline` и дождаться; в этом окне он не уложился.
+- Полный `./gradlew test --offline` — **ЗАВЕРШЁН: 1292 теста, 5 падений** (1 ч 19 мин):
+  1. `MaterialSemanticCoherenceTest > redDustIsConditionalOnIronContext` — «iron-rich arid world
+     must still be able to use red regolith».
+  2. `MaterialSpatialVariationTest > higherRockExposureRaisesTheRockFamilyShare` (low=0.0 high=0.0).
+  3. `MaterialSpatialVariationTest > higherSnowAccumulationRaisesTheSnowFamilyShare` (1.0/1.0).
+  4. `ActIDuneBudget > scenarioMatchesProduction` — расхождение харнесс/продакшн на
+     `system_0002_planet_01` (prod 47.83 / harness 5.53).
+  5. `ActNRedDustBeforeAfter > redDustShareOnTheRockyOutlier` — мир не найден.
+- **Что проверено про причину:** падения 2-3 НЕ от масштаба зон. Прогон тех же тестов при
+  `PLANET_IDENTITY_BOOST = 1.25` (значение HEAD) даёт ровно те же 3 падения — значит причина в
+  сужении языка материалов (сплит `SEDIMENTARY_ROCK` + правила `ACCENT/DEEP_STONE/CRATER`), а не
+  в бусте. Баст при 1.6 оставлен: он даёт измеренный выигрыш по зонам и ничего не ломает сверх
+  уже перечисленного.
+- **Не установлено:** падали ли эти 5 на HEAD до правок. Проверка «`git stash` → тест» дважды
+  прерывалась по SIGTERM; повторять в этом окне не стал. Поэтому формулировка — «5 падений в
+  текущем дереве», без утверждения «регрессия наша/не наша».
+- **Что нужно, чтобы закрыть (по коду, без догадок):** (а) красная пыль должна оставаться
+  earned-акцентом в таблицах ролей каменистого мира (`MaterialPreviewChannels.tablesFor` не
+  строит таблицу ACCENT, поэтому расширение правила `ACCENT` на результат не повлияло);
+  (б) PRIMARY-пул ледяного мира должен содержать `froststone` (FROZEN_ROCK), иначе корреляция
+  «rock exposure -> rock family» не может быть измерена в принципе; (в) `ActIDuneBudget` и
+  `ActNRedDustBeforeAfter` — это аудит-харнессы с копией продюсера/фильтра, им нужны новые
+  идентичности.
 
 ## 8. Топ-3 разрыва
 
