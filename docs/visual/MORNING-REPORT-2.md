@@ -117,7 +117,10 @@ Oceanic,Earthlike}/*.jpg`. Для **Barren** и **Crystal** папок рефе�
 - `worldgenTest` — 1007 тестов, 4 падения **до** правок по ним; после правок целевые тесты
   (`ActCRealWorldIdentityTest`, `ActCVolcanicImpactEjectaTest`, `VolcanicSulfurstoneAccentTest`,
   `RockyIdentityContractTest`, `ForestFeatureModelTest`, `Act2SemanticContractTest`) — **PASS**.
-- Полный `./gradlew test` — запущен; результат записан в §7а после завершения (см. NIGHT-LOG).
+- Полный `./gradlew test` — **запущен и на момент отчёта НЕ ЗАВЕРШЁН**: 62+ минуты, процесс
+  считает (CPU 3695 c), но ни один класс ещё не отдал результат. Это `final`-пакеты, которые
+  прогон делает один раз. **Результат не заявлен** — ни зелёный, ни красный. Повторить:
+  `./gradlew test --offline` и дождаться; в этом окне он не уложился.
 
 ## 8. Топ-3 разрыва
 
