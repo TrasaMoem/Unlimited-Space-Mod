@@ -151,6 +151,10 @@ public final class ActNIdentityScan {
             case GASEOUS -> PlanetSurfaceMode.GAS_GIANT;
             case SOLID_ROCKY -> crystalAbundance >= 0.60
                     ? PlanetSurfaceMode.CRYSTAL : PlanetSurfaceMode.SOLID_ROCKY;
+            // ACT-2: the two identities split out of SOLID_ROCKY. The audit's expected mode must
+            // follow the same authority, otherwise the scan would report a drift that is not one.
+            case SOLID_FOREST -> PlanetSurfaceMode.FOREST;
+            case SOLID_BARREN -> PlanetSurfaceMode.BARREN;
         };
     }
 }

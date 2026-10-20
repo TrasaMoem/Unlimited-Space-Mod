@@ -19,6 +19,7 @@ import com.modscreating.unlimitedspace.core.worldgen.geology.PlanetGeologyProfil
 import com.modscreating.unlimitedspace.core.worldgen.resources.PlanetResource;
 import com.modscreating.unlimitedspace.core.worldgen.resources.PlanetResourceSelector;
 import com.modscreating.unlimitedspace.core.worldgen.structures.StructureSelector;
+import com.modscreating.unlimitedspace.core.worldgen.vegetation.ForestFeatureModel;
 import com.modscreating.unlimitedspace.core.worldgen.vegetation.VegetationSelector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
@@ -43,6 +44,17 @@ final class PlanetFeaturePlacer {
 
     private PlanetFeaturePlacer() {}
 
+    /**
+     * ACT-2 — how many solid blocks must stay BETWEEN the surface and the top of an ore vein.
+     *
+     * <p>The defect this constant closes: {@code applyOres} picked a Y from the resource's own
+     * {@code minY..maxY} band and wrote the vein into any non-air block, with no reference to the
+     * surface at all. On a planet whose terrain sits near the top of that band the vein landed IN
+     * the grass, which is the reported "ore lying on the surface". The fix is a depth test against
+     * the column's own surface height - not a new band, not a per-planet tuning value.
+     */
+    static final int ORE_MIN_COVER_BLOCKS = 4;
+
     /** Deterministic, province-aware ore placement for one chunk. */
     static void applyOres(PlanetChunkGenerator g, ChunkAccess chunk, int minBX, int minBZ,
                           GeologicalProvinceContext ctx) {
@@ -65,7 +77,14 @@ final class PlanetFeaturePlacer {
                 int vx = (int) ((veinSeed >> (i * 5)) & 15);
                 int vz = (int) ((veinSeed >> (i * 5 + 7)) & 15);
                 int vy = baseY + (int) ((veinSeed >> (i * 5 + 13)) & 3) - 1;
-                BlockPos pos = new BlockPos(minBX + vx, vy, minBZ + vz);
+                int bx = minBX + vx;
+                int bz = minBZ + vz;
+                // ACT-2: DEEP ONLY. An ore body is a subsurface feature; it may never sit on the
+                // surface or inside the top ORE_MIN_COVER_BLOCKS of the column, whatever band the
+                // resource declares. This is the one place every family's ores pass through.
+                int surfaceY = g.surfaceHeight(bx, bz, chunk);
+                if (vy > surfaceY - ORE_MIN_COVER_BLOCKS) continue;
+                BlockPos pos = new BlockPos(bx, vy, bz);
                 if (!chunk.getBlockState(pos).isAir()) {
                     chunk.setBlockState(pos, ore, false);
                 }
@@ -121,6 +140,149 @@ final class PlanetFeaturePlacer {
                 }
             }
         }
+    }
+
+    // ============================================================================================
+    // ACT-2: THE FOREST STAND
+    // ============================================================================================
+
+    private static final BlockState OAK_LOG = Blocks.OAK_LOG.defaultBlockState();
+    private static final BlockState OAK_LEAVES = Blocks.OAK_LEAVES.defaultBlockState();
+    private static final BlockState SPRUCE_LOG = Blocks.SPRUCE_LOG.defaultBlockState();
+    private static final BlockState SPRUCE_LEAVES = Blocks.SPRUCE_LEAVES.defaultBlockState();
+    private static final BlockState SHORT_GRASS = Blocks.SHORT_GRASS.defaultBlockState();
+    private static final BlockState FERN = Blocks.FERN.defaultBlockState();
+
+    /**
+     * ACT-2 - the FOREST stand: trunks, crowns and ground cover.
+     *
+     * <h2>What was missing</h2>
+     * {@link #applyVegetation} writes ONE block per sampled column - a flower, an orchid or a dead
+     * bush - and there was no trunk, no crown and no tree anywhere in the pipeline. A world whose
+     * whole vegetation budget is a scattered poppy cannot read as a forest no matter what its
+     * palette says, which is half of the reported "no vegetation at all".
+     *
+     * <h2>Why a separate stage and not more flowers</h2>
+     * A tree is a multi-block object with a footprint, a trunk and a canopy. It cannot be expressed
+     * as "one block at h+1", and it must respect spacing (a stand, not a scatter), slope (no tree on
+     * a cliff) and the chunk bounds (no cross-chunk writes from a worldgen stage). So the DECISION
+     * lives in the pure {@link ForestFeatureModel} - measured in the test lane - and only the block
+     * writing is here.
+     *
+     * <p>Gated on the world's own identity ({@code SOLID_FOREST}) AND on the canonical life
+     * authority ({@code vegetationPermitted}), so it can never grow a tree on a dead world.
+     */
+    static void applyForest(PlanetChunkGenerator g, ChunkAccess chunk, int minBX, int minBZ, int sea) {
+        com.modscreating.unlimitedspace.core.worldgen.PlanetWorldgenProfile p = g.profileProfile();
+        if (p == null || p.geology() == null) return;
+        var physical = p.geology().physical();
+        if (physical == null || physical.surface()
+                != com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_FOREST) {
+            return;
+        }
+        if (p.life() == null || !p.life().vegetationPermitted()) return;
+
+        double organic = physical.organicPotential();
+        double density = p.properties() == null ? 0.0 : p.properties().vegetationDensity();
+        double temperature = physical.temperature();
+        double humidity = physical.humidity();
+        int worldCeil = chunk.getMaxBuildHeight() - 2;
+        long seed = p.vegetationSeed();
+
+        ForestFeatureModel.Tree tree = new ForestFeatureModel.Tree();
+        for (int lx = 0; lx < 16; lx++) {
+            for (int lz = 0; lz < 16; lz++) {
+                int bx = minBX + lx;
+                int bz = minBZ + lz;
+                int h = g.surfaceHeight(bx, bz, chunk);
+                if (h <= sea) continue;                       // never underwater
+                // Local slope from the four-neighbour height difference: a 1-block step over 1
+                // block is 1.0, and the model refuses anything above 0.62.
+                int hx = g.surfaceHeight(bx + 1, bz, chunk);
+                int hz = g.surfaceHeight(bx, bz + 1, chunk);
+                double slope = Math.min(1.0, 0.5 * (Math.abs(hx - h) + Math.abs(hz - h)));
+                ForestFeatureModel.resolve(seed, bx, bz, temperature, humidity, organic, density,
+                        slope, tree);
+                if (!tree.present()) continue;
+                if (h + tree.height + 2 > worldCeil) continue;
+                placeTree(chunk, bx, h, bz, tree, minBX, minBZ);
+            }
+        }
+        // Ground cover: the layer that makes the floor read as a meadow rather than as bare soil.
+        // Same lattice family as the trees, one block at a time, only on air.
+        for (int lx = 0; lx < 16; lx++) {
+            for (int lz = 0; lz < 16; lz++) {
+                int bx = minBX + lx;
+                int bz = minBZ + lz;
+                int h = g.surfaceHeight(bx, bz, chunk);
+                if (h <= sea) continue;
+                long hc = Seeds.derive(seed, "us.vegetation.cover", bx, bz);
+                double cover = 0.55 * density * (0.4 + 0.6 * organic);
+                if (Seeds.fraction(hc, 1L) >= cover) continue;
+                BlockPos pos = new BlockPos(bx, h + 1, bz);
+                if (!chunk.getBlockState(pos).isAir()) continue;
+                chunk.setBlockState(pos, Seeds.fraction(hc, 2L) < 0.22 ? FERN : SHORT_GRASS, false);
+            }
+        }
+    }
+
+    /** Write one tree: trunk, then crown. Leaves never overwrite the trunk, air only. */
+    private static void placeTree(ChunkAccess chunk, int bx, int groundY, int bz,
+                                  ForestFeatureModel.Tree tree, int minBX, int minBZ) {
+        boolean conifer = tree.species == ForestFeatureModel.Species.CONIFER;
+        BlockState log = conifer ? SPRUCE_LOG : OAK_LOG;
+        BlockState leaves = conifer ? SPRUCE_LEAVES : OAK_LEAVES;
+        int top = groundY + tree.height;
+
+        for (int y = groundY + 1; y <= top; y++) {
+            for (int dx = 0; dx < tree.trunkRadius; dx++) {
+                for (int dz = 0; dz < tree.trunkRadius; dz++) {
+                    setIfInChunk(chunk, bx + dx, y, bz + dz, log, minBX, minBZ, true);
+                }
+            }
+        }
+        int r = tree.crownRadius;
+        if (conifer) {
+            // A cone: widest near the base of the crown, narrowing to a point at the top.
+            int crownBase = top - (int) Math.round(tree.height * 0.62);
+            for (int y = crownBase; y <= top + 1; y++) {
+                double t = (double) (y - crownBase) / Math.max(1.0, (top + 1 - crownBase));
+                int rr = (int) Math.round(r * (1.0 - t) + 0.35);
+                for (int dx = -rr; dx <= rr; dx++) {
+                    for (int dz = -rr; dz <= rr; dz++) {
+                        if (dx * dx + dz * dz > rr * rr + 1) continue;
+                        setIfInChunk(chunk, bx + dx, y, bz + dz, leaves, minBX, minBZ, false);
+                    }
+                }
+            }
+        } else {
+            // A rounded crown centred two blocks below the top of the trunk.
+            int cy = top - 1;
+            for (int dy = -r; dy <= r; dy++) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        double d = dx * dx + dz * dz + dy * dy * 1.35;
+                        if (d > r * r + 0.6) continue;
+                        setIfInChunk(chunk, bx + dx, cy + dy, bz + dz, leaves, minBX, minBZ, false);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Bounds-safe write. {@code force} is used for the trunk (it must be solid even where the
+     * column already carries a plant); leaves are written into air only, so a crown never replaces
+     * a cliff or another trunk.
+     */
+    private static void setIfInChunk(ChunkAccess chunk, int x, int y, int z, BlockState state,
+                                     int minBX, int minBZ, boolean force) {
+        if (x < minBX || x >= minBX + 16 || z < minBZ || z >= minBZ + 16) return;
+        if (y < chunk.getMinBuildHeight() + 1 || y > chunk.getMaxBuildHeight() - 2) return;
+        BlockPos pos = new BlockPos(x, y, z);
+        BlockState existing = chunk.getBlockState(pos);
+        if (!force && !existing.isAir()) return;
+        chunk.setBlockState(pos, state, false);
     }
 
     /** Deterministic, province-aware small geological structure for one chunk. */
@@ -292,6 +454,26 @@ final class PlanetFeaturePlacer {
         if (!poolFluid.isAir()) {
             long poolSeed = Seeds.derive(featureSeed, "us.features.pool", cx, cz);
             double chance = province == GeologicalProvince.VOLCANIC ? 0.10 : 0.08;
+            // ACT-2: A LAVA BODY BELONGS TO AN EDIFICE, NOT TO A RANDOM CHUNK.
+            //
+            // The reported defect was "lava lakes, rivers and vents were never visible once".
+            // The cause is this constant: a pool was a uniform 10% chance per VOLCANIC chunk,
+            // decided WITHOUT looking at the relief - so on a world where cones cover a few
+            // percent of the surface, almost every pool landed on the ash plain and the cones
+            // themselves had none.
+            //
+            // `col.volcanicRelief` is the EXISTING published channel, and on a volcanic world it
+            // already includes the edifice member (`ElevationField` adds levelEdifice to it). So
+            // the pool's chance now reads the same signal the cone was built from: a chunk sitting
+            // on a cone body gets a much higher chance, the plain keeps the background rate.
+            if (province == GeologicalProvince.VOLCANIC) {
+                WorldgenColumnSample centre = g.v3Column(minBX + 8, minBZ + 8);
+                double relief = centre == null ? 0.0 : Math.abs(centre.volcanicRelief);
+                // 0 below 8 blocks of edifice relief, 1 at 48 - a smooth, bounded ramp.
+                double t = Math.max(0.0, Math.min(1.0, (relief - 8.0) / 40.0));
+                double onEdifice = t * t * (3.0 - 2.0 * t);
+                chance = 0.06 + 0.54 * onEdifice;
+            }
             if (Seeds.fraction(poolSeed, 2L) < chance) {
                 placePool(g, chunk, minBX, minBZ, sea, family, poolFluid, poolSeed);
             }

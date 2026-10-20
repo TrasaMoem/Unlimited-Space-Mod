@@ -30,6 +30,18 @@ public enum PlanetSurfaceMode {
     GLACIAL,
     VOLCANIC,
     CRYSTAL,
+    /**
+     * ACT-2: the menu's "Forest" - a habitable rocky world whose visible language is soil and
+     * vegetation. It used to be indistinguishable from {@link #SOLID_ROCKY} because both planet
+     * types mapped to {@code PlanetSurface.SOLID_ROCKY}; the identity split happened at
+     * {@code PlanetSurface}, and this value is its worldgen face.
+     */
+    FOREST,
+    /**
+     * ACT-2: an atmosphere-free rocky world (Moon / Mercury): grey regolith and impact craters,
+     * no organics and no erg. Also a distinct {@code PlanetSurface} identity.
+     */
+    BARREN,
     GAS_GIANT;
 
     public boolean isGasGiant() {
@@ -63,6 +75,8 @@ public enum PlanetSurfaceMode {
             case GLACIAL -> "Iced";
             case VOLCANIC -> "Volcanic";
             case CRYSTAL -> "Crystal";
+            case FOREST -> "Forest";
+            case BARREN -> "Barren";
             case GAS_GIANT -> "Gas Giant";
         };
     }
@@ -123,6 +137,10 @@ public enum PlanetSurfaceMode {
                 // A rocky world stays rocky; only a genuine crystal abundance promotes it, because
                 // a crystal field is a geological identity of its own, not a climate reading.
                 case SOLID_ROCKY -> crystalAbundance >= 0.60 ? CRYSTAL : SOLID_ROCKY;
+                // ACT-2: a forest is never re-labelled by a crystal reading (its own identity is
+                // the living cover) and a barren world keeps its dead-rock identity.
+                case SOLID_FOREST -> FOREST;
+                case SOLID_BARREN -> BARREN;
                 case GASEOUS -> GAS_GIANT;
             };
         }

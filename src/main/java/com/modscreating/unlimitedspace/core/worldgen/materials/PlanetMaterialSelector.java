@@ -27,6 +27,9 @@ public final class PlanetMaterialSelector {
     public static PlanetMaterialPalette paletteFor(PlanetSurface surface, long materialSeed) {
         return switch (surface) {
             case SOLID_ROCKY -> PlanetMaterialPalette.rocky();
+            // ACT-2: the two identities that used to borrow the rocky palette.
+            case SOLID_FOREST -> PlanetMaterialPalette.forest();
+            case SOLID_BARREN -> PlanetMaterialPalette.barren();
             case SOLID_ICE -> PlanetMaterialPalette.icy();
             case SOLID_DESERT -> PlanetMaterialPalette.desert();
             case SOLID_VOLCANIC -> PlanetMaterialPalette.volcanic();

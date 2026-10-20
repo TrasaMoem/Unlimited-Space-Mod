@@ -279,9 +279,14 @@ class ActCRealWorldIdentityTest {
                 }
                 var profile = ActCRealWorlds.profileOf(obj.planet().id(), SEED);
                 PlanetSurfaceMode mode = PlanetSurfaceMode.forProfile(profile);
-                assertTrue(mode == PlanetSurfaceMode.SOLID_ROCKY
+                // ACT-2: a FOREST-typed planet is now its OWN identity (SOLID_FOREST), because
+                // sharing SOLID_ROCKY with Rocky and Barren is what made the material authority
+                // paint a living world as bare stone. The "rocky body" intent is preserved: it is
+                // a solid rocky body with a living cover, not an ocean or a gas giant.
+                assertTrue(mode == PlanetSurfaceMode.FOREST
+                                || mode == PlanetSurfaceMode.SOLID_ROCKY
                                 || mode == PlanetSurfaceMode.CRYSTAL,
-                        "a FOREST-typed planet is a rocky body on the surface, got " + mode);
+                        "a FOREST-typed planet is a solid rocky body, got " + mode);
                 String ui = WorldStatusText.surfaceAuthorityLabel(SEED, obj.planet());
                 assertEquals(mode.displayLabel(), ui);
                 assertFalse(ui.isBlank(), "the FOREST row must never render blank");

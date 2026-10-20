@@ -187,6 +187,10 @@ public final class WorldStatusText {
         if (props == null || props.surface() == null) return "?";
         return switch (props.surface()) {
             case SOLID_ROCKY -> "Rocky";
+            // ACT-2: the two identities that used to hide inside SOLID_ROCKY. The wording is the
+            // same string PlanetSurfaceMode.displayLabel() uses, so HUD and world cannot drift.
+            case SOLID_FOREST -> "Forest";
+            case SOLID_BARREN -> "Barren";
             case OCEANIC -> "Oceanic";
             case SOLID_DESERT -> "Desert";
             case SOLID_ICE -> "Iced";

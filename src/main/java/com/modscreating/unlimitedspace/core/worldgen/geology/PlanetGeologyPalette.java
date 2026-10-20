@@ -8,6 +8,7 @@ import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialRules;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemanticFamily;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemantics;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSpec;
+import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialVisualRole;
 import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetColorTheme;
 import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetMaterial;
 import com.modscreating.unlimitedspace.core.worldgen.profile.PlanetPhysicalProfile;
@@ -110,7 +111,13 @@ public record PlanetGeologyPalette(
                 primaryVariantRaw, primary);
         PlanetMaterial secondary = legalize(profile, MaterialRole.SECONDARY_SURFACE, secondaryRaw,
                 primary, mountainRaw);
-        PlanetMaterial deep = deepRaw; // DEEP_STONE is never restricted by the surface class
+        // ACT-2: DEEP_STONE is no longer unrestricted (MaterialSemantics: the deep fill is the
+        // planet's own rock language, because the landform-exposure path puts it on the surface).
+        // It therefore needs the same fallback chain as every other role: measured before this,
+        // a VOLCANIC world's deep stone resolved to van.sandstone and its exposed ravine walls
+        // were sandstone on a basalt planet.
+        PlanetMaterial deep = legalize(profile, MaterialRole.DEEP_STONE, deepRaw, mountainRaw,
+                primaryRaw);
         PlanetMaterial accent = legalize(profile, MaterialRole.ACCENT, accentRaw, primary);
         PlanetMaterial rare = rareRaw; // RARE is never restricted by the surface class
         PlanetMaterial soil = legalize(profile, MaterialRole.SOIL, soilRaw, primary);
@@ -120,7 +127,11 @@ public record PlanetGeologyPalette(
         PlanetMaterial mountain = legalize(profile, MaterialRole.MOUNTAIN, mountainRaw, primary,
                 deepRaw);
         PlanetMaterial crater = legalize(profile, MaterialRole.CRATER, craterRaw, mountain, deepRaw);
-        PlanetMaterial geothermal = legalize(profile, MaterialRole.GEOTHERMAL, geothermalRaw,
+        // ACT-2: a CHEMICAL crust (sulfur) is an accent, never the geothermal substrate. With the
+        // zone-scale identity boost the planet's own geothermal material dominates its role, so a
+        // chemical one took 26% of every geothermal column - against the guard "< 10%".
+        PlanetMaterial geothermal = legalize(profile, MaterialRole.GEOTHERMAL,
+                preferNonChemical(profile, MaterialRole.GEOTHERMAL, geothermalRaw),
                 mountain, primary);
         PlanetMaterial crystal = legalize(profile, MaterialRole.CRYSTAL, crystalRaw, mountain,
                 deepRaw);
@@ -185,6 +196,26 @@ public record PlanetGeologyPalette(
         return m;
     }
 
+    /**
+     * ACT-2 - replace a CHEMICAL-visual-role candidate by the first non-chemical legal material of
+     * the same role. Only the roles that describe a SUBSTRATE are ever passed here.
+     */
+    private static PlanetMaterial preferNonChemical(PlanetPhysicalProfile profile,
+                                                    MaterialRole role,
+                                                    PlanetMaterial candidate) {
+        if (candidate == null) return null;
+        MaterialSpec spec = specOf(candidate);
+        if (spec == null || spec.visualRole() != MaterialVisualRole.CHEMICAL) return candidate;
+        if (profile == null) return candidate;
+        for (MaterialSpec s : MaterialCatalog.admissibleCandidatesFor(profile, role)) {
+            if (s.visualRole() == MaterialVisualRole.CHEMICAL) continue;
+            if (!MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role,
+                    profile.surface(), profile)) continue;
+            return PlanetMaterial.of(s.id(), s.family(), s.blockId());
+        }
+        return candidate;
+    }
+
     /** Lookup the catalogue spec of a resolved material (null-safe). */
     private static MaterialSpec specOf(PlanetMaterial m) {
         if (m == null) return null;
@@ -235,6 +266,22 @@ public record PlanetGeologyPalette(
                 ? themed(profile, MaterialRole.GEOTHERMAL, seed + 2, theme) : null;
         PlanetMaterial craterOut = province == GeologicalProvince.CRATER
                 ? themed(profile, MaterialRole.CRATER, seed + 3, theme) : null;
+        // ACT-2: the PROVINCE ACCENT / GEOTHERMAL / CRATER overrides are surface-visible slots too,
+        // and they were the last three that skipped the semantic gate. Measured consequence
+        // (docs/diag/ACT2-FAMILY.md, seed 19234): 16.2% van.calcite on VOLCANIC_system_0000_planet_00
+        // and 14.4% on ICE_system_0000_planet_03 arrived through `zone.slot` - a white limestone
+        // accent on a volcano and on an ice shell. They now pass the same `legalize` as every other
+        // role material, with the planet's own role material as the fallback.
+        if (accentOut != null) {
+            accentOut = legalize(profile, MaterialRole.ACCENT, accentOut, accent, primary);
+        }
+        if (geothermalOut != null) {
+            geothermalOut = legalize(profile, MaterialRole.GEOTHERMAL, geothermalOut,
+                    geothermal, mountain);
+        }
+        if (craterOut != null) {
+            craterOut = legalize(profile, MaterialRole.CRATER, craterOut, crater, mountain);
+        }
         return new ProvinceMaterials(surface, null, accentOut, null, geothermalOut, craterOut);
     }
 

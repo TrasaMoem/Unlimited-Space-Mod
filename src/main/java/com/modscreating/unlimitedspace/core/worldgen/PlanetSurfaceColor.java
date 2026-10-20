@@ -25,6 +25,10 @@ public final class PlanetSurfaceColor {
 
         int base = switch (p.surface()) {
             case SOLID_ROCKY -> rockyTint(p);
+            // ACT-2: a forest reads GREEN from orbit, a barren world reads grey - the two were
+            // sharing the rocky tint because they were sharing the surface identity.
+            case SOLID_FOREST -> forestTint(p);
+            case SOLID_BARREN -> barrenTint(p);
             case SOLID_ICE -> 0xFFDCE9F6;
             case SOLID_DESERT -> 0xFFD9B983;
             case SOLID_VOLCANIC -> 0xFF4A2B21;
@@ -41,6 +45,25 @@ public final class PlanetSurfaceColor {
         if (t < 0.35) return 0xFF8B8FA0;   // cold twilight grey
         if (t < 0.65) return 0xFF9A8F80;   // temperate clay/tan
         return 0xFF8C5A44;                 // hot rust
+    }
+
+    /**
+     * ACT-2: a habitable world reads GREEN from orbit - cold conifer green, temperate meadow
+     * green, warm humid deep green. The mineral tint only shows through where the cover is thin.
+     */
+    private static int forestTint(PlanetProperties p) {
+        double t = temp01(p);
+        if (t < 0.35) return 0xFF3E5B45;   // cold taiga
+        if (t < 0.65) return 0xFF4E7A44;   // temperate forest
+        return 0xFF3D6B33;                 // warm humid forest
+    }
+
+    /** ACT-2: an atmosphere-free world reads GREY - no green, no rust, no sand. */
+    private static int barrenTint(PlanetProperties p) {
+        double t = temp01(p);
+        if (t < 0.35) return 0xFF8A8C90;   // cold highland grey
+        if (t < 0.65) return 0xFF9A9894;   // neutral regolith
+        return 0xFF8E8580;                 // warm, slightly dusty grey
     }
 
     /** Gas giants: cold → pale cream, warm → tan/amber, hot → orange-brown. */

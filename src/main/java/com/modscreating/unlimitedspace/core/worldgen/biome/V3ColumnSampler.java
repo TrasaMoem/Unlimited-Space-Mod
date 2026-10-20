@@ -238,7 +238,22 @@ public final class V3ColumnSampler {
             if (featureField != null) {
                 out.vegetationMask = featureField.vegetationMask(out.temperature01,
                         out.wetness01, out.slope, out.surfaceCategory.isSoft());
-                out.lavaMask = featureField.lavaMask(out.volcanicIntensity,
+                // ACT-2: LAVA FOLLOWS THE EDIFICE, NOT THE PROVINCE LABEL.
+                //
+                // The reported defect was "lava lakes, channels and vents were never visible once",
+                // and the measured cause is this line: the hotspot handed to LavaEligibility was
+                // `volcanicIntensity`, a PROVINCE share. A province is ~900 blocks wide, so the
+                // mask was flat across a cone and its plain alike - measured `lavaNearEdifice`
+                // 0.2614 against a background column share of 0.2725, i.e. lava was slightly LESS
+                // likely near an edifice than anywhere else.
+                //
+                // `volcanicRelief` is the existing published channel and on a volcanic world it
+                // already carries the edifice member (ElevationField adds levelEdifice to it), so
+                // the hotspot is now the MAXIMUM of the province share and the local edifice
+                // relief normalised over 24 blocks: 0 on the ash plain, 1 on a cone flank. The
+                // gate itself (LavaEligibility) is unchanged - this only feeds it a local signal.
+                double edificeHotspot = clamp01(Math.abs(out.volcanicRelief) / 24.0);
+                out.lavaMask = featureField.lavaMask(Math.max(out.volcanicIntensity, edificeHotspot),
                         clamp01(1.0 - out.slope) * (out.elevation01 < 0.5 ? 1.0 : 0.4));
                 out.riverFeatureMask = out.riverMask;
                 out.lakeFeatureMask = out.lakeMask;

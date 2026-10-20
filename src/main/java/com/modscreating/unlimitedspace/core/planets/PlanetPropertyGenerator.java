@@ -232,7 +232,11 @@ public final class PlanetPropertyGenerator {
             case VOLCANIC -> PlanetSurface.SOLID_VOLCANIC;
             case OCEAN -> PlanetSurface.OCEANIC;
             case GAS_GIANT -> PlanetSurface.GASEOUS;
-            case ROCKY, FOREST, BARREN -> PlanetSurface.SOLID_ROCKY;
+            // ACT-2: three different worlds, three different identities. They share the mineral
+            // substrate, not the surface language - see PlanetSurface.SOLID_FOREST / SOLID_BARREN.
+            case FOREST -> PlanetSurface.SOLID_FOREST;
+            case BARREN -> PlanetSurface.SOLID_BARREN;
+            case ROCKY -> PlanetSurface.SOLID_ROCKY;
         };
     }
 

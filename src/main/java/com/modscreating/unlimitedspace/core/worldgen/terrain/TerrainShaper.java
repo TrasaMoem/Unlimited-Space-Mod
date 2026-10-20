@@ -908,6 +908,12 @@ public final class TerrainShaper {
         return switch (character.profile().surface()) {
             case SOLID_VOLCANIC, SOLID_ICE, OCEANIC, GASEOUS -> false;
             case SOLID_DESERT, SOLID_ROCKY -> true;
+            // ACT-2: a forest's benches are real (a river terrace, a plateau remnant), a barren
+            // world's are not - a cratered highland is read through basins and ring walls, and a
+            // quantised bench across an ejecta blanket is exactly the artefact this gate exists
+            // for. So: forest keeps mesas, barren does not.
+            case SOLID_FOREST -> true;
+            case SOLID_BARREN -> false;
         };
     }
 

@@ -28,6 +28,16 @@ public enum MaterialTag {
     SALINE,
     CRYOGENIC,
     SUBLIMATING,
+    /**
+     * ACT-2: deposited UNDER standing water - marine / lacustrine ooze, silt and clay.
+     *
+     * <p>This is the one tag that separates a SEABED from a LAWN. Mud and clay are chemically
+     * organic and share their family with grass and dirt, so a family-level rule could not tell an
+     * ocean floor from a meadow; the measured consequence was grass and dirt on the bottom of the
+     * sea. A deposit declares that it settles out of water, and the OCEANIC surface language admits
+     * exactly those materials instead of the ORGANIC family as a whole.
+     */
+    MARINE,
 
     // geological structure
     IGNEOUS,

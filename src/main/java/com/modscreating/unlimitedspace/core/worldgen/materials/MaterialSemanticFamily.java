@@ -57,6 +57,19 @@ public enum MaterialSemanticFamily {
     SEDIMENT,
     /** Plain competent rock: the generic substrate of a cliff or a plain. */
     ROCK,
+    /**
+     * ACT-2: a CEMENTED SEDIMENTARY BED - limestone, sandstone, terracotta, dripstone.
+     *
+     * <p>{@code sedimentOrCementedRock} used to fold these into {@link #ROCK}, which made "is this a
+     * competent rock?" and "is this the planet's bedrock?" the same question. They are not: a
+     * limestone bed is a shallow marine deposit, and on a Forest or a barren highland it is a
+     * foreign slab, not the substrate. Measured cost of the conflation: 28.5% calcite on a ROCKY
+     * world and 37.1% on a BARREN one (docs/diag/ACT2-FAMILY.md).
+     *
+     * <p>It stays a ROCK for the roles where a bed really is the answer - a desert mesa, a canyon
+     * wall, a cliff face - which is why {@link MaterialSemantics#isRockFamily} includes it.
+     */
+    SEDIMENTARY_ROCK,
     /** Dark, mafic or fine-grained rock: basalt, blackstone, deepslate, dark dolerite. */
     DARK_ROCK,
     /** Mineral / ore-bearing or metal-rich rock: ferruginous, metallic, rare earth. */
@@ -75,6 +88,16 @@ public enum MaterialSemanticFamily {
     FROZEN_SNOW,
     /** Living or once-living matter: soil, clay-rich mud, turf. */
     ORGANIC,
+    /**
+     * ACT-2: material that SETTLES OUT OF WATER - marine / lacustrine mud, silt and clay.
+     *
+     * <p>Split from {@link #ORGANIC} because the two answer different questions. Organic is "this
+     * is soil and life can grow in it"; marine deposit is "this is a seabed". They overlap
+     * chemically (mud is organic matter in water) and must not overlap spatially: an ocean floor
+     * is a seabed, and a meadow is not. Folding them together is what put grass and dirt at the
+     * bottom of the sea while the ocean's own ooze was the material being refused.
+     */
+    MARINE_DEPOSIT,
     /** Crystal / geode / mineral vein material. */
     CRYSTALLINE,
     /** Molten rock and incandescent vent material. A FEATURE, never a dominant substrate. */

@@ -238,6 +238,10 @@ public final class FinalWorldgenPackage {
             case SOLID_ICE -> "ICE";
             case SOLID_ROCKY -> earthlikeAdmission(profile, dominantBiome)
                     ? "EARTHLIKE" : "ROCKY";
+            // ACT-2: the menu's "Forest" is the audit's EARTHLIKE family - the label was the
+            // report's, the identity is now the planet's. A BARREN world is its own family.
+            case SOLID_FOREST -> "EARTHLIKE";
+            case SOLID_BARREN -> "ROCKY";
             // A gas giant has no surface and is therefore never sampled. An OCEANIC world IS a
             // real, auditable terrain archetype (STAGE 9: the final matrix must carry it), so it
             // becomes its own family instead of being skipped - its column pipeline is identical,

@@ -575,6 +575,14 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
     int surfaceHeight(int x, int z, LevelHeightAccessor level) {
         ensureProfile();
         int h = shaper != null ? shaper.surfaceHeight(x, z) : (int) Math.round(terrain.height(x, z));
+        // ACT-2: an ocean world's water column must be a real ocean, not a puddle. The transform is
+        // a function of the column's own depth and touches OCEANIC only (SeabedProfile), so every
+        // consumer - the column fill, the hydrology gate, the feature stage, the HUD - reads the
+        // same sea floor. Nothing else is deepened.
+        h = com.modscreating.unlimitedspace.core.worldgen.terrain.SeabedProfile.apply(
+                h, effectiveSeaLevel,
+                geology != null && geology.physical() != null
+                        ? geology.physical().surface() : null);
         return Mth.clamp(h, this.minY, level.getMaxBuildHeight() - 1);
     }
 
@@ -795,6 +803,9 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
         // R16: connect the Phase 8/9 selectors to dynamic planet generation.
         PlanetFeaturePlacer.applyOres(this, chunk, minBX, minBZ, columnContext(minBX + 8, minBZ + 8, chunk));
         PlanetFeaturePlacer.applyVegetation(this, chunk, minBX, minBZ, sea);
+        // ACT-2: the FOREST stand - trunks, crowns and ground cover. A separate stage because a
+        // tree is a multi-block object, not "one block at h+1" (see PlanetFeaturePlacer.applyForest).
+        PlanetFeaturePlacer.applyForest(this, chunk, minBX, minBZ, sea);
         PlanetFeaturePlacer.applyStructure(this, chunk, minBX, minBZ, sea);
         // R19 ambient life: fluid formations (lava channels / geothermal pools) + vents.
         PlanetFeaturePlacer.applyFluidFeatures(this, chunk, minBX, minBZ, sea);

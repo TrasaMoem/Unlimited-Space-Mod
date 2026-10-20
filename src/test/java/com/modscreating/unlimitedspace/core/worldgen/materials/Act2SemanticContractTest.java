@@ -1,0 +1,122 @@
+package com.modscreating.unlimitedspace.core.worldgen.materials;
+
+import com.modscreating.unlimitedspace.core.planets.PlanetSurface;
+import com.modscreating.unlimitedspace.core.worldgen.terrain.SeabedProfile;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * ACT-2 - the semantic contract of the two new identities and of the two new families.
+ *
+ * <p>Every assertion here is a DEFECT that was measured on a real world
+ * ({@code docs/diag/ACT2-FAMILY.md}) and is now structurally impossible, not a preference.
+ */
+class Act2SemanticContractTest {
+
+    private static MaterialSpec spec(String id) {
+        for (MaterialSpec s : MaterialCatalog.all()) {
+            if (s.id().equals(id)) return s;
+        }
+        throw new IllegalStateException("catalogue has no " + id);
+    }
+
+    @Test
+    void aCementedBedIsNotTheBedrockOfAnyWorld() {
+        // The family split itself: calcite / terracotta / sandstone are DEPOSITS, not bedrock.
+        assertEquals(MaterialSemanticFamily.SEDIMENTARY_ROCK,
+                MaterialSemantics.familyOf(spec("van.calcite")));
+        assertEquals(MaterialSemanticFamily.SEDIMENTARY_ROCK,
+                MaterialSemantics.familyOf(spec("van.terracotta")));
+        assertEquals(MaterialSemanticFamily.SEDIMENTARY_ROCK,
+                MaterialSemantics.familyOf(spec("van.sandstone")));
+        // ... and a bed is still competent rock where a bed is the answer.
+        assertTrue(MaterialSemantics.isRockFamily(MaterialSemanticFamily.SEDIMENTARY_ROCK));
+        assertFalse(MaterialSemantics.isBedrock(MaterialSemanticFamily.SEDIMENTARY_ROCK));
+    }
+
+    @Test
+    void calciteCanNeverBeTheBlanketOfForestBarrenRockyVolcanicOrIce() {
+        MaterialSemanticFamily calcite = MaterialSemantics.familyOf(spec("van.calcite"));
+        for (PlanetSurface surface : new PlanetSurface[]{
+                PlanetSurface.SOLID_FOREST, PlanetSurface.SOLID_BARREN, PlanetSurface.SOLID_ROCKY,
+                PlanetSurface.SOLID_VOLCANIC, PlanetSurface.SOLID_ICE}) {
+            assertFalse(MaterialSemantics.mayLeadSurface(calcite, surface),
+                    "calcite must not be the blanket of " + surface);
+            assertFalse(MaterialSemantics.mayLead(calcite, MaterialRole.CRATER, surface),
+                    "calcite must not be the crater rock of " + surface);
+        }
+        // A desert badland bench is exactly where a cemented bed belongs.
+        assertTrue(MaterialSemantics.mayLeadSurface(calcite, PlanetSurface.SOLID_DESERT));
+    }
+
+    @Test
+    void aForestLeadsWithLivingCoverAndNeverWithStone() {
+        assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.ORGANIC,
+                PlanetSurface.SOLID_FOREST));
+        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.ROCK,
+                PlanetSurface.SOLID_FOREST));
+        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.SEDIMENTARY_ROCK,
+                PlanetSurface.SOLID_FOREST));
+        // Stone is still what a cliff exposes.
+        assertTrue(MaterialSemantics.mayLeadMountain(MaterialSemanticFamily.ROCK,
+                PlanetSurface.SOLID_FOREST));
+    }
+
+    @Test
+    void aBarrenWorldHasNoLifeNoErgAndNoSand() {
+        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.ORGANIC,
+                PlanetSurface.SOLID_BARREN));
+        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.SAND,
+                PlanetSurface.SOLID_BARREN));
+        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.RED_DUST,
+                PlanetSurface.SOLID_BARREN));
+        assertFalse(MaterialSemantics.canHostErg(PlanetSurface.SOLID_BARREN));
+        // Grey regolith is the language.
+        assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.ROCK,
+                PlanetSurface.SOLID_BARREN));
+        assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.SEDIMENT,
+                PlanetSurface.SOLID_BARREN));
+    }
+
+    @Test
+    void terrestrialSoilCanNeverLeadAnOceanFloor() {
+        assertEquals(MaterialSemanticFamily.ORGANIC,
+                MaterialSemantics.familyOf(spec("van.grass")));
+        assertEquals(MaterialSemanticFamily.MARINE_DEPOSIT,
+                MaterialSemantics.familyOf(spec("van.mud")));
+        assertEquals(MaterialSemanticFamily.MARINE_DEPOSIT,
+                MaterialSemantics.familyOf(spec("van.clay")));
+        // The reported defect: grass / dirt / mycelium on the sea floor.
+        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.ORGANIC,
+                PlanetSurface.OCEANIC));
+        assertFalse(MaterialSemantics.mayLead(MaterialSemanticFamily.ORGANIC, MaterialRole.SOIL,
+                PlanetSurface.OCEANIC));
+        // ... while the sea floor's own ooze stays legal.
+        assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.MARINE_DEPOSIT,
+                PlanetSurface.OCEANIC));
+        assertTrue(MaterialSemantics.mayLead(MaterialSemanticFamily.MARINE_DEPOSIT,
+                MaterialRole.SOIL, PlanetSurface.OCEANIC));
+    }
+
+    @Test
+    void anOceanIsAtLeastFifteenBlocksDeepAndLandIsUntouched() {
+        int sea = 62;
+        for (int h = sea - 1; h > sea - 80; h--) {
+            int floor = SeabedProfile.apply(h, sea, PlanetSurface.OCEANIC);
+            assertTrue(sea - floor >= SeabedProfile.MIN_OCEAN_DEPTH,
+                    "water column of " + (sea - floor) + " blocks at h=" + h);
+            assertTrue(floor <= h, "the sea floor may never rise above the terrain");
+        }
+        // Land is bit-identical.
+        assertEquals(sea + 5, SeabedProfile.apply(sea + 5, sea, PlanetSurface.OCEANIC));
+        // Every other family is untouched.
+        for (PlanetSurface s : new PlanetSurface[]{PlanetSurface.SOLID_FOREST,
+                PlanetSurface.SOLID_BARREN, PlanetSurface.SOLID_ROCKY, PlanetSurface.SOLID_DESERT,
+                PlanetSurface.SOLID_VOLCANIC, PlanetSurface.SOLID_ICE}) {
+            assertEquals(sea - 3, SeabedProfile.apply(sea - 3, sea, s), "touched " + s);
+        }
+    }
+}

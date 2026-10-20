@@ -283,6 +283,19 @@ public final class MaterialRules {
                     && visual != MaterialVisualRole.ORGANIC
                     && visual != MaterialVisualRole.CRYSTALLINE;
             case SOLID_ROCKY, GASEOUS -> true;
+            // ACT-2: a FOREST's blanket is its living cover. Bare stone, pale limestone and
+            // crystal beds are legal geology (a cliff, a crag, a cave mouth) but they are what the
+            // ground EXPOSES, never what the 70-85% of the world is made of. This is the clause
+            // that stops a habitable world from generating as white calcite.
+            case SOLID_FOREST -> visual == MaterialVisualRole.ORGANIC
+                    || visual == MaterialVisualRole.GRANULAR;
+            // ACT-2: a BARREN world (Moon / Mercury) is grey regolith and impact rock: no organics,
+            // no erg, no ferruginous dust blanket and no ice sheet as a primary. Ice is real there,
+            // but only in permanently shadowed crater floors (a feature, not the blanket).
+            case SOLID_BARREN -> visual == MaterialVisualRole.STONE
+                    || visual == MaterialVisualRole.DARK_STONE
+                    || visual == MaterialVisualRole.PALE_STONE
+                    || visual == MaterialVisualRole.GLASSY;
         };
     }
 

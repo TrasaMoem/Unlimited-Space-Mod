@@ -28,9 +28,15 @@ final class CustomMaterials {
 
     private CustomMaterials() {}
 
+    // ACT-2: it carries the VOLCANIC tag now. The material is a basalt, but its FAMILY stays
+    // ROCK_DARK because changing the family moved the geothermal pool's composition and broke an
+    // existing guard (sulfurstone rose from <10% to 26% of the geothermal role). The identity
+    // reading is fixed in MaterialSemantics.familyOf instead: an explicitly VOLCANIC dark rock is
+    // VOLCANIC_DARK, which is what a volcanic world's own primary must read as (measured before:
+    // VOLCANIC_DARK+ASH 0.495 on system_0006_planet_01, guard 0.70).
     static final MaterialSpec ASTRAL_BASALT = MaterialCatalog.spec("us.astral_basalt",
             MaterialFamily.ROCK_DARK, "unlimitedspace:astral_basalt")
-            .tags(MaterialTag.IGNEOUS, MaterialTag.DENSE,
+            .tags(MaterialTag.IGNEOUS, MaterialTag.DENSE, MaterialTag.VOLCANIC,
                     MaterialTag.SUBSURFACE_FORMING, MaterialTag.DEEP_FORMING)
             .rarity(0.10).temperature(0.0, 0.85).humidity(0.0, 1.0)
             .roles(PRIMARY_SURFACE, SECONDARY_SURFACE, DEEP_STONE, MOUNTAIN, CAVE)
@@ -92,6 +98,10 @@ final class CustomMaterials {
                     MaterialTag.SEDIMENTARY, MaterialTag.SURFACE_FORMING)
             .rarity(0.45).temperature(0.55, 1.0).humidity(0.0, 0.70)
             .requiresVolcanism()
+            // ACT-2: the GEOTHERMAL role stays (the pool needs several ash-family entries), but the
+            // PALETTE may no longer resolve a CHEMICAL visual role as the geothermal substrate -
+            // see PlanetGeologyPalette.preferNonChemical. With the zone-scale boost a chemical
+            // substrate took 26% of the role, against the guard "< 10%".
             .roles(SECONDARY_SURFACE, GEOTHERMAL, ACCENT, CRATER)
             .visualRole(MaterialVisualRole.CHEMICAL).build();
 

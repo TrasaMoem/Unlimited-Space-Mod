@@ -123,18 +123,50 @@ final class VanillaMaterials {
 
     static final MaterialSpec CLAY = MaterialCatalog.spec("van.clay",
             MaterialFamily.SOIL_DRY, "minecraft:clay")
-            .tags(MaterialTag.WET, MaterialTag.COHESIVE, MaterialTag.SILICEOUS)
+            .tags(MaterialTag.WET, MaterialTag.COHESIVE, MaterialTag.SILICEOUS,
+                    // ACT-2: clay settles out of standing water - it is a SEABED deposit, not a
+                    // terrestrial soil, so it stays legal on an ocean floor while dirt/grass do not.
+                    MaterialTag.MARINE)
             .rarity(0.20).temperature(0.25, 0.80).humidity(0.35, 1.0)
             .roles(SOIL, SEDIMENT, SECONDARY_SURFACE)
             .visualRole(MaterialVisualRole.ORGANIC).build();
 
     static final MaterialSpec MUD = MaterialCatalog.spec("van.mud",
             MaterialFamily.SOIL_RICH, "minecraft:mud")
-            .tags(MaterialTag.WET, MaterialTag.ORGANIC, MaterialTag.COHESIVE)
+            .tags(MaterialTag.WET, MaterialTag.ORGANIC, MaterialTag.COHESIVE,
+                    // ACT-2: see CLAY - the tag is what separates ooze from a lawn.
+                    MaterialTag.MARINE)
             .rarity(0.25).temperature(0.25, 0.85).humidity(0.45, 1.0)
             .requiresWater()
             .roles(SOIL, SECONDARY_SURFACE)
             .visualRole(MaterialVisualRole.ORGANIC).build();
+
+    /**
+     * ACT-2: the SOIL SUBSURFACE of a habitable world.
+     *
+     * <p>A forest's top block is grass; the twelve blocks under it are dirt, and until this
+     * material existed the generator had no dirt at all - the subsurface slot fell through to
+     * stone or to whatever sedimentary rock the climate window admitted (measured: white calcite
+     * under a Forest's surface). Declared LOOSE + REGOLITH so it reads as a soil, not as bedrock.
+     */
+    static final MaterialSpec DIRT = MaterialCatalog.spec("van.dirt",
+            MaterialFamily.SOIL_RICH, "minecraft:dirt")
+            .tags(MaterialTag.ORGANIC, MaterialTag.LOOSE, MaterialTag.REGOLITH)
+            .rarity(0.05).temperature(0.25, 0.80).humidity(0.30, 1.0)
+            .requiresWater()
+            .roles(SECONDARY_SURFACE, SOIL, SEDIMENT)
+            .visualRole(MaterialVisualRole.ORGANIC).build();
+
+    /**
+     * ACT-2: grey intermediate igneous rock - the second tone of a barren world's regolith
+     * (stone / andesite / gravel / tuff / deepslate), so a cratered highland is not monochrome.
+     */
+    static final MaterialSpec ANDESITE = MaterialCatalog.spec("van.andesite",
+            MaterialFamily.ROCK, "minecraft:andesite")
+            .tags(MaterialTag.DENSE, MaterialTag.IGNEOUS)
+            .rarity(0.10).temperature(0.0, 1.0).humidity(0.0, 1.0)
+            .roles(PRIMARY_SURFACE, SECONDARY_SURFACE, MOUNTAIN, CRATER, DEEP_STONE)
+            .visualRole(MaterialVisualRole.STONE).build();
 
     static final MaterialSpec DRIPSTONE = MaterialCatalog.spec("van.dripstone",
             MaterialFamily.ROCK_SEDIMENTARY, "minecraft:dripstone_block")
@@ -195,5 +227,8 @@ final class VanillaMaterials {
     static final List<MaterialSpec> SET = List.of(
             STONE, DEEPSLATE, BASALT, BLACKSTONE, CALCITE, TUFF, SAND, RED_SAND,
             PACKED_ICE, BLUE_ICE, SNOW, GRAVEL, CLAY, MUD, DRIPSTONE, GRASS,
-            AMETHYST, OBSIDIAN, MAGMA, TERRACOTTA, SANDSTONE);
+            AMETHYST, OBSIDIAN, MAGMA, TERRACOTTA, SANDSTONE,
+            // ACT-2 additions: the soil subsurface of a habitable world, and the grey second
+            // tone of a barren regolith.
+            DIRT, ANDESITE);
 }

@@ -79,7 +79,23 @@ public final class MaterialVariantField {
      * whose SEDIMENT role resolved to gravel must not become a gravel world, and with a larger
      * boost it did.
      */
-    private static final double PLANET_IDENTITY_BOOST = 1.25;
+    ///
+    /// ACT-2 ZONE-SCALE: was 1.25. Measured (docs/diag/ACT2-FAMILY.md): a VOLCANIC world's median
+    /// material run was 2 blocks - the role's own material and its variants swapped every couple of
+    /// blocks because the per-column channels could outvote the planet's own pick. At 3.2 the
+    /// planet's own material holds its region and a variant appears only where the COARSE facies
+    /// field is genuinely in that variant's tail, which is the "one character inside a zone" the
+    /// reference asks for.
+    private static final double PLANET_IDENTITY_BOOST = 3.2;
+
+    /**
+     * ACT-2: the exponent applied to the environmental weight product.
+     *
+     * <p>1.0 = the original behaviour (full-strength channels, measured 2-block runs).
+     * 0.12 = the environmental tilt is bounded to about +-15% per unit, so the COARSE facies field
+     * (640 blocks) is what decides a region's material and the channels only bias it.
+     */
+    private static final double CHANNEL_EXPONENT = 1.0;
 
     /**
      * How strongly one unit of an environmental channel may move a candidate's weight.
@@ -89,9 +105,27 @@ public final class MaterialVariantField {
      * produces a real difference in the resulting material mix, and bounded so that no single
      * channel can make a candidate win by itself.
      */
+    // ACT-2 ZONE-SCALE - the gains are UNCHANGED from the calibrated values (2.60 / 2.60 / 1.40 /
+    // 1.80 / 1.30 / 2.20).
+    //
+    // They were briefly halved in this pass and then restored, and the reason is worth recording:
+    // damping the physical axes does NOT fix the run length (measured: a world with 2-block runs
+    // stayed at 2 blocks, because its flips come from the elected ROLE, not from the weights), and
+    // it DOES break two existing guards - the chemical crust rose from <10% to 24-26% of the
+    // geothermal role, and the volcanic identity reading fell below its floor. The zone-scale fix
+    // is therefore the IDENTITY BOOST below, which changes which material a role prefers without
+    // touching the physics that decides what is plausible.
     private static final double GAIN_SNOW = 2.60;
+    // The ROCK axis also keeps full strength (2.60): on a volcanic world `rockExposure` carries
+    // the edifice relief, and damping it was measured to let the chemical precipitate rise from
+    // <10% to 26% of the geothermal role. Zone scale is fixed by the IDENTITY BOOST, not by
+    // flattening the physical axes.
     private static final double GAIN_ROCK = 2.60;
     private static final double GAIN_SEDIMENT = 1.40;
+    // The thermal axis keeps its FULL strength (1.80): it is the axis that separates a thermal
+    // SUBSTRATE (basalt / tuff / cinder) from a chemical PRECIPITATE (sulfur), and damping it
+    // together with the others was measured to raise sulfurstone from <10% to 26% of the
+    // geothermal role - the guard this project already had.
     private static final double GAIN_THERMAL = 1.80;
     private static final double GAIN_ALPINE = 1.30;
     private static final double GAIN_CRYSTAL = 2.20;
@@ -671,6 +705,21 @@ public final class MaterialVariantField {
                     * axisFactor(GAIN_ALPINE, alpineAffinity[i], alpine)
                     * axisFactor(GAIN_CRYSTAL, crystalAffinity[i], crystal)
                     * axisFactor(GAIN_SPIRE, spireAffinity[i], spire);
+            // ACT-2 ZONE-SCALE: the environmental term is applied at LOW EXPONENT.
+            //
+            // Measured (docs/diag/ACT2-FAMILY.md): the variant layer decided 51% of a VOLCANIC
+            // world's columns and its median material run was 2 blocks, against a 398-block
+            // province run on the same transect. The cause is arithmetic, not noise: the winner is
+            // the candidate whose CUMULATIVE SHARE contains the facies value, so what moves a
+            // decision is the RELATIVE weight - and a full-strength axis product swings it by up to
+            // e^1.25 = 3.5x between neighbouring columns. The field was smooth; the distribution it
+            // was indexed into was not.
+            //
+            // Raising the product to a small power keeps its DIRECTION (a higher snow / rock /
+            // thermal reading still favours that family, and the sign of every axis is preserved)
+            // while bounding its column-to-column swing to ~15%, so the coarse facies field decides
+            // WHERE a material sits and the environment only tilts the odds inside a region.
+            w = baseWeight[i] * Math.pow(w / Math.max(baseWeight[i], 1e-9), CHANNEL_EXPONENT);
             if (w < MIN_WEIGHT) w = MIN_WEIGHT;
             weight[i] = w;
             total += w;

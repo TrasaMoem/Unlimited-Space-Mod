@@ -481,9 +481,112 @@ public final class ElevationField {
                 double scale = 1.0 - smoothstep01(Math.max(0.0, (organicWeight - 0.02) / 0.18));
                 return ridgeSheet(seed, x, z, amplitude, 800.0, 1.40, 300.0, 0.58, 150.0, 0.83)
                         * scale;
+            // ACT-2: a FOREST is rolling country - broad 900-block hills with a 300-block swell
+            // and a low rib field (valley shoulders). No spires: a living world's relief is soil,
+            // hills and river cuts, and its peaks are the mountain belts, not isolated spikes.
+            case SOLID_FOREST:
+                return ridgeSheet(seed, x, z, amplitude, 900.0, 0.95, 300.0, 0.55, 180.0, 0.35);
+            // ACT-2: a BARREN world is read through its CRATERS, not through ridges. The impact
+            // field (basins + ring walls + ejecta) is the landform; a small ridge term only keeps
+            // the inter-crater plains from being perfectly flat.
+            case SOLID_BARREN:
+                return craterField(seed, x, z, amplitude)
+                        + ridgeSheet(seed, x, z, amplitude, 1400.0, 0.30, 0.0, 0.0, 0.0, 0.0);
             default:
                 return 0.0;
         }
+    }
+
+    // ============================================================================================
+    // ACT-2: THE IMPACT FIELD (BARREN)
+    // ============================================================================================
+
+    /** Large-basin lattice: one candidate basin per 420 blocks (≈5.7 per km²). */
+    private static final int CRATER_CELL_LARGE = 420;
+    /** Small-crater lattice: one candidate per 96 blocks (≈108 per km²) - the pocked surface. */
+    private static final int CRATER_CELL_SMALL = 96;
+    /** Centre jitter as a fraction of the cell, so the lattice never reads as a grid. */
+    private static final double CRATER_JITTER = 0.34;
+
+    /**
+     * ACT-2 — the BARREN impact field.
+     *
+     * <h2>Why a dedicated field and not a ridge</h2>
+     * The reference for an atmosphere-free world is not "rocky hills": it is BASINS. A crater is
+     * a bowl, a raised ring wall and an ejecta blanket outside it, and no combination of ridge and
+     * sheet terms produces that shape - a ridge is monotone across its crest, a crater is not.
+     *
+     * <h2>Shape (in blocks, scaled by the world's own macro amplitude A)</h2>
+     * <pre>
+     *   d = distance / radius
+     *   d &lt;= 0.78          floor      -depth * (1 - 0.12 d/0.78)     (+ a central peak for big ones)
+     *   0.78 &lt; d &lt;= 1.00    wall       smoothstep(-depth .. +0.45 depth)   the RING
+     *   1.00 &lt; d &lt;= 1.60    ejecta     +0.45 depth * (1-t)^2                the bright blanket
+     * </pre>
+     * Two lattices are summed: basins (radius 80-280, i.e. 160-560 blocks across, depth up to
+     * ~0.55 A) and the small pocked craters (radius 8-30, depth up to ~0.09 A) that cover a real
+     * regolith. Overlapping basins add, which is correct - a young crater inside an old one is
+     * deeper, not cancelled.
+     *
+     * <p>Deterministic and allocation-free: 9 lattice cells per octave, a hash per cell, no
+     * object creation. Gated to {@link PlanetSurface#SOLID_BARREN} by its only caller.
+     */
+    static double craterField(long seed, int x, int z, double amplitude) {
+        double a = amplitude;
+        return craterLayer(seed, x, z, CRATER_CELL_LARGE, 80.0, 280.0, 0.16, 0.55, a, true)
+                + craterLayer(seed + 0x3BL, x, z, CRATER_CELL_SMALL, 8.0, 30.0, 0.02, 0.09, a, false);
+    }
+
+    private static double craterLayer(long seed, int x, int z, int cell, double rMin, double rMax,
+                                      double depthMin, double depthMax, double amplitude,
+                                      boolean centralPeak) {
+        int cx0 = Math.floorDiv(x, cell);
+        int cz0 = Math.floorDiv(z, cell);
+        double total = 0.0;
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                int cx = cx0 + dx;
+                int cz = cz0 + dz;
+                long h = com.modscreating.unlimitedspace.core.seed.Seeds.derive(
+                        seed, "us.terrain.crater", cx, cz);
+                double pick = com.modscreating.unlimitedspace.core.seed.Seeds.fraction(h, 1);
+                // A third of the large cells are empty, so the basins cluster instead of tiling.
+                if (centralPeak && pick < 0.30) {
+                    continue;
+                }
+                double size = com.modscreating.unlimitedspace.core.seed.Seeds.fraction(h, 2);
+                double radius = rMin + (rMax - rMin) * size * size;
+                double ox = (cx + 0.5 + (com.modscreating.unlimitedspace.core.seed.Seeds
+                        .fraction(h, 3) - 0.5) * 2.0 * CRATER_JITTER) * cell;
+                double oz = (cz + 0.5 + (com.modscreating.unlimitedspace.core.seed.Seeds
+                        .fraction(h, 4) - 0.5) * 2.0 * CRATER_JITTER) * cell;
+                double dist = Math.hypot(x - ox, z - oz);
+                double d = dist / radius;
+                if (d > 1.60) {
+                    continue;
+                }
+                double depth = (depthMin + (depthMax - depthMin)
+                        * com.modscreating.unlimitedspace.core.seed.Seeds.fraction(h, 5)) * amplitude;
+                double rim = 0.45 * depth;
+                if (d <= 0.78) {
+                    double bowl = -depth * (1.0 - 0.12 * (d / 0.78));
+                    if (centralPeak && size > 0.55) {
+                        // A central peak is the signature of a large, complex crater.
+                        double t = d / 0.20;
+                        bowl += 0.38 * depth * Math.exp(-t * t);
+                    }
+                    total += bowl;
+                } else if (d <= 1.0) {
+                    double t = (d - 0.78) / 0.22;
+                    total += -depth + (rim + depth) * smoothstep01(t);
+                } else {
+                    double t = (d - 1.0) / 0.60;
+                    double k = 1.0 - t;
+                    total += rim * k * k;
+                }
+            }
+        }
+        return total;
     }
 
     /**
@@ -499,6 +602,13 @@ public final class ElevationField {
     private double backgroundErosionDamper() {
         double erosion = character == null || character.profile() == null
                 ? 0.5 : character.profile().erosion();
+        // ACT-2: an atmosphere-free world has no erosion agent - no rain, no wind-blown sand, no
+        // freeze-thaw. Its craters are the landform and must not be damped by a climate number
+        // that describes a world it is not.
+        if (character != null && character.profile() != null
+                && character.profile().surface() == PlanetSurface.SOLID_BARREN) {
+            return 1.0;
+        }
         double c = erosion < 0.0 ? 0.0 : (erosion > 1.0 ? 1.0 : erosion);
         return 1.0 - com.modscreating.unlimitedspace.core.worldgen.relief.PlanetReliefProfile
                 .HILL_SHARE_EROSION_DAMP * c;

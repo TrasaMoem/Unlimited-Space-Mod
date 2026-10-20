@@ -76,4 +76,30 @@ public record PlanetMaterialPalette(
                 PlanetMaterial.of("oceanic.sand", MaterialFamily.SAND, "minecraft:sand"),
                 PlanetMaterial.of("oceanic.gravel", MaterialFamily.ROCK, "minecraft:gravel"));
     }
+
+    /**
+     * ACT-2: the HABITABLE rocky world (menu label "Forest"). Its visible layer is its living
+     * cover; the mineral substrate underneath is the same rock a ROCKY world has.
+     */
+    public static PlanetMaterialPalette forest() {
+        return new PlanetMaterialPalette(
+                PlanetMaterial.of("forest.surface", MaterialFamily.SOIL_RICH, "minecraft:grass_block"),
+                PlanetMaterial.of("forest.subsurface", MaterialFamily.SOIL_RICH, "minecraft:dirt"),
+                PlanetMaterial.of("forest.deepstone", MaterialFamily.ROCK, "minecraft:stone"),
+                PlanetMaterial.of("forest.sand", MaterialFamily.SAND, "minecraft:sand"),
+                PlanetMaterial.of("forest.gravel", MaterialFamily.ROCK, "minecraft:gravel"));
+    }
+
+    /**
+     * ACT-2: the ATMOSPHERE-FREE rocky world (Moon / Mercury). Grey regolith and impact rock;
+     * its "sand" slot is a coarse regolith grit, never an erg.
+     */
+    public static PlanetMaterialPalette barren() {
+        return new PlanetMaterialPalette(
+                PlanetMaterial.of("barren.surface", MaterialFamily.ROCK, "minecraft:stone"),
+                PlanetMaterial.of("barren.subsurface", MaterialFamily.ROCK, "minecraft:andesite"),
+                PlanetMaterial.of("barren.deepstone", MaterialFamily.ROCK_DARK, "minecraft:deepslate"),
+                PlanetMaterial.of("barren.sand", MaterialFamily.ROCK, "minecraft:gravel"),
+                PlanetMaterial.of("barren.gravel", MaterialFamily.ROCK, "minecraft:gravel"));
+    }
 }
