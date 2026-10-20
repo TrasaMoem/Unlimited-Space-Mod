@@ -80,8 +80,17 @@ public record PlanetAdmissibility(
         // Crystalline geology is a cold, thermally stable crust. A hot or molten crust recycles
         // and re-melts its crystal bodies, and an arid hot desert is exactly where the previous
         // low-erosion term let crystals leak in.
+        // ACT-2 (measured IN GAME): a Forest world whose crystal abundance is high enough was
+        // electing the CRYSTAL biome - `planet_alien_crystal_a` - and that biome tints the grass,
+        // the foliage and the sky purple. The material layer was already correct (the targeted
+        // block was minecraft:grass_block), so the frame looked like a purple plain of amethyst.
+        //
+        // A living world's identity is its cover, not a crystal field: PlanetSurfaceMode never
+        // promotes SOLID_FOREST to CRYSTAL for exactly this reason, and the biome candidate set has
+        // to follow the same authority.
         boolean crystal = profile.crystalAbundance() >= CRYSTAL_MIN_ABUNDANCE
-                && !band.isHot() && kelvin < CRYSTAL_MAX_KELVIN;
+                && !band.isHot() && kelvin < CRYSTAL_MAX_KELVIN
+                && s != PlanetSurface.SOLID_FOREST;
 
         boolean glacial = kelvin < GLACIAL_MAX_KELVIN;
         boolean liquid = phase.allowsLiquid();

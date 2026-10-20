@@ -11,6 +11,8 @@ import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSpec;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialVisualRole;
 import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetColorTheme;
 import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetMaterial;
+import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetMaterialPalette;
+import com.modscreating.unlimitedspace.core.worldgen.materials.PlanetMaterialSelector;
 import com.modscreating.unlimitedspace.core.worldgen.profile.PlanetPhysicalProfile;
 
 import java.util.EnumMap;
@@ -372,8 +374,44 @@ public record PlanetGeologyPalette(
                 if (visible && !MaterialSemantics.mayLeadSurface(fam, surface, profile)) continue;
                 return PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
             }
+            // ACT-2 (measured IN GAME): the last tier used to be `return candidate`, i.e. a palette
+            // that could not find an admissible material kept the ILLEGAL one. That is how a Forest
+            // world whose theme resolved to a crystal block generated as a purple plain of
+            // amethyst with grass only in the audit: every legal fallback was refused for that
+            // climate, and the illegal candidate survived by default.
+            //
+            // A palette must still produce a block, and it must produce a block of THIS world's
+            // own identity. The identity already HAS a canonical palette - PlanetMaterialSelector
+            // maps PlanetSurface to it - so that is the last tier, not the rejected candidate.
+            PlanetMaterial identity = identityMaterial(role, surface, profile);
+            if (identity != null) {
+                return identity;
+            }
         }
         return candidate;
+    }
+
+    /**
+     * ACT-2 - the material a surface's OWN canonical palette declares for a role.
+     *
+     * <p>Reads {@link com.modscreating.unlimitedspace.core.worldgen.materials.PlanetMaterialSelector}
+     * (the existing PlanetSurface -&gt; palette authority), so a Forest is grass/dirt, a barren
+     * world is stone/andesite, an ice shell is packed ice, and none of them can ever fall back to
+     * a foreign block just because its climate window was empty.
+     */
+    private static PlanetMaterial identityMaterial(MaterialRole role, PlanetSurface surface,
+                                                   PlanetPhysicalProfile profile) {
+        if (role == null || surface == null || profile == null) return null;
+        PlanetMaterialPalette p = PlanetMaterialSelector.paletteFor(surface, 0L);
+        if (p == null) return null;
+        return switch (role) {
+            case PRIMARY_SURFACE -> p.surface();
+            case SECONDARY_SURFACE, SOIL -> p.subsurface();
+            case SEDIMENT -> p.sand();
+            case DEEP_STONE, CAVE, ORE_HOST -> p.deepStone();
+            case MOUNTAIN, CRATER, GEOTHERMAL, CRYSTAL -> p.subsurface();
+            case ACCENT, RARE -> p.gravel();
+        };
     }
 
     /** Surface override for a province, or the planet-wide primary surface. */
