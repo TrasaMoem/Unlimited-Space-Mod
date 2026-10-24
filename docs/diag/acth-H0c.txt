@@ -1,39 +1,39 @@
 ### ACT-H H0c ROLE POOLS on the RED rocky worlds (measured)
 
 == world=rocky-2  seed=0x3902ef  surface=SOLID_ROCKY  temp01=0.4500  hum01=0.3000  water=0.1500
-   PRIMARY_SURFACE  n=4  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.calcite/ROCK [ROCK]
-   SECONDARY_SURFACE n=6  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.calcite/ROCK [ROCK]  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
-   DEEP_STONE       n=6  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.tuff/VOLCANIC_ASH  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
-   ACCENT           n=4  us.luminite_rock/CRYSTALLINE  van.calcite/ROCK [ROCK]  van.dripstone/ROCK [ROCK]  van.obsidian/VOLCANIC_DARK [ROCK]
+   PRIMARY_SURFACE  n=5  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.sand/SAND  van.andesite/ROCK [ROCK]
+   SECONDARY_SURFACE n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.sand/SAND  van.dirt/ORGANIC  van.andesite/ROCK [ROCK]
+   DEEP_STONE       n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]  van.andesite/ROCK [ROCK]
+   ACCENT           n=2  us.luminite_rock/CRYSTALLINE  van.obsidian/VOLCANIC_DARK [ROCK]
    RARE             n=1  van.obsidian/VOLCANIC_DARK [ROCK]
-   SOIL             n=1  us.astral_basalt/DARK_ROCK [ROCK]
-   SEDIMENT         n=2  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
+   SOIL             n=1  van.dirt/ORGANIC
+   SEDIMENT         n=1  van.dirt/ORGANIC
    ORE_HOST         n=2  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]
-   CAVE             n=6  us.astral_basalt/DARK_ROCK [ROCK]  us.luminite_rock/CRYSTALLINE  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.calcite/ROCK [ROCK]  van.tuff/VOLCANIC_ASH
-   MOUNTAIN         n=5  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
-   CRATER           n=1  van.calcite/ROCK [ROCK]
-   GEOTHERMAL       n=2  van.basalt/VOLCANIC_DARK [ROCK]  van.tuff/VOLCANIC_ASH
+   CAVE             n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  us.luminite_rock/CRYSTALLINE  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.calcite/SEDIMENTARY_ROCK [ROCK]  van.tuff/VOLCANIC_ASH
+   MOUNTAIN         n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]  van.andesite/ROCK [ROCK]
+   CRATER           n=1  van.andesite/ROCK [ROCK]
+   GEOTHERMAL       n=2  van.basalt/VOLCANIC_DARK [ROCK]  van.dripstone/SEDIMENTARY_ROCK [ROCK]
    CRYSTAL          n=1  us.luminite_rock/CRYSTALLINE
 
 == world=rocky-3  seed=0x3921de  surface=SOLID_ROCKY  temp01=0.6200  hum01=0.1500  water=0.0800
-   PRIMARY_SURFACE  n=4  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.calcite/ROCK [ROCK]
-   SECONDARY_SURFACE n=6  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.calcite/ROCK [ROCK]  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
-   DEEP_STONE       n=6  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.tuff/VOLCANIC_ASH  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
-   ACCENT           n=3  us.luminite_rock/CRYSTALLINE  van.calcite/ROCK [ROCK]  van.obsidian/VOLCANIC_DARK [ROCK]
+   PRIMARY_SURFACE  n=4  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.andesite/ROCK [ROCK]
+   SECONDARY_SURFACE n=4  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.andesite/ROCK [ROCK]
+   DEEP_STONE       n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]  van.andesite/ROCK [ROCK]
+   ACCENT           n=2  us.luminite_rock/CRYSTALLINE  van.obsidian/VOLCANIC_DARK [ROCK]
    RARE             n=1  van.obsidian/VOLCANIC_DARK [ROCK]
-   SOIL             n=1  us.astral_basalt/DARK_ROCK [ROCK]
-   SEDIMENT         n=2  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
+   SOIL             n=2  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]
+   SEDIMENT         n=3  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.obsidian/VOLCANIC_DARK [ROCK]
    ORE_HOST         n=2  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]
-   CAVE             n=6  us.astral_basalt/DARK_ROCK [ROCK]  us.luminite_rock/CRYSTALLINE  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.calcite/ROCK [ROCK]  van.tuff/VOLCANIC_ASH
-   MOUNTAIN         n=5  us.astral_basalt/DARK_ROCK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.terracotta/ROCK [ROCK]  van.sandstone/ROCK [ROCK]
-   CRATER           n=1  van.calcite/ROCK [ROCK]
-   GEOTHERMAL       n=2  van.basalt/VOLCANIC_DARK [ROCK]  van.tuff/VOLCANIC_ASH
+   CAVE             n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  us.luminite_rock/CRYSTALLINE  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.calcite/SEDIMENTARY_ROCK [ROCK]  van.tuff/VOLCANIC_ASH
+   MOUNTAIN         n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]  van.andesite/ROCK [ROCK]
+   CRATER           n=1  van.andesite/ROCK [ROCK]
+   GEOTHERMAL       n=1  van.basalt/VOLCANIC_DARK [ROCK]
    CRYSTAL          n=1  us.luminite_rock/CRYSTALLINE
 
 == MaterialSemantics.mayLead(FROZEN_SNOW, role, SOLID_ROCKY) — the gate under question
    PRIMARY_SURFACE  mayLead(FROZEN_SNOW, role, SOLID_ROCKY)=false   mayLead(SEDIMENT,..)=false
    SECONDARY_SURFACE mayLead(FROZEN_SNOW, role, SOLID_ROCKY)=false   mayLead(SEDIMENT,..)=false
-   DEEP_STONE       mayLead(FROZEN_SNOW, role, SOLID_ROCKY)=true   mayLead(SEDIMENT,..)=true
+   DEEP_STONE       mayLead(FROZEN_SNOW, role, SOLID_ROCKY)=false   mayLead(SEDIMENT,..)=false
    ACCENT           mayLead(FROZEN_SNOW, role, SOLID_ROCKY)=true   mayLead(SEDIMENT,..)=true
    RARE             mayLead(FROZEN_SNOW, role, SOLID_ROCKY)=true   mayLead(SEDIMENT,..)=true
    SOIL             mayLead(FROZEN_SNOW, role, SOLID_ROCKY)=true   mayLead(SEDIMENT,..)=true

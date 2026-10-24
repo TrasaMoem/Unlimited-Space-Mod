@@ -239,10 +239,16 @@ registerLane('fastTest', 'FAST: untagged unit/invariant tests. Excludes worldgen
 // ACT-P: the before/after audit has to switch ONE production member off inside the test JVM.
 // The switch is forwarded only when it is set explicitly on the command line, so a normal build
 // never sees it: `./gradlew auditTest -Dus.worldgen.edifices=false --tests "*TransectMetricsTest*"`.
+// ACT-3 (mottle): the same mechanism for the dither stack's own domain-warp depth, so the sweep
+// could compare depths through the real column chain: `-Dus.dither.warpDepth=2.0`.
 tasks.withType(Test).configureEach { t ->
     def edifices = System.getProperty('us.worldgen.edifices')
     if (edifices != null) {
         t.systemProperty 'us.worldgen.edifices', edifices
+    }
+    def ditherWarpDepth = System.getProperty('us.dither.warpDepth')
+    if (ditherWarpDepth != null) {
+        t.systemProperty 'us.dither.warpDepth', ditherWarpDepth
     }
 }
 

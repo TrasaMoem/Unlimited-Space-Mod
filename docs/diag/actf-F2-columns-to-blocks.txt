@@ -9,9 +9,9 @@ worldFloor=-63 worldCeil=382
    depth histogram:  depth=1 -> 52; depth=2 -> 1;
    NOTE: the setBlockState write itself is NOT MEASURED here — it needs a live ChunkAccess; this is the complete pre-write decision table.
 
-== (seed=403244903253430305, system_0034_planet_00)  surface=SOLID_ROCKY  sea=41
+== (seed=403244903253430305, system_0034_planet_00)  surface=SOLID_FOREST  sea=41
    columns mask == 0            : 9135  -> blocks 0
-   columns mask > 0 but no body: 849  (below the 0.02 gate or at/below sea)
-   columns with a standing body: 16   liquid blocks = 19
-   depth histogram:  depth=1 -> 13; depth=2 -> 3;
+   columns mask > 0 but no body: 848  (below the 0.02 gate or at/below sea)
+   columns with a standing body: 17   liquid blocks = 20
+   depth histogram:  depth=1 -> 14; depth=2 -> 3;
    NOTE: the setBlockState write itself is NOT MEASURED here — it needs a live ChunkAccess; this is the complete pre-write decision table.

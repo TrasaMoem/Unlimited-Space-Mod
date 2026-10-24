@@ -104,11 +104,30 @@ class Act2SemanticContractTest {
     @Test
     void anOceanIsAtLeastFifteenBlocksDeepAndLandIsUntouched() {
         int sea = 62;
-        for (int h = sea - 1; h > sea - 80; h--) {
+        // ACT-3 D: the FIRST blocks of water are a SHELF, not a wall. The old assertion demanded
+        // >= 15 blocks of water on the very first submerged column, which is exactly the 14-block
+        // cliff the user reported; the contract is now "shelf near the shore, minimum depth from
+        // SHELF_TERRAIN_DEPTH outward", and the no-cliff property is asserted directly.
+        int previous = 0;
+        for (int d = 1; d <= 80; d++) {
+            int h = sea - d;
             int floor = SeabedProfile.apply(h, sea, PlanetSurface.OCEANIC);
-            assertTrue(sea - floor >= SeabedProfile.MIN_OCEAN_DEPTH,
-                    "water column of " + (sea - floor) + " blocks at h=" + h);
-            assertTrue(floor <= h, "the sea floor may never rise above the terrain");
+            int depth = sea - floor;
+            assertTrue(floor <= h, "the sea floor may never rise above the terrain at d=" + d);
+            assertTrue(depth <= Math.max(SeabedProfile.MIN_OCEAN_DEPTH, d * 2),
+                    "water column of " + depth + " blocks at d=" + d + " is a cliff");
+            if (d >= SeabedProfile.SHELF_TERRAIN_DEPTH) {
+                assertTrue(depth >= SeabedProfile.MIN_OCEAN_DEPTH,
+                        "open ocean must be at least " + SeabedProfile.MIN_OCEAN_DEPTH
+                                + " blocks deep, got " + depth + " at d=" + d);
+            } else {
+                assertTrue(depth > previous, "the shelf must deepen monotonically at d=" + d);
+                assertTrue(depth < SeabedProfile.MIN_OCEAN_DEPTH,
+                        "the shelf is the shallow band before the minimum, got " + depth);
+            }
+            assertTrue(depth - previous <= 3,
+                    "depth jumped " + (depth - previous) + " blocks at d=" + d);
+            previous = depth;
         }
         // Land is bit-identical.
         assertEquals(sea + 5, SeabedProfile.apply(sea + 5, sea, PlanetSurface.OCEANIC));

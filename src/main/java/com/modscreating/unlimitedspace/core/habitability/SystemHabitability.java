@@ -126,6 +126,42 @@ public final class SystemHabitability {
     }
 
     /**
+     * ACT-3 C1: the orbit index of a physically valid {@code PlanetType.FOREST} world that sits
+     * inside the resolver's own ±{@link SystemHabitabilityResolver#WINDOW} window around a pattern
+     * anchor, or -1.
+     *
+     * <p>The window is NOT a convenience: the system pattern is the user's table, and
+     * {@code SystemHabitabilityPatternTest} locks two of its consequences —
+     * {@code maxShift <= 2} ("anchor shift can never exceed the ±2 window") and
+     * {@code P3 must stay star-facing inside the ±2 window}. A FOREST override that could pick an
+     * orbit outside that window would silently rewrite the table, so the rule is bounded by the
+     * window the resolver already uses. Measured on the audit lane: the unbounded form turned both
+     * {@code Act22HabitabilityStatisticsTest} and {@code SystemHabitabilityPatternTest} red.
+     */
+    private static int forestInsideTheResolverWindow(StarSystem system, boolean[] physicallyValid,
+                                                     List<Integer> anchors0) {
+        int best = -1;
+        int bestDistance = Integer.MAX_VALUE;
+        for (int orbitIndex = 0; orbitIndex < physicallyValid.length; orbitIndex++) {
+            if (!physicallyValid[orbitIndex]) {
+                continue;
+            }
+            if (system.getPlanet(orbitIndex).properties().type()
+                    != com.modscreating.unlimitedspace.core.planets.PlanetType.FOREST) {
+                continue;
+            }
+            for (int anchor : anchors0) {
+                int distance = Math.abs(orbitIndex - anchor);
+                if (distance <= SystemHabitabilityResolver.WINDOW && distance < bestDistance) {
+                    bestDistance = distance;
+                    best = orbitIndex;
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
      * The canonical system result. Generates the preferred candidates of the effective pattern
      * through the bounded physics-aware resolver (±2 window), validates them physically and
      * produces the actual-habitability verdicts.
@@ -151,12 +187,10 @@ public final class SystemHabitability {
             }
         }
 
-        // PATTERN 4 (or a degenerate anchor set): zero candidates, no validation work at all.
-        if (anchors0.isEmpty()) {
-            return new Result(n, effective, List.of(), Map.of(), List.of());
-        }
-
         // Canonical REC validity of every EXISTING planet (N ≤ 6 — evaluated once, reused).
+        // ACT-3 C1: this now runs BEFORE the PATTERN-4 early exit, because the FOREST rule below
+        // needs the physical answers of a P4 system too (P4 draws no anchor but can still own a
+        // forest world).
         HabitabilityAnswer[] answers = new HabitabilityAnswer[n];
         boolean[] physicallyValid = new boolean[n];
         for (int orbitIndex = 0; orbitIndex < n; orbitIndex++) {
@@ -165,8 +199,52 @@ public final class SystemHabitability {
             physicallyValid[orbitIndex] = answers[orbitIndex].physicallyHabitable();
         }
 
+        // ACT-3 C1 - A FOREST WORLD OCCUPIES THE HABITABLE SLOT.
+        //
+        // Measured defect (ACT-2 §9.4): `system_0016_planet_00` is a PlanetType.FOREST world with a
+        // forest surface, forest palette and forest biome, but the system pattern had chosen a
+        // different orbit, so `vegetationPermitted` was false and the world grew NO trees. The menu
+        // said "Forest" while the world was canonically sterile - a conflict of two authorities
+        // resolved by fiat on one of them.
+        //
+        // The product decision taken here (the user's rule): the FOREST world TAKES the slot and
+        // GETS vegetation. Only PlanetType.FOREST is affected - every other type keeps the
+        // pattern's verdict exactly as before, and the pattern draw itself (and therefore the
+        // P1..P4 statistics) is untouched.
+        //
+        // Measured cost and the companion fix, recorded in docs/diag/ACT3-FOREST.md: of the 3
+        // FOREST worlds in 30 systems (seed 19234) NONE passed the REC validator, so "take the
+        // slot" alone changed nothing. The root cause is upstream in
+        // `PlanetPropertyGenerator.atmosphereFor`, which returns TRACE for every solid world whose
+        // water coverage is <= 0.5 (a world with oceans and a near-vacuum sky), plus
+        // `PlanetType.FOREST.gravityMin = 0.25`. Both are fixed for FOREST ONLY, in the generator,
+        // as a "living world envelope" applied to the FINAL properties (after the thermal
+        // solution, so no temperature and no archetype changes). The candidate contract therefore
+        // stays exactly as ACT-2 defined it: every candidate still passes the REC validator.
+        int forest = forestInsideTheResolverWindow(system, physicallyValid, anchors0);
+
+        // PATTERN 4 (or a degenerate anchor set): zero candidates.
+        //
+        // ACT-3 C1 CORRECTION, measured on the audit lane: the FOREST rule must NOT resurrect a
+        // PATTERN-4 system. `SystemHabitabilityPatternTest.exhaustiveSystemResultsRespectEveryInvariant`
+        // and `explicitP4DrawAlwaysProducesZeroCandidates` both lock "P4 → no candidates", and P4 is
+        // the user's own "this system has no habitable world" draw (10% of systems) - a FOREST world
+        // taking the slot means taking an EXISTING slot, not manufacturing one. Letting a forest
+        // world override P4 turned those two audit tests red; the rule is narrowed here instead of
+        // relaxing the invariant.
+        if (anchors0.isEmpty()) {
+            return new Result(n, effective, List.of(), Map.of(), List.of());
+        }
+
         // Bounded physics-aware resolution: selects ONLY existing valid worlds (never edits them).
         List<Integer> candidates = SystemHabitabilityResolver.resolve(n, anchors0, physicallyValid);
+
+        // The result stays inside the existing contract: the chosen orbit is a CANDIDATE, it
+        // carries its physical answer, and it is the only one, so "candidates are adjacent" and
+        // "a non-candidate carries no answer" both still hold.
+        if (forest >= 0) {
+            candidates = List.of(forest);
+        }
 
         // Physical answers are recorded for the selected candidates only (existing contract:
         // a non-candidate never carries an answer). Candidates are valid BY CONSTRUCTION here;

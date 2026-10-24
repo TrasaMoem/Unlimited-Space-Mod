@@ -28,6 +28,10 @@ public class Key {
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr lpdwProcessId);
+    [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+    [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
 }
 "@
 
@@ -47,6 +51,27 @@ if ([Key]::IsIconic($h)) { [Key]::ShowWindow($h, 9) | Out-Null }
 [Key]::ShowWindow($h, 5) | Out-Null
 [Key]::SetForegroundWindow($h) | Out-Null
 Start-Sleep -Milliseconds 500
+
+# ACT-3: Windows refuses SetForegroundWindow from a process that is not already the foreground
+# one (the first session's client accepted it, this one did not - measured: three consecutive
+# FOCUS_FAILED). The standard unlock is to ATTACH the calling thread to the foreground thread's
+# input queue for the duration of the call, and to precede it with a real ALT keystroke, which
+# also satisfies the "the user just typed something" rule. Both are tried before giving up.
+if ([Key]::GetForegroundWindow() -ne $h) {
+    Tap 0x12                                   # ALT tap (unlocks foreground stealing)
+    $fg = [Key]::GetForegroundWindow()
+    $tidFg = [Key]::GetWindowThreadProcessId($fg, [IntPtr]::Zero)
+    $tidMe = [Key]::GetCurrentThreadId()
+    $attached = $false
+    if ($tidFg -ne 0 -and $tidFg -ne $tidMe) {
+        $attached = [Key]::AttachThreadInput($tidMe, $tidFg, $true)
+    }
+    [Key]::BringWindowToTop($h) | Out-Null
+    [Key]::SetForegroundWindow($h) | Out-Null
+    Start-Sleep -Milliseconds 350
+    if ($attached) { [Key]::AttachThreadInput($tidMe, $tidFg, $false) | Out-Null }
+    Start-Sleep -Milliseconds 250
+}
 
 $focus = ([Key]::GetForegroundWindow() -eq $h)
 if (-not $focus) { Write-Output "FOCUS_FAILED"; exit 2 }

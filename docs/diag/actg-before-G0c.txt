@@ -4,46 +4,46 @@ predicate B: |volcanicRelief| > 8.0 || volcanicIntensity > 0.35   (branch 2 -> G
 GEOTHERMAL_INTENSITY = 0.35
 
 == (seed=0, system_0002_planet_00)  columns=10000
-   A (rockExposure>=1.0)          = 1106  (0.1106)
-   B (volcanicRelief/intensity)    = 1  (0.0001)
-   A AND B  (THE OVERLAP)          = 0  (0.0000)
-   A only                          = 1106
-   B only                          = 1
-   neither                         = 8893
-   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=0  other=0
+   A (rockExposure>=1.0)          = 1282  (0.1282)
+   B (volcanicRelief/intensity)    = 228  (0.0228)
+   A AND B  (THE OVERLAP)          = 186  (0.0186)
+   A only                          = 1096
+   B only                          = 42
+   neither                         = 8676
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=186  other=0
 
 == (seed=0, system_0004_planet_00)  columns=10000
-   A (rockExposure>=1.0)          = 2045  (0.2045)
-   B (volcanicRelief/intensity)    = 3584  (0.3584)
-   A AND B  (THE OVERLAP)          = 752  (0.0752)
-   A only                          = 1293
-   B only                          = 2832
-   neither                         = 5123
-   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=752  other=0
+   A (rockExposure>=1.0)          = 2191  (0.2191)
+   B (volcanicRelief/intensity)    = 3728  (0.3728)
+   A AND B  (THE OVERLAP)          = 913  (0.0913)
+   A only                          = 1278
+   B only                          = 2815
+   neither                         = 4994
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=913  other=0
 
 == (seed=0, system_0006_planet_01)  columns=10000
-   A (rockExposure>=1.0)          = 103  (0.0103)
-   B (volcanicRelief/intensity)    = 4576  (0.4576)
-   A AND B  (THE OVERLAP)          = 84  (0.0084)
-   A only                          = 19
-   B only                          = 4492
-   neither                         = 5405
-   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=84  other=0
+   A (rockExposure>=1.0)          = 257  (0.0257)
+   B (volcanicRelief/intensity)    = 4696  (0.4696)
+   A AND B  (THE OVERLAP)          = 240  (0.0240)
+   A only                          = 17
+   B only                          = 4456
+   neither                         = 5287
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=240  other=0
 
 == (seed=0, system_0011_planet_02)  columns=10000
-   A (rockExposure>=1.0)          = 747  (0.0747)
-   B (volcanicRelief/intensity)    = 3912  (0.3912)
-   A AND B  (THE OVERLAP)          = 350  (0.0350)
-   A only                          = 397
-   B only                          = 3562
-   neither                         = 5691
-   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=350  other=0
+   A (rockExposure>=1.0)          = 906  (0.0906)
+   B (volcanicRelief/intensity)    = 4060  (0.4060)
+   A AND B  (THE OVERLAP)          = 521  (0.0521)
+   A only                          = 385
+   B only                          = 3539
+   neither                         = 5555
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=521  other=0
 
 == (seed=0, system_0014_planet_02)  columns=10000
-   A (rockExposure>=1.0)          = 877  (0.0877)
-   B (volcanicRelief/intensity)    = 4554  (0.4554)
-   A AND B  (THE OVERLAP)          = 481  (0.0481)
-   A only                          = 396
-   B only                          = 4073
-   neither                         = 5050
-   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=481  other=0
+   A (rockExposure>=1.0)          = 1013  (0.1013)
+   B (volcanicRelief/intensity)    = 4672  (0.4672)
+   A AND B  (THE OVERLAP)          = 625  (0.0625)
+   A only                          = 388
+   B only                          = 4047
+   neither                         = 4940
+   of the overlap, resolved role: MOUNTAIN=0  GEOTHERMAL=625  other=0

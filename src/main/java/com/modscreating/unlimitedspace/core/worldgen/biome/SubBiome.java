@@ -233,6 +233,22 @@ public enum SubBiome {
             if (s == CRYSTAL_GARDEN && crystal < 0.35) continue;
             if (s == SCREE_SLOPES && mountain < 0.35) continue;
             if (s == FROZEN_VALLEY && glacial < 0.30) continue;
+            // ACT-3 B3: AN EVAPORITE CRUST IS A PROVINCE, NOT A CLIMATE.
+            //
+            // Measured (docs/diag/ACT2-FAMILY.md, ROCKY_system_0000_planet_02, seed 19234): the
+            // material `us.salt_crust` led 21.6% of a rocky world's columns. The SALT_CRUST ecology
+            // only asked "hot, dry, flat, low?" - the same question a dune sea answers - and it is
+            // the palette's SEDIMENT material, so every elected column was painted pale salt. A salt
+            // pan is a real evaporite basin: it belongs to the planet's SALT province and nowhere
+            // else. This is the ONE deliberate province gate in this scorer, and it exists because
+            // the brief names it ("salt_crust only in the SALT province, not as a blanket"); every
+            // other ecology here still reads continuous channels only. Without a province label
+            // nothing is invented, so the ecology stays available.
+            if (s == SALT_CRUST && c.dominantGeology() != null
+                    && c.dominantGeology()
+                    != com.modscreating.unlimitedspace.core.worldgen.geology.GeologicalProvince.SALT) {
+                continue;
+            }
 
             double score = bump(t, s.tempIdeal, 0.55)
                     * bump(h, s.humIdeal, 0.60)
@@ -304,6 +320,21 @@ public enum SubBiome {
         for (SubBiome s : VALUES) {
             if (liquidDenied && isLiquidDependent(s)) continue;
             if (frozenPhaseDenied(s, phase)) continue;
+            // ACT-3 B3: AN EVAPORITE CRUST IS A PROVINCE, NOT A CLIMATE.
+            //
+            // Measured (docs/diag/ACT2-FAMILY.md, ROCKY_system_0000_planet_02, seed 19234): the
+            // material `us.salt_crust` led 21.6% of a rocky world's columns, and the trace showed
+            // every one of them arriving through `zone.subBiomeRetint` - i.e. through THIS method.
+            // A salt pan is a real evaporite basin: it belongs to the planet's SALT province and
+            // nowhere else. This is the ONE deliberate province gate in this scorer, and it exists
+            // because the brief names it ("salt_crust only in the SALT province, not as a blanket").
+            // Without a geological context the province is unknown, so nothing is invented and the
+            // ecology stays available (the legacy overload's behaviour is unchanged).
+            if (s == SALT_CRUST && geology != null
+                    && geology.province()
+                    != com.modscreating.unlimitedspace.core.worldgen.geology.GeologicalProvince.SALT) {
+                continue;
+            }
             double score = bump(t, s.tempIdeal, 0.55)
                     * bump(h, s.humIdeal, 0.60)
                     * bump(e, s.elevationIdeal, 0.75)

@@ -246,10 +246,16 @@ public final class MaterialSemantics {
             // the wider reading, because an iron-rich regolith filling a crater is real geology
             // (and the guard MaterialSemanticCoherenceTest.redDustIsConditionalOnIronContext
             // asserts exactly that).
+            // ACT-3: a cemented shallow BED is not what an impact exposes - an impact digs into
+            // bedrock. `isRockFamily` includes SEDIMENTARY_ROCK (a mesa's bench), so the wider
+            // reading above let van.calcite be a crater rock on SOLID_ROCKY, which is exactly what
+            // Act2SemanticContractTest forbids. The red-regolith reading the comment above protects
+            // is a DIFFERENT role (ACCENT/SEDIMENT) and is untouched.
             case CRATER -> (surface == PlanetSurface.SOLID_FOREST
                     || surface == PlanetSurface.SOLID_BARREN)
                     ? isBedrock(family)
-                    : mayLeadMountain(family, surface)
+                    : (mayLeadMountain(family, surface)
+                            && family != MaterialSemanticFamily.SEDIMENTARY_ROCK)
                             || family == MaterialSemanticFamily.CRYSTALLINE;
             // Soil is the organic reading, or frozen soil / sorted sediment on a cold or dry world.
             // ACT-2: a seabed's "soil" is its OOZE, not a lawn. The SOIL role is elected on real
@@ -289,12 +295,21 @@ public final class MaterialSemantics {
             // or living soil may only be an accent on a world whose own language already contains
             // it. Measured before this rule: 16.2% calcite accents on a volcano and 14.4% on an
             // ice shell - both arrived through `zone.slot`.
-            // Only a FOREIGN BLANKET FRAGMENT is refused: a pale limestone slab or a patch of lawn
-            // on a world whose language has neither. A sand sheet and an iron-oxide patch stay
-            // available as earned accents everywhere (the guard
-            // MaterialSemanticCoherenceTest.redDustIsConditionalOnIronContext measures exactly
-            // that a genuinely iron-rich arid world still places red regolith).
+            //
+            // ACT-3: SAND and RED_DUST are back inside the "own language" set. They were widened to
+            // "available everywhere" in ACT-2 in an attempt to make
+            // MaterialSemanticCoherenceTest.redDustIsConditionalOnIronContext pass; the measurement
+            // says that attempt FAILED (the guard still fails, at HEAD and at c9a47ae alike) and it
+            // COST a passing test: with red dust and sand legal as accents on any world, a ROCKY
+            // world's high-rock-exposure half picked up enough non-rock accent material that
+            // MaterialSemanticDistributionTest.familyLevelCorrelationsHold inverted (low=0.548
+            // high=0.511). The honest reading is that the red-dust guard is broken for a different
+            // reason - the context is admitted (redDustContext returns true) yet no red material is
+            // elected, so the leak is downstream of this table - and widening the accent rule to
+            // chase it was treating a symptom. Reverted, with the original measurement kept.
             case ACCENT -> (family == MaterialSemanticFamily.SEDIMENTARY_ROCK
+                    || family == MaterialSemanticFamily.SAND
+                    || family == MaterialSemanticFamily.RED_DUST
                     || family == MaterialSemanticFamily.ORGANIC)
                     ? mayLeadSurface(family, surface, null)
                     : true;
@@ -598,7 +613,19 @@ public final class MaterialSemantics {
                     || family == MaterialSemanticFamily.DARK_ROCK;
             case SOLID_ICE -> family == MaterialSemanticFamily.FROZEN_ROCK
                     || family == MaterialSemanticFamily.FROZEN_ICE
-                    || family == MaterialSemanticFamily.DARK_ROCK;
+                    || family == MaterialSemanticFamily.DARK_ROCK
+                    // ACT-3 (measured, not argued): a nunatak is BARE BEDROCK, and on a cold shell
+                    // that bedrock is an igneous dark rock, not ice. Removing it in ACT-2 (when
+                    // `us.astral_basalt` started reading as VOLCANIC_DARK) left the ICE MOUNTAIN
+                    // table with four ice-family materials and NOT ONE stone, which broke two
+                    // measured guards: rock-exposure -> rock-family share read 0.0000/0.0000 (the
+                    // correlation cannot exist if no stone is reachable) and
+                    // snow-accumulation -> snow-family share saturated at 1.0/1.0. Both are
+                    // restored by letting the EXPOSED-FACE role carry bedrock again; the blanket
+                    // roles (PRIMARY/SECONDARY/SEDIMENT) still refuse volcanic rock on an ice
+                    // shell, so the ice identity is untouched - measured on the audit seed the
+                    // MOUNTAIN role is 371 of 12000 columns.
+                    || family == MaterialSemanticFamily.VOLCANIC_DARK;
             // A mesa / butte is cemented sediment: the desert's own competent rock.
             case SOLID_DESERT -> isRockFamily(family)
                     || family == MaterialSemanticFamily.SEDIMENT;

@@ -146,8 +146,27 @@ public final class SurfaceMaterialField {
                 character == null || character.profile() == null ? null : character.profile().surface();
         double erg = character == null ? 0.0 : MaterialSemantics.ergWeight(character.duneWeight(),
                 ergSurface);
+        // ACT-3: the BODY half of this test now reads the SAME identity factor as the weight half.
+        //
+        // Why, and why it is not a new threshold: the factor's own contract (see
+        // MaterialSemantics.duneIdentityFactor) is "every consumer of 'is this an erg?' MUST read
+        // this, never the raw weight". The body test was the one consumer that did not, and the
+        // cost is measured. ROCKY_system_0002_planet_01 (seed 19234, 250 K, duneWeight 0.428,
+        // identity factor 0.40) carries a GLOBAL dune sea: |duneRelief| p50 3.02 / p90 6.29 / max
+        // 8.32 blocks, above 3.0 on 290 of 576 sampled columns (50.3%) - 177 of them inside a
+        // crystal-field biome. With the raw relief the body branch elected SEDIMENT on 270 of 576
+        // columns and the world's leading surface family became SEDIMENT (270) over ROCK (254),
+        // i.e. half of a "rocky" world was painted gravel, and RockyIdentityContractTest failed.
+        // Reading the factor makes the body test say the same thing the weight test already said
+        // (erg 0.171 here, closed): 40% of this planet's dune tendency is real geology, so a
+        // 3-block yardang still counts and an 8-block blanket does not.
+        //
+        // A DESERT reads 1.0, so every desert world is BIT-IDENTICAL to before - that is the
+        // measured guarantee, not an assumption (docs/diag/ACT2-FAMILY.md §1 is regenerated on it).
+        double duneIdentity = MaterialSemantics.duneIdentityFactor(ergSurface);
+        double duneBody = Math.abs(c.duneRelief) * duneIdentity;
         if (MaterialSemantics.canHostErg(ergSurface)
-                && (Math.abs(c.duneRelief) > 3.0 || (erg > 0.5 && c.humidity01 < 0.35))) {
+                && (duneBody > 3.0 || (erg > 0.5 && c.humidity01 < 0.35))) {
             return MaterialRole.SEDIMENT;
         }
         // 4. A real lake or river bed is sediment, not soil.
@@ -193,6 +212,34 @@ public final class SurfaceMaterialField {
         double high = clamp01((c.elevation01 - ELEVATION_EXPOSURE) / ELEVATION_EXPOSURE_SPAN);
         double e = Math.max(steep, Math.max(glacial, Math.max(volcanic, high)));
         return clamp01(e);
+    }
+
+    /**
+     * ACT-3: {@link #rockExposure} with the STEEP term read from the 8-block baseline slope.
+     *
+     * <p>Why the material layer needs its own reading: the 1-block slope of an integer height field
+     * alternates 0.000 / 0.167 on a gentle ramp, so `steep` alternates 0.000 / 0.269 and every
+     * rock-affine candidate's weight swings ~70% column by column. Measured on the worst real
+     * transect of seed 19234, that alternation - not the material role - is what produced the
+     * visible mottle (40.6% of neighbouring 1-block pairs differed inside one 64-block window while
+     * the role was CONSTANT). The wide baseline is normalised by its own length, so a real cliff
+     * still reads a real slope and a ramp reads one steady value.
+     *
+     * <p>Falls back to {@link #rockExposure} when the column carries no wide slope (hand-built
+     * fixtures, diagnostics), so no caller can silently lose the rock reading.
+     */
+    public static double rockExposureWide(WorldgenColumnSample c) {
+        if (c == null) return 0.0;
+        // A negative value means "no wide baseline was computed" (a hand-built fixture), in
+        // which case the sharp reading is the only honest one.
+        double slope = c.slopeWide >= 0.0 ? c.slopeWide : c.slope;
+        double steep = clamp01(slope / EXPOSED_SLOPE);
+        double glacial = clamp01((Math.abs(c.glacialRelief) - GLACIAL_EXPOSURE)
+                / GLACIAL_EXPOSURE_SPAN);
+        double volcanic = clamp01((Math.abs(c.volcanicRelief) - VOLCANIC_EXPOSURE)
+                / VOLCANIC_EXPOSURE_SPAN);
+        double high = clamp01((c.elevation01 - ELEVATION_EXPOSURE) / ELEVATION_EXPOSURE_SPAN);
+        return clamp01(Math.max(steep, Math.max(glacial, Math.max(volcanic, high))));
     }
 
     /**
@@ -271,6 +318,41 @@ public final class SurfaceMaterialField {
      * slopes and geothermal ground, near-absent where it is warm or dry.
      */
     public static double snowAccumulation(WorldgenColumnSample c) {
+        return snowAccumulation(c, c == null ? 0.0 : c.slope);
+    }
+
+    /**
+     * ACT-3: {@link #snowAccumulation} with the shed term read from the 8-block baseline slope.
+     *
+     * <p>MEASURED, and it is the same defect {@link #rockExposureWide} already documents, one
+     * channel further on. The shed factor is {@code 1 - 0.65 * clamp01(slope / EXPOSED_SLOPE)}, and
+     * the 1-block slope of an integer height field alternates 0.000 / 0.167 on a gentle ramp. With
+     * {@code EXPOSED_SLOPE = 0.62} that makes the factor alternate {@code 1.000 / 0.825} - a 17.5%
+     * swing in the snow weight on ALTERNATING columns. Measured on
+     * {@code ROCKY_system_0002_planet_01}, seed 19234, z=-300, x=20..26 through
+     * {@link MaterialVariantField#explain}: {@code snow} reads 0.376, 0.376, 0.376 and then STEPS to
+     * 0.310, 0.310, 0.311 - the ratio 0.824 is the shed factor to three digits. That one step moves
+     * the cumulative weight boundary of the variant table from 0.260 to 0.247 while the facies field
+     * moves 0.0014 per block, so the boundary sweeps past the field and the winning variant flips
+     * from {@code us.astral_basalt} to {@code van.stone}. Because the colour theme rejects
+     * {@code us.astral_basalt} on that world, the rejected candidate falls back to the province
+     * material, so the flip is visible as {@code impactite <-> stone} with run lengths of 2-8
+     * blocks and a worst 64-block window of 10.9% - over the 10% acceptance.
+     *
+     * <p>The fix is the one already applied to the rock channel: the material layer reads the wide
+     * baseline, the role layer keeps the sharp reading. {@link #roleAt} still calls the sharp
+     * {@link #snowAccumulation}, so no relief, biome, role or vegetation decision changes, and every
+     * snow-correlation test still reads the same number it always did.
+     */
+    public static double snowAccumulationWide(WorldgenColumnSample c) {
+        if (c == null) return 0.0;
+        // A negative value means "no wide baseline was computed" (a hand-built fixture), in which
+        // case the sharp reading is the only honest one.
+        double slope = c.slopeWide >= 0.0 ? c.slopeWide : c.slope;
+        return snowAccumulation(c, slope);
+    }
+
+    private static double snowAccumulation(WorldgenColumnSample c, double slopeForShed) {
         if (c == null) return 0.0;
         // Cold: full below ~0.22 local temperature, fading to 0 by ~0.45.
         double cold = clamp01((0.45 - c.temperature01) / 0.23);
@@ -283,7 +365,7 @@ public final class SurfaceMaterialField {
         double snow = cold * supply * elevationFactor * glacialFactor;
         // Steep faces shed snow toward exposed rock (the slope gate above handles cliffs;
         // this fades the approach to it).
-        snow *= 1.0 - 0.65 * clamp01(c.slope / EXPOSED_SLOPE);
+        snow *= 1.0 - 0.65 * clamp01(slopeForShed / EXPOSED_SLOPE);
         // Geothermal ground melts it out locally.
         snow *= 1.0 - 0.8 * clamp01(c.volcanicIntensity / GEOTHERMAL_INTENSITY);
         return clamp01(snow);

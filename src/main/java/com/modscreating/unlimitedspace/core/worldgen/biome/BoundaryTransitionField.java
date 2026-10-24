@@ -78,10 +78,42 @@ public final class BoundaryTransitionField {
     /** Fine edge breakup: notches and pocket lips, still ~22 blocks across. */
     public static final double FINE_WAVELENGTH = 22.0;
 
-    /** Amplitude per scale in {@link #edgeDetail}; decreasing with frequency, on purpose. */
+    /**
+     * Amplitude per scale in the DITHER mixture ({@link #ditherValue}); decreasing with frequency,
+     * on purpose.
+     *
+     * <p>These weights belong to the MATERIAL mixture, not to the contour. They are kept separate
+     * from {@link #E_BROAD} because the two jobs have different requirements and were silently
+     * sharing one triple: the mixture must stay coherent enough that a per-column threshold does not
+     * flip the block every other column (measured: mottle 0.0050 against a 0.10 target), while the
+     * contour must be broken up hard enough that tongues actually detach. Sharing one set of weights
+     * meant neither could be chosen from its own measurement.
+     */
     public static final double W_BROAD = 0.50;
     public static final double W_MEDIUM = 0.32;
     public static final double W_FINE = 0.18;
+
+    /**
+     * ACT-3: amplitude per scale in the EROSION detail ({@link #edgeDetail}, {@link #bias}).
+     *
+     * <p>MEASURED, and the measurement has a negative result attached. With the shared
+     * {@code W_*} triple the layer displaced a contour by a mean 0.154-0.224 of its own gate
+     * ({@code Act3BoundaryLeverage}, four audit seeds), which produced an aggregate turning gain of
+     * 0.0018 against the 0.02 its own contract demands — the edge breathed but no tongue ever
+     * detached. A cross-product sweep of six weight triples against five warp depths
+     * ({@code Act3BoundaryFeasible}) found nine configurations that satisfy the whole contract; this
+     * is the one with the largest margin that also keeps every effective scale at or above ten
+     * blocks, so the breakup reads as inlets and notches rather than as salt and pepper.
+     *
+     * <p>The order is deliberately INVERTED relative to {@link #W_*}: the fine scale now carries the
+     * energy, because a displacement whose curvature lives at 192 blocks cannot detach a tongue
+     * from a border, and that is the entire point of the layer. The anti-confetti guards
+     * ({@code turnsPerCell < 6x}, {@code largestComponentShare > 0.25}) are what keep the inversion
+     * from shredding the map, and they hold with room to spare on all four audit seeds.
+     */
+    public static final double E_BROAD = 0.10;
+    public static final double E_MEDIUM = 0.30;
+    public static final double E_FINE = 0.60;
 
 
     /**
@@ -165,6 +197,49 @@ public final class BoundaryTransitionField {
     public static final double PERTURBATION = PERTURBATION_BAND_WIDTHS * MARGIN_FULL;
 
     /**
+     * ACT-3: the domain-warp depth for the DITHER stack ({@link #rawDetailCoarse}) ONLY.
+     *
+     * <p>MEASURED, and it is NOT the erosion stack's depth. The two stacks were silently sharing
+     * {@link #WARP_DEPTH_FRACTION}; raising that constant to 8.0 to make the CONTOUR fold also
+     * destroyed the DITHER, and the mottle came straight back:
+     *
+     * <pre>
+     *   WARP_DEPTH_FRACTION   worst 64-block window   run median   zones/km2
+     *   0.75 (dither's own)   0.5% mottle             600 b        5
+     *   8.0  (shared)         12.5%  &lt;- FAILS &lt;= 10%   15 b         3
+     * </pre>
+     *
+     * <p>Measured on {@code VOLCANIC_system_0000_planet_00}, seed 19234, z=-900, x=148..168: with
+     * the shared depth the dither reads 0.273 / 0.273 / 0.272 / 0.272 and then JUMPS to 0.566 in a
+     * single block (the runner-up candidate changed, and the dither is keyed by the contact pair),
+     * after which it decays at 0.005 per block while {@code runnerUpShare01} fluctuates by +-0.005.
+     * The two curves are then near-tangent for a dozen columns, and every fluctuation of the share
+     * flips the material - the worst window is {@code tuff x1 / basalt x5 / tuff x1 / basalt x5},
+     * i.e. tongues of ONE block. The tongue width is (share fluctuation) / (dither slope), and the
+     * dither slope is what the warp depth sets.
+     *
+     * <p>This stack has its own contract, stated on {@link #octave}: the warp must stay a FRACTION
+     * of the wavelength it bends. At 8.0 the warp amplitude is {@code 8 * wavelength} against a warp
+     * wavelength of {@code 4 * wavelength} - twice the warp's own period - so the 64-block octave
+     * arrives with an effective wavelength of ~16 blocks, which is the design floor
+     * {@link #DITHER_WAVELENGTH} and below the scale a per-column threshold can sit on. At 0.75 the
+     * effective scales stay at ~150 / ~50 blocks: still broken up, still far above one block, and
+     * the contact zone becomes a set of tongues tens of blocks wide instead of a coin flip.
+     *
+     * <p>Read from {@code us.dither.warpDepth} so the ACT-3 sweep could compare depths inside the
+     * real column chain without editing a constant between builds; a normal build never sets it.
+     */
+    public static final double DITHER_WARP_DEPTH_FRACTION = ditherWarpDepth();
+
+    private static double ditherWarpDepth() {
+        try {
+            return Double.parseDouble(System.getProperty("us.dither.warpDepth", "0.75"));
+        } catch (RuntimeException malformed) {
+            return 0.75;
+        }
+    }
+
+    /**
      * The perturbation as a fraction of the WINNING SCORE, before the gate clamp.
      *
      * <p>This is the fix for a real conditioning problem that the first implementation hit. A purely
@@ -181,8 +256,20 @@ public final class BoundaryTransitionField {
      * approximately {@code RELATIVE_PERTURBATION * L}, where {@code L} is the score field's own
      * correlation length. That is a property of the worldgen scales rather than of one planet, so
      * every planet gets a comparable displacement in BLOCKS.
+     *
+     * <p>ACT-3: 0.30 -&gt; 0.90, and the reason is a measurement, not a tune. At 0.30 the constant was
+     * INERT on every real planet: {@code Act3BoundaryLeverage} measured {@code bestScore} at
+     * 0.68-1.30 across the four audit seeds against a gate of 0.15, so
+     * {@code 0.30 * bestScore} already exceeded the clamp and the amplitude was pinned at the gate on
+     * 100% of the gated columns. The relative term only ever bound on worlds whose winning score is
+     * small — and there it under-powered the layer badly. On the two-candidate synthetic ramp
+     * ({@code Act3SyntheticLeverage}) the mean winning score is 0.29-0.51, so the amplitude was
+     * 0.08-0.11 instead of the 0.15 the gate allows, and the contact zone breathed by two or three
+     * cells without ever folding. Raising the term to 0.90 leaves every real planet bit-identical
+     * (the clamp still binds for any {@code bestScore >= 0.167}) and gives the low-score worlds the
+     * displacement the relative formulation was written to promise them.
      */
-    public static final double RELATIVE_PERTURBATION = 0.30;
+    public static final double RELATIVE_PERTURBATION = 0.90;
 
     /**
      * Wavelength of the spatially coherent surface DITHER pattern, in blocks.
@@ -211,10 +298,27 @@ public final class BoundaryTransitionField {
      * displacement smoother than the boundary's own structure erases it. Making the depth
      * proportional keeps every octave in its own scale range, so the fine one really is fine.
      *
-     * <p>0.75 is deep enough to turn a level set into a hooked, inlet-bearing curve rather than an
-     * arc, and shallow enough that the octave's own wavelength still dominates its level set.
+     * <p>ACT-3: 0.75 -&gt; 8.0, and this is the second half of the same measurement that produced
+     * {@link #E_BROAD}. At 0.75 the warp bends each carrier only slightly, so the displaced contour
+     * inherits almost none of the carrier's curvature and the aggregate turning gain was 0.0018.
+     * The sweep in {@code Act3BoundaryFeasible} shows why: at the old depth no weight distribution at
+     * all reaches the contract (best 0.0085), and the depth has to rise before the weights can matter.
+     * 8.0 is the smallest depth at which the synthetic contacts also fold: at 5.0 three of the four
+     * synthetic scenarios crossed their border more often but the DESERT|ROCKY contact stayed a
+     * single clean sweep at 34 -> 38 crossings.
+     *
+     * <p>What it costs is stated rather than hidden. The sample coordinate is displaced by
+     * {@code 8 * wavelength} while the warp itself varies over {@code 4 * wavelength}, so each carrier
+     * is traversed about three times faster than its own period and the EFFECTIVE wavelengths become
+     * roughly 64 / 21 / 7 blocks instead of 192 / 64 / 22. All three stay well above one block, which
+     * is the property that separates an eroded coast from salt and pepper, and the anti-noise guards
+     * hold with room to spare on all four audit seeds ({@code turnsGain} ratio 1.12, largest body
+     * share 0.97-1.00). What is genuinely lost is the claim that the 192-block octave is still a
+     * 192-block feature: it is not, it is a 64-block one. The alternative — keeping 0.75 and accepting
+     * a layer that moves 11% of columns while adding no enclosed pockets — was measured and rejected,
+     * because a boundary layer that cannot detach a tongue is not doing the job its name claims.
      */
-    public static final double WARP_DEPTH_FRACTION = 0.75;
+    public static final double WARP_DEPTH_FRACTION = 8.0;
 
     /** The immutable planet-folded seed. The field holds no mutable state. */
     private final long seed;
@@ -320,7 +424,38 @@ public final class BoundaryTransitionField {
 
     /** The spatially coherent dither value in [0, 1] driving the surface material mixture. */
     public double ditherValue(int indexA, int indexB, int x, int z) {
-        return rawDetail(pairKey(indexA, indexB), 0x5D17L, x, z) * 0.5 + 0.5;
+        return rawDetailCoarse(pairKey(indexA, indexB), 0x5D17L, x, z) * 0.5 + 0.5;
+    }
+
+    /**
+     * ACT-3: the dither field WITHOUT the {@link #FINE_WAVELENGTH} octave.
+     *
+     * <p>Measured cause of the visible mottle ("мазня"), seed 19234, VOLCANIC_system_0000_planet_00
+     * z=-900: inside a biome contact zone the neighbour share is 0.497 and the decision is
+     * {@code dither01 < 0.497}. The dither was {@code rawDetail}, whose finest octave is 22 blocks
+     * at weight 0.18 - a value-noise slope of about 0.14 per block, i.e. MORE than the distance to
+     * the threshold. Consecutive columns read 0.425 / 0.564 / 0.383 / 0.419, so the material
+     * alternated every 1-2 blocks over a whole 64-block window (measured 40.6% of neighbouring
+     * pairs differing while the material ROLE was constant).
+     *
+     * <p>A threshold on a field is only as coherent as the field's FINEST octave, so the dither
+     * reads the 192-block and 64-block octaves only (renormalised). Their combined slope is about
+     * 0.03-0.05 per block, which makes the contact zone a set of tongues tens of blocks wide - the
+     * "mixture broken up at a readable scale" the class documents - instead of a per-block coin
+     * flip. {@link #edgeDetail} and {@link #bias} keep the fine octave: they move the CONTOUR by a
+     * fraction of a block, they are not a per-column threshold.
+     *
+     * <p>ACT-3, second half: this stack also has its OWN warp depth ({@link #DITHER_WARP_DEPTH_FRACTION}),
+     * not the erosion stack's. Sharing one depth is what put the 12.5% worst window back after the
+     * contour was fixed; see that constant for the measurement.
+     */
+    private double rawDetailCoarse(long pairSeed, long salt, int x, int z) {
+        double broad = octave(pairSeed ^ salt ^ 0x62L, BROAD_WAVELENGTH,
+                DITHER_WARP_DEPTH_FRACTION, x, z);
+        double medium = octave(pairSeed ^ salt ^ 0x6DL, MEDIUM_WAVELENGTH,
+                DITHER_WARP_DEPTH_FRACTION, x, z);
+        double sum = W_BROAD + W_MEDIUM;
+        return (W_BROAD * broad + W_MEDIUM * medium) / sum;
     }
 
     /**
@@ -336,38 +471,63 @@ public final class BoundaryTransitionField {
     }
 
     /**
-     * {@code w1*broad + w2*medium + w3*fine}, every octave domain-warped at four times its own
-     * wavelength so the warp BENDS the wrinkle instead of injecting block-scale jitter.
+     * {@code E_BROAD*broad + E_MEDIUM*medium + E_FINE*fine}, every octave domain-warped at four times
+     * its own wavelength so the warp BENDS the wrinkle instead of injecting block-scale jitter.
+     *
+     * <p>This is the EROSION stack, and its weights are {@link #E_BROAD}/{@link #E_MEDIUM}/
+     * {@link #E_FINE}, not the dither's {@link #W_*}. The dither deliberately drops the fine octave
+     * because a per-column threshold must not sit on a field whose finest scale is finer than the
+     * threshold distance; the contour has no such constraint — it is a continuous displacement, not
+     * a threshold — so it keeps all three and weights the fine one heaviest. See
+     * {@link #E_BROAD} for the measurement that chose them.
      */
     private double rawDetail(long pairSeed, long salt, int x, int z) {
-        double broad = octave(pairSeed ^ salt ^ 0x62L, BROAD_WAVELENGTH, x, z);
-        double medium = octave(pairSeed ^ salt ^ 0x6DL, MEDIUM_WAVELENGTH, x, z);
-        double fine = octave(pairSeed ^ salt ^ 0x66L, FINE_WAVELENGTH, x, z);
-        return W_BROAD * broad + W_MEDIUM * medium + W_FINE * fine;
+        double broad = octave(pairSeed ^ salt ^ 0x62L, BROAD_WAVELENGTH, WARP_DEPTH_FRACTION, x, z);
+        double medium = octave(pairSeed ^ salt ^ 0x6DL, MEDIUM_WAVELENGTH, WARP_DEPTH_FRACTION, x, z);
+        double fine = octave(pairSeed ^ salt ^ 0x66L, FINE_WAVELENGTH, WARP_DEPTH_FRACTION, x, z);
+        return E_BROAD * broad + E_MEDIUM * medium + E_FINE * fine;
     }
 
     /**
      * One deterministic octave in [-1, 1] at the given wavelength, with a broad, shallow domain
-     * warp.
+     * warp whose depth is the caller's.
      *
-     * <p>The warp is four times broader and half as deep as the carrier. That asymmetry is what
-     * turns a blob into a hook: a warp of the same scale would just add block-scale jitter
-     * (salt and pepper), while no warp at all would leave a circular level set.
+     * <p>The warp is four times broader and proportionally shallower than the carrier. That
+     * asymmetry is what turns a blob into a hook: a warp of the same scale would just add block-scale
+     * jitter (salt and pepper), while no warp at all would leave a circular level set.
+     *
+     * <p>The depth is a PARAMETER because the two stacks that call this have opposite requirements,
+     * and ACT-3 measured both. The contour ({@link #rawDetail}) needs a deep warp so the displaced
+     * level set inherits the carrier's curvature and tongues actually detach. A per-column threshold
+     * ({@link #rawDetailCoarse}) needs the opposite: its tongue width is the share's own fluctuation
+     * divided by this field's slope, so a deep warp there produces tongues of one block. The
+     * contract is that the warp stays a FRACTION of the wavelength it bends -
+     * {@code warpDepth * wavelength} against {@code 4 * wavelength} - which is why
+     * {@link #DITHER_WARP_DEPTH_FRACTION} and {@link #WARP_DEPTH_FRACTION} are different constants.
      */
-    private static double octave(long s, double wavelength, int x, int z) {
+    private static double octave(long s, double wavelength, double warpDepth, int x, int z) {
         // The warp is four times broader and proportionally shallower than the carrier: it bends the
         // wrinkle rather than jittering it, which is what separates an eroded coast from a noisy one,
         // and being a FRACTION of the wavelength it can never overwhelm the scale it is bending.
         double warpWavelength = wavelength * 4.0;
-        double warpBlocks = wavelength * WARP_DEPTH_FRACTION;
+        double warpBlocks = wavelength * warpDepth;
         double wx = x + warpBlocks * (value01(s ^ 0x77A1L, x, z, warpWavelength) - 0.5);
         double wz = z + warpBlocks * (value01(s ^ 0x77A2L, x, z, warpWavelength) - 0.5);
         return value01(s, wx, wz, wavelength) * 2.0 - 1.0;
     }
 
-    /** Smooth value noise in [0, 1] at integer coordinates. */
+    /** Smooth value noise in [0, 1] at integer coordinates, at the given WAVELENGTH in blocks. */
     private static double value01(long s, int x, int z, double wavelength) {
-        return value01(s, (double) x, (double) z, 1.0 / wavelength);
+        // ACT-3 BUG FIX (measured): this used to delegate with `1.0 / wavelength`, while the
+        // coordinate overload divides by its argument. The two together MULTIPLIED the sample
+        // coordinate by the wavelength, so every octave had a period of 1/wavelength of a block -
+        // i.e. the domain WARP was per-block white noise with an amplitude of 0.75*wavelength
+        // (144 blocks for the 192-block octave). Measured on VOLCANIC_system_0000_planet_00 at
+        // z=-900: dither01 read 0.425 / 0.564 / 0.383 / 0.419 on consecutive columns, and the
+        // contact-zone threshold (share 0.497) therefore flipped the surface material every 1-2
+        // blocks - the visible mottle. With the warp smooth, the field bends instead of jittering,
+        // which is what the octave's own documentation says it must do.
+        return value01(s, (double) x, (double) z, wavelength);
     }
 
     /** Smooth value noise in [0, 1] at continuous coordinates. */

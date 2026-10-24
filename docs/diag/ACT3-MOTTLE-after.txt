@@ -1,0 +1,96 @@
+# ACT-3 B1 MOTTLE: share of neighbouring columns 1 block apart with a DIFFERENT surface material
+# seed=19234 transects=600 blocks step 1 rows z=[0, 1200, -2400]
+# material = col.materialRole -> MaterialVariantField.index -> PlanetMaterial (same path as PlanetChunkGenerator.applyMaterialVariant)
+# target: mottleInterior <= 0.10
+
+## VOLCANIC_system_0000_planet_00 surface=SOLID_VOLCANIC
+MOTTLE pairs=1797 changes=9 mottle=0.0050 mottleInterior=0.0045 roleFlip=0.0006 roleRunMedian=600 roleRunMean=450.0000
+ROLE_PAIRS MOUNTAIN->PRIMARY_SURFACE 1
+MAT_PAIRS MOUNTAIN->MOUNTAIN van.basalt->van.blackstone 2 | MOUNTAIN->MOUNTAIN van.blackstone->van.basalt 2 | GEOTHERMAL->GEOTHERMAL us.cinderstone->van.basalt 1 | GEOTHERMAL->GEOTHERMAL van.basalt->us.cinderstone 1 | GEOTHERMAL->GEOTHERMAL van.tuff->van.basalt 1 | MOUNTAIN->PRIMARY_SURFACE van.basalt->us.cinderstone 1
+
+## VOLCANIC_system_0005_planet_00 surface=SOLID_VOLCANIC
+MOTTLE pairs=1797 changes=9 mottle=0.0050 mottleInterior=0.0045 roleFlip=0.0006 roleRunMedian=600 roleRunMean=450.0000
+ROLE_PAIRS PRIMARY_SURFACE->GEOTHERMAL 1
+MAT_PAIRS GEOTHERMAL->GEOTHERMAL us.cinderstone->van.basalt 2 | GEOTHERMAL->GEOTHERMAL van.basalt->us.cinderstone 2 | GEOTHERMAL->GEOTHERMAL van.basalt->van.tuff 2 | GEOTHERMAL->GEOTHERMAL van.tuff->van.basalt 2 | PRIMARY_SURFACE->GEOTHERMAL us.cinderstone->van.basalt 1
+
+## VOLCANIC_system_0009_planet_00 surface=SOLID_VOLCANIC
+MOTTLE pairs=1797 changes=4 mottle=0.0022 mottleInterior=0.0012 roleFlip=0.0011 roleRunMedian=340 roleRunMean=360.0000
+ROLE_PAIRS GEOTHERMAL->PRIMARY_SURFACE 2
+MAT_PAIRS GEOTHERMAL->PRIMARY_SURFACE van.basalt->us.cinderstone 2 | GEOTHERMAL->GEOTHERMAL van.tuff->van.basalt 1 | PRIMARY_SURFACE->PRIMARY_SURFACE us.cinderstone->us.astral_basalt 1
+
+## ROCKY_system_0000_planet_01 surface=SOLID_BARREN
+MOTTLE pairs=1797 changes=11 mottle=0.0061 mottleInterior=0.0061 roleFlip=0.0000 roleRunMedian=600 roleRunMean=600.0000
+ROLE_PAIRS 
+MAT_PAIRS PRIMARY_SURFACE->PRIMARY_SURFACE van.andesite->van.basalt 3 | PRIMARY_SURFACE->PRIMARY_SURFACE van.basalt->van.andesite 2 | PRIMARY_SURFACE->PRIMARY_SURFACE van.basalt->van.stone 2 | PRIMARY_SURFACE->PRIMARY_SURFACE van.stone->van.basalt 2 | PRIMARY_SURFACE->PRIMARY_SURFACE us.astral_basalt->van.stone 1 | PRIMARY_SURFACE->PRIMARY_SURFACE van.stone->us.astral_basalt 1
+
+## ROCKY_system_0000_planet_02 surface=SOLID_ROCKY
+MOTTLE pairs=1797 changes=16 mottle=0.0089 mottleInterior=0.0063 roleFlip=0.0045 roleRunMedian=74 roleRunMean=163.6364
+ROLE_PAIRS PRIMARY_SURFACE->MOUNTAIN 3 | MOUNTAIN->PRIMARY_SURFACE 2 | PRIMARY_SURFACE->SEDIMENT 2 | SEDIMENT->PRIMARY_SURFACE 1
+MAT_PAIRS MOUNTAIN->MOUNTAIN van.stone->van.terracotta 3 | MOUNTAIN->MOUNTAIN van.terracotta->van.stone 3 | PRIMARY_SURFACE->MOUNTAIN us.astral_basalt->van.stone 2 | PRIMARY_SURFACE->SEDIMENT van.stone->us.salt_crust 2 | MOUNTAIN->MOUNTAIN van.sandstone->van.terracotta 1 | MOUNTAIN->MOUNTAIN van.terracotta->van.sandstone 1
+
+## ROCKY_system_0001_planet_03 surface=SOLID_BARREN
+MOTTLE pairs=1797 changes=1 mottle=0.0006 mottleInterior=0.0000 roleFlip=0.0006 roleRunMedian=600 roleRunMean=450.0000
+ROLE_PAIRS PRIMARY_SURFACE->CRYSTAL 1
+MAT_PAIRS PRIMARY_SURFACE->CRYSTAL van.stone->us.crystalstone 1
+
+## OCEANIC_system_0001_planet_01 surface=OCEANIC
+MOTTLE pairs=1797 changes=20 mottle=0.0111 mottleInterior=0.0111 roleFlip=0.0000 roleRunMedian=600 roleRunMean=600.0000
+ROLE_PAIRS 
+MAT_PAIRS SOIL->SOIL us.salt_crust->van.clay 10 | SOIL->SOIL van.clay->us.salt_crust 10
+
+## OCEANIC_system_0002_planet_00 surface=OCEANIC
+MOTTLE pairs=1797 changes=8 mottle=0.0045 mottleInterior=0.0045 roleFlip=0.0000 roleRunMedian=600 roleRunMean=600.0000
+ROLE_PAIRS 
+MAT_PAIRS SOIL->SOIL van.mud->van.clay 5 | SOIL->SOIL van.clay->van.mud 3
+
+## OCEANIC_system_0002_planet_01 surface=OCEANIC
+MOTTLE pairs=1797 changes=0 mottle=0.0000 mottleInterior=0.0000 roleFlip=0.0000 roleRunMedian=600 roleRunMean=600.0000
+ROLE_PAIRS 
+MAT_PAIRS 
+
+## ICE_system_0000_planet_03 surface=SOLID_ICE
+MOTTLE pairs=1797 changes=20 mottle=0.0111 mottleInterior=0.0050 roleFlip=0.0045 roleRunMedian=53 roleRunMean=163.6364
+ROLE_PAIRS PRIMARY_SURFACE->SEDIMENT 3 | SEDIMENT->PRIMARY_SURFACE 3 | MOUNTAIN->PRIMARY_SURFACE 1 | PRIMARY_SURFACE->MOUNTAIN 1
+MAT_PAIRS MOUNTAIN->MOUNTAIN van.packed_ice->us.cryoclast 5 | MOUNTAIN->MOUNTAIN us.cryoclast->van.packed_ice 4 | MOUNTAIN->MOUNTAIN us.cryoclast->us.froststone 2 | PRIMARY_SURFACE->SEDIMENT us.frost_soil->us.salt_crust 2 | SEDIMENT->PRIMARY_SURFACE us.salt_crust->us.frost_soil 2 | MOUNTAIN->MOUNTAIN us.froststone->us.cryoclast 1
+
+## ICE_system_0000_planet_04 surface=SOLID_ICE
+MOTTLE pairs=1797 changes=3 mottle=0.0017 mottleInterior=0.0011 roleFlip=0.0006 roleRunMedian=600 roleRunMean=450.0000
+ROLE_PAIRS PRIMARY_SURFACE->CRYSTAL 1
+MAT_PAIRS PRIMARY_SURFACE->CRYSTAL us.frost_soil->us.crystalstone 1 | PRIMARY_SURFACE->PRIMARY_SURFACE us.frost_soil->us.froststone 1 | PRIMARY_SURFACE->PRIMARY_SURFACE us.froststone->us.frost_soil 1
+
+## ICE_system_0001_planet_02 surface=SOLID_ICE
+MOTTLE pairs=1797 changes=22 mottle=0.0122 mottleInterior=0.0035 roleFlip=0.0106 roleRunMedian=22 roleRunMean=81.8182
+ROLE_PAIRS SEDIMENT->PRIMARY_SURFACE 6 | PRIMARY_SURFACE->SEDIMENT 5 | CRYSTAL->MOUNTAIN 2 | MOUNTAIN->CRYSTAL 2 | PRIMARY_SURFACE->MOUNTAIN 2 | CRYSTAL->PRIMARY_SURFACE 1
+MAT_PAIRS PRIMARY_SURFACE->SEDIMENT us.froststone->us.salt_crust 4 | SEDIMENT->PRIMARY_SURFACE us.salt_crust->us.froststone 3 | CRYSTAL->MOUNTAIN us.prismstone->us.froststone 2 | MOUNTAIN->CRYSTAL us.froststone->us.prismstone 2 | PRIMARY_SURFACE->PRIMARY_SURFACE van.packed_ice->van.snow 2 | PRIMARY_SURFACE->PRIMARY_SURFACE van.snow->van.packed_ice 2
+
+## DESERT_system_0001_planet_00 surface=SOLID_DESERT
+MOTTLE pairs=1797 changes=22 mottle=0.0122 mottleInterior=0.0090 roleFlip=0.0033 roleRunMedian=95 roleRunMean=200.0000
+ROLE_PAIRS PRIMARY_SURFACE->SEDIMENT 3 | SEDIMENT->PRIMARY_SURFACE 3
+MAT_PAIRS SEDIMENT->SEDIMENT us.salt_crust->van.sand 7 | SEDIMENT->SEDIMENT van.sand->us.salt_crust 7 | PRIMARY_SURFACE->SEDIMENT van.calcite->van.sand 3 | SEDIMENT->PRIMARY_SURFACE van.sand->van.calcite 3 | SEDIMENT->SEDIMENT van.red_sand->van.sand 1 | SEDIMENT->SEDIMENT van.sand->van.red_sand 1
+
+## DESERT_system_0005_planet_01 surface=SOLID_DESERT
+MOTTLE pairs=1797 changes=10 mottle=0.0056 mottleInterior=0.0059 roleFlip=0.0028 roleRunMedian=107 roleRunMean=225.0000
+ROLE_PAIRS SEDIMENT->PRIMARY_SURFACE 3 | PRIMARY_SURFACE->SEDIMENT 2
+MAT_PAIRS PRIMARY_SURFACE->PRIMARY_SURFACE van.sand->van.calcite 4 | PRIMARY_SURFACE->PRIMARY_SURFACE van.calcite->van.sand 3 | PRIMARY_SURFACE->PRIMARY_SURFACE van.sand->van.red_sand 2 | PRIMARY_SURFACE->PRIMARY_SURFACE van.red_sand->van.sand 1
+
+## DESERT_system_0010_planet_01 surface=SOLID_DESERT
+MOTTLE pairs=1797 changes=8 mottle=0.0045 mottleInterior=0.0048 roleFlip=0.0028 roleRunMedian=158 roleRunMean=225.0000
+ROLE_PAIRS PRIMARY_SURFACE->SEDIMENT 3 | SEDIMENT->PRIMARY_SURFACE 2
+MAT_PAIRS PRIMARY_SURFACE->PRIMARY_SURFACE van.red_sand->van.sand 2 | PRIMARY_SURFACE->PRIMARY_SURFACE van.sand->van.red_sand 2 | PRIMARY_SURFACE->PRIMARY_SURFACE van.calcite->van.sand 1 | PRIMARY_SURFACE->PRIMARY_SURFACE van.sand->van.calcite 1 | SEDIMENT->SEDIMENT van.red_sand->van.sand 1 | SEDIMENT->SEDIMENT van.sand->van.red_sand 1
+
+## EARTHLIKE_system_0007_planet_01 surface=SOLID_ROCKY
+MOTTLE pairs=1797 changes=87 mottle=0.0484 mottleInterior=0.0442 roleFlip=0.0050 roleRunMedian=112 roleRunMean=150.0000
+ROLE_PAIRS PRIMARY_SURFACE->SEDIMENT 4 | SEDIMENT->PRIMARY_SURFACE 4 | GEOTHERMAL->PRIMARY_SURFACE 1
+MAT_PAIRS PRIMARY_SURFACE->PRIMARY_SURFACE van.basalt->van.sand 15 | PRIMARY_SURFACE->PRIMARY_SURFACE van.sand->van.basalt 15 | PRIMARY_SURFACE->PRIMARY_SURFACE van.stone->van.basalt 14 | PRIMARY_SURFACE->PRIMARY_SURFACE van.basalt->van.stone 13 | PRIMARY_SURFACE->PRIMARY_SURFACE us.rustrock->van.stone 10 | PRIMARY_SURFACE->PRIMARY_SURFACE van.stone->us.rustrock 10
+
+## EARTHLIKE_system_0013_planet_01 surface=SOLID_FOREST
+MOTTLE pairs=1797 changes=0 mottle=0.0000 mottleInterior=0.0000 roleFlip=0.0000 roleRunMedian=600 roleRunMean=600.0000
+ROLE_PAIRS 
+MAT_PAIRS 
+
+## EARTHLIKE_system_0016_planet_00 surface=SOLID_FOREST
+MOTTLE pairs=1797 changes=0 mottle=0.0000 mottleInterior=0.0000 roleFlip=0.0000 roleRunMedian=600 roleRunMean=600.0000
+ROLE_PAIRS 
+MAT_PAIRS 
+
+## BARREN found=0

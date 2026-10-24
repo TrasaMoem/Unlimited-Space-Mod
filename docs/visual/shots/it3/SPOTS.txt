@@ -1,0 +1,38 @@
+# ACT-3 E camera spots — printed by tools/Act3FrameSpots (audit lane), seed 19234.
+# Format: /tp @s x y z yaw pitch  (run inside unlimitedspace:planet/<code>/orbit)
+== FOREST system_0013_planet_01 surface=SOLID_FOREST sea=42 land=7085/15876 highest=64
+   GROUND  /tp @s 3744 61 -3552 0 8   (relief span 8.00)
+   AERIAL  /tp @s 3744 116 -3552 0 30
+   TOP     /tp @s 3744 171 -3552 0 90
+   SHORE   /tp @s 1824 44 -4000 0 6   (water neighbours 5.00)
+== BARREN system_0000_planet_01 surface=SOLID_BARREN sea=54 land=5275/15876 highest=88
+   GROUND  /tp @s -1312 73 -480 0 8   (relief span 21.00)
+   AERIAL  /tp @s -1312 128 -480 0 30
+   TOP     /tp @s -1312 183 -480 0 90
+   SHORE   /tp @s -2016 57 -4000 0 6   (water neighbours 7.00)
+== ROCKY system_0002_planet_01 surface=SOLID_ROCKY sea=44 land=7683/15876 highest=270
+   GROUND  /tp @s -544 63 -800 0 8   (relief span 69.00)
+   AERIAL  /tp @s -544 118 -800 0 30
+   TOP     /tp @s -544 173 -800 0 90
+   SHORE   /tp @s 2848 48 -3552 0 6   (water neighbours 6.00)
+== OCEANIC system_0001_planet_01 surface=OCEANIC sea=81 land=942/15876 highest=103
+   GROUND  /tp @s 2208 99 -3104 0 8   (relief span 12.00)
+   AERIAL  /tp @s 2208 154 -3104 0 30
+   TOP     /tp @s 2208 209 -3104 0 90
+   SHORE   /tp @s -2208 84 -4000 0 6   (water neighbours 5.00)
+== VOLCANIC system_0000_planet_00 surface=SOLID_VOLCANIC sea=37 land=14720/15876 highest=260
+   GROUND  /tp @s 2592 56 -3936 0 8   (relief span 60.00)
+   AERIAL  /tp @s 2592 111 -3936 0 30
+   TOP     /tp @s 2592 166 -3936 0 90
+   LAVA    /tp @s 2976 76 -1504 0 12   (lavaMask 0.83)
+   LAVAAIR /tp @s 2976 120 -1504 0 35
+== ICE system_0000_planet_03 surface=SOLID_ICE sea=54 land=4701/15876 highest=210
+   GROUND  /tp @s -1248 73 -3232 0 8   (relief span 86.00)
+   AERIAL  /tp @s -1248 128 -3232 0 30
+   TOP     /tp @s -1248 183 -3232 0 90
+   SHORE   /tp @s 1760 61 -3680 0 6   (water neighbours 8.00)
+== DESERT system_0005_planet_01 surface=SOLID_DESERT sea=54 land=4023/15876 highest=100
+   GROUND  /tp @s -2016 73 -608 0 8   (relief span 42.00)
+   AERIAL  /tp @s -2016 128 -608 0 30
+   TOP     /tp @s -2016 183 -608 0 90
+   SHORE   /tp @s -992 56 -4000 0 6   (water neighbours 7.00)

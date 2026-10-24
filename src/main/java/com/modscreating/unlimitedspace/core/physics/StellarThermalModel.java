@@ -291,12 +291,25 @@ public final class StellarThermalModel {
         return contains(compatibleTypes(temperatureK), type);
     }
 
-    /** Temperature-compatible rocky archetypes, coldest → hottest. */
+    /**
+     * Temperature-compatible rocky archetypes, coldest → hottest.
+     *
+     * <p>ACT-3 C1: FOREST is a LIVING surface, so it is only offered where the canonical water phase
+     * is stable LIQUID ({@code WaterPhaseModel.MIXED_TOP_K}). Measured: of the FOREST worlds that
+     * {@link #reconcileType} produced, the great majority sat at 230..275 K, where the phase is
+     * SOLID or MIXED — the canonical REC validator rejects every one of them, so a world whose menu
+     * said "Forest" could never carry vegetation. A frozen world is ICE / ROCKY / BARREN, never a
+     * forest. Nothing else in the table changes.
+     */
     public static PlanetType[] compatibleTypes(double temperatureK) {
         double t = clamp(temperatureK, T_MIN, T_MAX);
         if (t < 170.0) return new PlanetType[]{PlanetType.ICE};
         if (t < 230.0) return new PlanetType[]{PlanetType.ICE, PlanetType.BARREN, PlanetType.ROCKY};
-        if (t < 275.0) return new PlanetType[]{PlanetType.ROCKY, PlanetType.OCEAN, PlanetType.FOREST, PlanetType.BARREN};
+        if (t < 275.0) return new PlanetType[]{PlanetType.ROCKY, PlanetType.OCEAN, PlanetType.BARREN};
+        // 275..277 K is the mixed ice/water band: still not a forest.
+        if (t < com.modscreating.unlimitedspace.core.worldgen.fluids.WaterPhaseModel.MIXED_TOP_K) {
+            return new PlanetType[]{PlanetType.ROCKY, PlanetType.OCEAN, PlanetType.BARREN};
+        }
         if (t < 315.0) return new PlanetType[]{PlanetType.ROCKY, PlanetType.FOREST, PlanetType.OCEAN, PlanetType.DESERT};
         if (t < 365.0) return new PlanetType[]{PlanetType.DESERT, PlanetType.ROCKY, PlanetType.BARREN};
         if (t < 430.0) return new PlanetType[]{PlanetType.BARREN, PlanetType.DESERT, PlanetType.VOLCANIC};

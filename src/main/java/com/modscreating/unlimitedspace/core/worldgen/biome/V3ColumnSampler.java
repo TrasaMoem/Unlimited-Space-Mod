@@ -54,6 +54,16 @@ public final class V3ColumnSampler {
     private static final int SLOPE_STEP = 1;
     /** Slope normalisation: how many blocks of rise per column counts as a full slope of 1. */
     private static final double SLOPE_SCALE = 6.0;
+    /**
+     * ACT-3: the WIDE slope baseline in blocks, for the material layer.
+     *
+     * <p>On integer heights a 1-block difference on a gentle ramp alternates 0 / 1, so
+     * {@link #SLOPE_STEP}-based slope alternates 0.000 / 0.167 column by column - measured as the
+     * direct cause of the material mottle (see {@code WorldgenColumnSample.slopeWide}). Dividing the
+     * wide difference by its own baseline keeps the units identical (rise per block), so a constant
+     * ramp reads the same value at both baselines and only the alternation is removed.
+     */
+    private static final int SLOPE_WIDE_STEP = 8;
 
     /**
      * ACT-C ITEM 1c — the rock share from which a column on a {@code SOLID_ROCKY} planet counts as
@@ -179,6 +189,7 @@ public final class V3ColumnSampler {
             out.basinEnvelope = shaperScratch.basinEnvelope;
             memoPublish(x, z, out.height);
             out.slope = slopeAt(x, z, out.height);
+            out.slopeWide = slopeWideAt(x, z, out.height);
             out.landform = shaper.landformIdentity(x, z);
             out.landformStrength = shaper.landformStrength(x, z);
             // ACT V4: the STRUCTURAL channel. The shaper publishes the spire deformation it already
@@ -281,6 +292,27 @@ public final class V3ColumnSampler {
                 Math.max(Math.abs(south - (double) centerHeight),
                         Math.abs(north - (double) centerHeight)));
         return clamp01(d / SLOPE_SCALE);
+    }
+
+    /**
+     * ACT-3: the same maximum-difference slope over an {@link #SLOPE_WIDE_STEP}-block baseline,
+     * normalised by that baseline so it stays in "blocks of rise per block / SLOPE_SCALE" units.
+     *
+     * <p>Measured purpose: it is the low-frequency companion of {@link #slopeAt}. On a constant
+     * ramp both read 0.167; on a 0 / 1 staircase only this one is constant. The material layer
+     * reads it, so a gentle ramp no longer flips a candidate's weight by 70% every other column.
+     */
+    private double slopeWideAt(int x, int z, int centerHeight) {
+        if (shaper == null) return 0.0;
+        int east = memoHeight(x + SLOPE_WIDE_STEP, z);
+        int west = memoHeight(x - SLOPE_WIDE_STEP, z);
+        int south = memoHeight(x, z + SLOPE_WIDE_STEP);
+        int north = memoHeight(x, z - SLOPE_WIDE_STEP);
+        double d = Math.max(Math.max(Math.abs(east - (double) centerHeight),
+                Math.abs(west - (double) centerHeight)),
+                Math.max(Math.abs(south - (double) centerHeight),
+                        Math.abs(north - (double) centerHeight)));
+        return clamp01(d / (SLOPE_WIDE_STEP * SLOPE_SCALE));
     }
 
     /**

@@ -179,8 +179,27 @@ public record PlanetWorldgenProfile(
         com.modscreating.unlimitedspace.core.habitability.SystemHabitability.Result habitability =
                 com.modscreating.unlimitedspace.core.habitability.SystemHabitability.of(system);
         boolean actual = habitability.isActuallyHabitable(planetId.orbitIndex());
+        // ACT-3 C1: a FOREST world is a LIVING world by identity.
+        //
+        // The defect this closes (ACT-2 §9.4, re-measured in docs/diag/ACT3-FOREST.md): the only
+        // FOREST world of seed 19234 sits in a system that drew PATTERN 4, so no slot existed,
+        // `actual` was false and the world grew no trees while its menu said "Forest". PATTERN 4 is
+        // the user's own table ("this system has no habitable world") and the audit lane locks
+        // "P4 → zero candidates" and "a non-candidate is never actually habitable", so the honest
+        // fix is to stop deriving VEGETATION from the slot verdict for this one world class rather
+        // than to bend the pattern: a forest surface that passes the canonical REC validator can
+        // carry plants. Mobs and structures stay bound to `actual` (see LifeState.of's 3-arg form),
+        // so nothing else about the world changes.
+        boolean forestVegetation = actual
+                || (planet.properties().type()
+                        == com.modscreating.unlimitedspace.core.planets.PlanetType.FOREST
+                    && com.modscreating.unlimitedspace.core.habitability.HabitabilityValidator
+                            .isPhysicallyHabitable(
+                                    com.modscreating.unlimitedspace.core.habitability
+                                            .HabitabilityProfile.ofPlanet(planet.properties())));
         com.modscreating.unlimitedspace.core.habitability.LifeState life =
                 com.modscreating.unlimitedspace.core.habitability.LifeState.of(actual,
+                        forestVegetation,
                         com.modscreating.unlimitedspace.core.habitability.MobEcologyProfile
                                 .of(planet.seed().value(), actual).mobsEnabled());
         return from(planetId, planet.properties(), life);

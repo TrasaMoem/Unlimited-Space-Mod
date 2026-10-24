@@ -164,6 +164,16 @@ public final class MaterialVariantField {
      */
     private final double[] weight;
 
+    /** ACT-3: the channel scratch read by {@link #explain} - same lifetime rules as {@link #weight}. */
+    private final double[] channels = new double[7];
+    private static final int CH_SNOW = 0;
+    private static final int CH_ROCK = 1;
+    private static final int CH_ALPINE = 2;
+    private static final int CH_SEDIMENT = 3;
+    private static final int CH_THERMAL = 4;
+    private static final int CH_CRYSTAL = 5;
+    private static final int CH_SPIRE = 6;
+
     /**
      * The planet's material subsystem seed. It is the ONLY spatial input, and it is a CONSTANT of
      * the planet, so the facies pattern of a world is reproducible from the world seed alone.
@@ -670,10 +680,88 @@ public final class MaterialVariantField {
     public int index(WorldgenColumnSample col, int x, int z) {
         if (variants.length == 0 || col == null) return -1;
         if (variants.length == 1) return 0;
+        double total = computeWeights(col, x, z);
 
+        // ---- the NEAREST-WEIGHT CHOICE: where the coherent field falls inside that distribution ----
+        // The candidate whose cumulative weight interval contains the field value wins. The
+        // intervals are the weights, so the share of each material equals its weight share, and the
+        // field is smooth, so each material forms a coherent region whose border is a CURVE that
+        // follows the signals. A pure argmax would collapse to one block again (the V3.6 defect);
+        // a per-column random roll would be salt-and-pepper. This is the continuous middle, and it
+        // is a pure function of (faciesSeed, x, z, role, column): no Random, no per-column state.
+        double target = faciesAt(x, z) * total;
+        double acc = 0.0;
+        for (int i = 0; i < variants.length; i++) {
+            acc += weight[i];
+            if (target < acc) return i;
+        }
+        return variants.length - 1;
+    }
+
+    /**
+     * ACT-3 DIAGNOSTIC ONLY: the same decision, printed as numbers.
+     *
+     * <p>It exists because the ACT-3 mottle audit found that the alternating materials on the
+     * worst real transect share ONE role - i.e. the visible speckle is decided by THIS class, not
+     * by the role - and a cause has to be read off the actual channel values rather than guessed.
+     * It calls {@link #computeWeights} and {@link #faciesAt}, the very functions {@link #index}
+     * uses, so it can never drift from the hot path. Never called from worldgen.
+     */
+    public String explain(WorldgenColumnSample col, int x, int z) {
+        if (variants.length == 0 || col == null) return "no-variants";
+        double total = computeWeights(col, x, z);
+        double facies = faciesAt(x, z);
+        StringBuilder sb = new StringBuilder();
+        sb.append("facies=").append(String.format(java.util.Locale.ROOT, "%.4f", facies))
+                .append(" snow=").append(fmt(channels[CH_SNOW]))
+                .append(" rock=").append(fmt(channels[CH_ROCK]))
+                .append(" alpine=").append(fmt(channels[CH_ALPINE]))
+                .append(" sed=").append(fmt(channels[CH_SEDIMENT]))
+                .append(" thermal=").append(fmt(channels[CH_THERMAL]))
+                .append(" crystal=").append(fmt(channels[CH_CRYSTAL]))
+                .append(" spire=").append(fmt(channels[CH_SPIRE]))
+                .append(" total=").append(fmt(total)).append(" ::");
+        double acc = 0.0;
+        for (int i = 0; i < variants.length; i++) {
+            acc += weight[i];
+            sb.append(' ').append(variants[i].id())
+                    .append(" w=").append(fmt(weight[i]))
+                    .append(" cum=").append(fmt(acc / Math.max(total, 1e-9)));
+        }
+        return sb.toString();
+    }
+
+    private static String fmt(double v) {
+        return String.format(java.util.Locale.ROOT, "%.3f", v);
+    }
+
+    /** The coherent facies position in [0,1] - one authority, read by {@link #index} and explain. */
+    private double faciesAt(int x, int z) {
+        return 0.72 * MaterialZoneMap.faciesCoarse01(faciesSeed, x, z)
+                + 0.28 * MaterialZoneMap.faciesFine01(faciesSeed, x, z);
+    }
+
+    /**
+     * Fill {@link #weight} for every candidate and return the total. The channels are the
+     * column's own already-sampled values; nothing is re-sampled and nothing is allocated.
+     */
+    private double computeWeights(WorldgenColumnSample col, int x, int z) {
         // ---- the CONTINUOUS channels of this column, all already paid for by the sampler ----
-        double snow = SurfaceMaterialField.snowAccumulation(col);
-        double rock = SurfaceMaterialField.rockExposure(col);
+        // ACT-3: the WIDE-baseline snow. Its shed term is 1 - 0.65*clamp01(slope/EXPOSED_SLOPE), so
+        // the 1-block slope of an integer height field makes it alternate 1.000 / 0.825 - a 17.5%
+        // swing of the snow weight on ALTERNATING columns, measured as a 0.376 -> 0.310 STEP on
+        // ROCKY_system_0002_planet_01. One such step moves a cumulative weight boundary by 0.013
+        // while the facies field moves 0.0014 per block, so the boundary sweeps past the field and
+        // the winning variant flips - run lengths of 2-8 blocks, worst 64-block window 10.9%. The
+        // role layer keeps the sharp reading (SurfaceMaterialField.roleAt), so no relief, biome,
+        // role or vegetation decision changes. See SurfaceMaterialField.snowAccumulationWide.
+        double snow = SurfaceMaterialField.snowAccumulationWide(col);
+        // ACT-3: the WIDE-baseline exposure. The 1-block slope of an integer height field
+        // alternates 0.000 / 0.167 on a gentle ramp; at full gain that alone swung a rock-affine
+        // candidate's weight by ~70% column by column, which was the measured cause of the mottle
+        // (see WorldgenColumnSample.slopeWide). The role layer keeps the sharp reading, so no
+        // relief, biome or role decision changes.
+        double rock = SurfaceMaterialField.rockExposureWide(col);
         double alpine = clamp01((Math.abs(col.glacialRelief) - SurfaceMaterialField.GLACIAL_EXPOSURE)
                 / SurfaceMaterialField.GLACIAL_EXPOSURE_SPAN);
         double sediment = clamp01(col.sedimentShare * (1.0 - snow));
@@ -681,14 +769,13 @@ public final class MaterialVariantField {
         double crystal = clamp01(col.crystalIntensity);
         // ACT V4: the STRUCTURAL channel - non-zero only on a real spire body.
         double spire = clamp01(col.spireIntensity);
-
-        // ---- the spatially COHERENT position inside the weight distribution ----
-        // Two scales: a large one that places whole facies regions, and a fine one that makes their
-        // borders organic. The large scale dominates, which is exactly why the result is coherent
-        // regions rather than per-column speckle. STAGE 6: large facies regions + medium variation
-        // + local accents, never salt-and-pepper.
-        double facies = 0.72 * MaterialZoneMap.faciesCoarse01(faciesSeed, x, z)
-                + 0.28 * MaterialZoneMap.faciesFine01(faciesSeed, x, z);
+        channels[CH_SNOW] = snow;
+        channels[CH_ROCK] = rock;
+        channels[CH_ALPINE] = alpine;
+        channels[CH_SEDIMENT] = sediment;
+        channels[CH_THERMAL] = thermal;
+        channels[CH_CRYSTAL] = crystal;
+        channels[CH_SPIRE] = spire;
 
         // ---- ONE CONTINUOUS WEIGHT per candidate, and the total of those weights ----
         // The weights are pure functions of the column's real channels, so raising snow really
@@ -724,21 +811,7 @@ public final class MaterialVariantField {
             weight[i] = w;
             total += w;
         }
-
-        // ---- the NEAREST-WEIGHT CHOICE: where the coherent field falls inside that distribution ----
-        // The candidate whose cumulative weight interval contains the field value wins. The
-        // intervals are the weights, so the share of each material equals its weight share, and the
-        // field is smooth, so each material forms a coherent region whose border is a CURVE that
-        // follows the signals. A pure argmax would collapse to one block again (the V3.6 defect);
-        // a per-column random roll would be salt-and-pepper. This is the continuous middle, and it
-        // is a pure function of (faciesSeed, x, z, role, column): no Random, no per-column state.
-        double target = facies * total;
-        double acc = 0.0;
-        for (int i = 0; i < variants.length; i++) {
-            acc += weight[i];
-            if (target < acc) return i;
-        }
-        return variants.length - 1;
+        return total;
     }
 
     private static double clamp01(double v) {

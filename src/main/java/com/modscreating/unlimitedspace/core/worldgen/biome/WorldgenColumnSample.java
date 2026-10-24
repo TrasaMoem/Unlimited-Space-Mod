@@ -120,6 +120,22 @@ public final class WorldgenColumnSample {
     public double elevation01 = 0.5;
     /** Local surface slope in [0, 1] from a real finite difference of the composed height. */
     public double slope;
+    /**
+     * ACT-3: the SAME slope measured over an 8-block baseline (rise per block, same units).
+     *
+     * <p>Why it exists: the composed height is an {@code int}, so a 1-block difference on a gentle
+     * ramp alternates 0 / 1 / 0 / 1 and {@link #slope} therefore alternates 0.000 / 0.167 column by
+     * column. Measured on the worst real transect of seed 19234
+     * (VOLCANIC_system_0000_planet_00, z=-900, x=-140..-120): every material flip sat exactly on a
+     * 0.167 column, because `rockExposure` read 0.269 there and 0.0 one block away - a 70% swing in
+     * one candidate's weight, which is what the facies field was being indexed into.
+     *
+     * <p>The wide baseline is normalised by its own length, so a constant ramp reads the SAME value
+     * at both baselines (8 blocks of rise over 8 blocks = 1 block per block = 0.167), while the
+     * alternation disappears. It is an input to the MATERIAL layer only; biome scoring, vegetation
+     * and relief keep reading {@link #slope}, so terrain and biome shares are untouched.
+     */
+    public double slopeWide = -1.0;
     public double mountainEnvelope;
     public double foothillEnvelope;
     public double valleyEnvelope;
@@ -270,6 +286,7 @@ public final class WorldgenColumnSample {
         this.height = 0;
         this.elevation01 = 0.5;
         this.slope = 0.0;
+        this.slopeWide = -1.0;
         this.mountainEnvelope = 0.0;
         this.foothillEnvelope = 0.0;
         this.valleyEnvelope = 0.0;

@@ -12,12 +12,12 @@
 
 | family | ДО | ПОСЛЕ |
 |---|---|---|
-| DESERT | 2.46% | 2.45% (301/12288) |
+| DESERT | 2.46% | 7.05% (866/12288) |
 | VOLCANIC | 63.09% | 0.00% (0/12288) |
-| ICE | 43.12% | 22.91% (2815/12288) |
-| ROCKY | 33.15% | 25.65% (3152/12288) |
-| EARTHLIKE | 30.10% | 7.25% (891/12288) |
-| OCEANIC | 77.56% | 7.49% (920/12288) |
+| ICE | 43.12% | 16.59% (2038/12288) |
+| ROCKY | 33.15% | 18.62% (2288/12288) |
+| EARTHLIKE | 30.10% | 24.42% (3001/12288) |
+| OCEANIC | 77.56% | 2.60% (319/12288) |
 
 Метрика приёмки — «вне роли» (материал не допущен той ролью, которая его выдала): **0.00% на всех 18 мирах**. Остаток «вне языка поверхности» — это законный камень гор/кратеров/кристаллов (MOUNTAIN/CRATER/CRYSTAL роли разрешают камень по определению), см. §4.
 
@@ -25,24 +25,24 @@
 
 | family | мир | surface | вне роли (authority) | вне языка поверхности (строже) | главный путь |
 |---|---|---|---|---|---|
-| DESERT | DESERT_system_0001_planet_00 | SOLID_DESERT | 0.00% (0/4096) | 4.20% (172/4096) | — |
-| DESERT | DESERT_system_0005_planet_01 | SOLID_DESERT | 0.00% (0/4096) | 2.37% (97/4096) | — |
-| DESERT | DESERT_system_0010_planet_01 | SOLID_DESERT | 0.00% (0/4096) | 0.78% (32/4096) | — |
+| DESERT | DESERT_system_0001_planet_00 | SOLID_DESERT | 0.00% (0/4096) | 8.96% (367/4096) | — |
+| DESERT | DESERT_system_0005_planet_01 | SOLID_DESERT | 0.00% (0/4096) | 8.69% (356/4096) | — |
+| DESERT | DESERT_system_0010_planet_01 | SOLID_DESERT | 0.00% (0/4096) | 3.49% (143/4096) | — |
 | VOLCANIC | VOLCANIC_system_0000_planet_00 | SOLID_VOLCANIC | 0.00% (0/4096) | 0.00% (0/4096) | — |
 | VOLCANIC | VOLCANIC_system_0005_planet_00 | SOLID_VOLCANIC | 0.00% (0/4096) | 0.00% (0/4096) | — |
 | VOLCANIC | VOLCANIC_system_0009_planet_00 | SOLID_VOLCANIC | 0.00% (0/4096) | 0.00% (0/4096) | — |
-| ICE | ICE_system_0000_planet_03 | SOLID_ICE | 0.00% (0/4096) | 44.80% (1835/4096) | — |
+| ICE | ICE_system_0000_planet_03 | SOLID_ICE | 0.00% (0/4096) | 42.07% (1723/4096) | — |
 | ICE | ICE_system_0000_planet_04 | SOLID_ICE | 0.00% (0/4096) | 0.98% (40/4096) | — |
-| ICE | ICE_system_0001_planet_02 | SOLID_ICE | 0.00% (0/4096) | 22.95% (940/4096) | — |
+| ICE | ICE_system_0001_planet_02 | SOLID_ICE | 0.00% (0/4096) | 6.71% (275/4096) | — |
 | ROCKY | ROCKY_system_0000_planet_01 | SOLID_BARREN | 0.00% (0/4096) | 0.00% (0/4096) | — |
-| ROCKY | ROCKY_system_0000_planet_02 | SOLID_ROCKY | 0.00% (0/4096) | 51.78% (2121/4096) | — |
+| ROCKY | ROCKY_system_0000_planet_02 | SOLID_ROCKY | 0.00% (0/4096) | 30.69% (1257/4096) | — |
 | ROCKY | ROCKY_system_0001_planet_03 | SOLID_BARREN | 0.00% (0/4096) | 25.17% (1031/4096) | — |
-| EARTHLIKE | EARTHLIKE_system_0007_planet_01 | SOLID_ROCKY | 0.00% (0/4096) | 11.77% (482/4096) | — |
-| EARTHLIKE | EARTHLIKE_system_0013_planet_01 | SOLID_FOREST | 0.00% (0/4096) | 6.59% (270/4096) | — |
-| EARTHLIKE | EARTHLIKE_system_0016_planet_00 | SOLID_FOREST | 0.00% (0/4096) | 3.39% (139/4096) | — |
-| OCEANIC | OCEANIC_system_0001_planet_01 | OCEANIC | 0.00% (0/4096) | 0.68% (28/4096) | — |
+| EARTHLIKE | EARTHLIKE_system_0007_planet_01 | SOLID_ROCKY | 0.00% (0/4096) | 11.40% (467/4096) | — |
+| EARTHLIKE | EARTHLIKE_system_0013_planet_01 | SOLID_FOREST | 0.00% (0/4096) | 61.47% (2518/4096) | — |
+| EARTHLIKE | EARTHLIKE_system_0038_planet_01 | SOLID_ROCKY | 0.00% (0/4096) | 0.39% (16/4096) | — |
+| OCEANIC | OCEANIC_system_0001_planet_01 | OCEANIC | 0.00% (0/4096) | 1.32% (54/4096) | — |
 | OCEANIC | OCEANIC_system_0002_planet_00 | OCEANIC | 0.00% (0/4096) | 0.00% (0/4096) | — |
-| OCEANIC | OCEANIC_system_0002_planet_01 | OCEANIC | 0.00% (0/4096) | 21.78% (892/4096) | — |
+| OCEANIC | OCEANIC_system_0003_planet_01 | OCEANIC | 0.00% (0/4096) | 6.47% (265/4096) | — |
 
 ## 2.1 DESERT
 
@@ -55,23 +55,23 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 7.25% (297/4096) |
-| zone.microFacies | 0.85% (35/4096) |
-| zone.subBiomeRetint | 0.71% (29/4096) |
+| zone.slot | 13.96% (572/4096) |
+| zone.microFacies | 1.93% (79/4096) |
+| zone.subBiomeRetint | 3.30% (135/4096) |
 | boundaryDither | 0.00% (0/4096) |
-| materialVariant | 91.19% (3735/4096) |
+| materialVariant | 80.81% (3310/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.00% (0/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.red_sand | 53.08% (2174/4096) | van.red_sand RED_DUST |
-| us.red_dust | 22.78% (933/4096) | us.red_dust RED_DUST |
-| van.sand | 19.92% (816/4096) | van.sand SAND |
-| van.andesite | 4.17% (171/4096) | van.andesite ROCK |
-| us.impactite | 0.02% (1/4096) | us.impactite DARK_ROCK |
-| van.gravel | 0.02% (1/4096) | van.gravel SEDIMENT |
+| van.sand | 47.22% (1934/4096) | van.sand SAND |
+| van.red_sand | 30.62% (1254/4096) | van.red_sand RED_DUST |
+| us.red_dust | 13.13% (538/4096) | us.red_dust RED_DUST |
+| van.andesite | 8.89% (364/4096) | van.andesite ROCK |
+| us.impactite | 0.07% (3/4096) | us.impactite DARK_ROCK |
+| van.gravel | 0.07% (3/4096) | van.gravel SEDIMENT |
 
 ### DESERT_system_0005_planet_01 (SOLID_DESERT)
 
@@ -82,23 +82,23 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 3.13% (128/4096) |
-| zone.microFacies | 0.63% (26/4096) |
-| zone.subBiomeRetint | 0.54% (22/4096) |
+| zone.slot | 12.74% (522/4096) |
+| zone.microFacies | 2.51% (103/4096) |
+| zone.subBiomeRetint | 1.61% (66/4096) |
 | boundaryDither | 0.00% (0/4096) |
-| materialVariant | 95.70% (3920/4096) |
+| materialVariant | 83.13% (3405/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.00% (0/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.red_sand | 54.54% (2234/4096) | van.red_sand RED_DUST |
-| van.sand | 40.94% (1677/4096) | van.sand SAND |
-| us.red_dust | 1.90% (78/4096) | us.red_dust RED_DUST |
-| van.andesite | 1.90% (78/4096) | van.andesite ROCK |
-| van.stone | 0.46% (19/4096) | van.stone ROCK |
-| van.gravel | 0.24% (10/4096) | van.gravel SEDIMENT |
+| van.sand | 68.29% (2797/4096) | van.sand SAND |
+| van.red_sand | 18.70% (766/4096) | van.red_sand RED_DUST |
+| van.andesite | 7.59% (311/4096) | van.andesite ROCK |
+| us.red_dust | 3.76% (154/4096) | us.red_dust RED_DUST |
+| van.stone | 1.10% (45/4096) | van.stone ROCK |
+| van.gravel | 0.56% (23/4096) | van.gravel SEDIMENT |
 
 ### DESERT_system_0010_planet_01 (SOLID_DESERT)
 
@@ -109,22 +109,22 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 1.59% (65/4096) |
-| zone.microFacies | 0.29% (12/4096) |
-| zone.subBiomeRetint | 0.24% (10/4096) |
+| zone.slot | 7.69% (315/4096) |
+| zone.microFacies | 1.86% (76/4096) |
+| zone.subBiomeRetint | 0.95% (39/4096) |
 | boundaryDither | 0.00% (0/4096) |
-| materialVariant | 97.88% (4009/4096) |
+| materialVariant | 89.50% (3666/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.00% (0/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.sand | 72.46% (2968/4096) | van.sand SAND |
-| van.red_sand | 26.32% (1078/4096) | van.red_sand RED_DUST |
-| van.andesite | 0.78% (32/4096) | van.andesite ROCK |
-| us.red_dust | 0.32% (13/4096) | us.red_dust RED_DUST |
-| van.sandstone | 0.12% (5/4096) | van.sandstone SEDIMENTARY_ROCK |
+| van.sand | 78.34% (3209/4096) | van.sand SAND |
+| van.red_sand | 15.45% (633/4096) | van.red_sand RED_DUST |
+| van.andesite | 3.49% (143/4096) | van.andesite ROCK |
+| us.red_dust | 2.29% (94/4096) | us.red_dust RED_DUST |
+| van.sandstone | 0.42% (17/4096) | van.sandstone SEDIMENTARY_ROCK |
 
 ## 2.2 VOLCANIC
 
@@ -137,21 +137,21 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 50.98% (2088/4096) |
-| zone.microFacies | 3.27% (134/4096) |
-| zone.subBiomeRetint | 0.05% (2/4096) |
-| boundaryDither | 0.68% (28/4096) |
-| materialVariant | 44.85% (1837/4096) |
+| zone.slot | 69.24% (2836/4096) |
+| zone.microFacies | 6.79% (278/4096) |
+| zone.subBiomeRetint | 0.15% (6/4096) |
+| boundaryDither | 1.25% (51/4096) |
+| materialVariant | 22.41% (918/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.17% (7/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.tuff | 48.19% (1974/4096) | van.tuff VOLCANIC_ASH |
-| us.astral_basalt | 41.28% (1691/4096) | us.astral_basalt VOLCANIC_DARK |
-| van.blackstone | 7.81% (320/4096) | van.blackstone VOLCANIC_DARK |
-| us.cinderstone | 2.71% (111/4096) | us.cinderstone VOLCANIC_ASH |
+| us.astral_basalt | 51.00% (2089/4096) | us.astral_basalt VOLCANIC_DARK |
+| van.tuff | 30.13% (1234/4096) | van.tuff VOLCANIC_ASH |
+| us.cinderstone | 10.18% (417/4096) | us.cinderstone VOLCANIC_ASH |
+| van.blackstone | 8.69% (356/4096) | van.blackstone VOLCANIC_DARK |
 
 ### VOLCANIC_system_0005_planet_00 (SOLID_VOLCANIC)
 
@@ -186,19 +186,19 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 56.13% (2299/4096) |
-| zone.microFacies | 2.76% (113/4096) |
-| zone.subBiomeRetint | 9.67% (396/4096) |
-| boundaryDither | 4.86% (199/4096) |
-| materialVariant | 26.34% (1079/4096) |
+| zone.slot | 66.80% (2736/4096) |
+| zone.microFacies | 2.91% (119/4096) |
+| zone.subBiomeRetint | 11.13% (456/4096) |
+| boundaryDither | 7.28% (298/4096) |
+| materialVariant | 11.65% (477/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.24% (10/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.tuff | 88.48% (3624/4096) | van.tuff VOLCANIC_ASH |
-| van.blackstone | 11.28% (462/4096) | van.blackstone VOLCANIC_DARK |
+| van.tuff | 87.72% (3593/4096) | van.tuff VOLCANIC_ASH |
+| van.blackstone | 12.04% (493/4096) | van.blackstone VOLCANIC_DARK |
 | us.astral_basalt | 0.24% (10/4096) | us.astral_basalt VOLCANIC_DARK |
 
 ## 2.3 ICE
@@ -212,77 +212,75 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 86.16% (3529/4096) |
-| zone.microFacies | 9.35% (383/4096) |
+| zone.slot | 90.01% (3687/4096) |
+| zone.microFacies | 9.99% (409/4096) |
 | zone.subBiomeRetint | 0.00% (0/4096) |
 | boundaryDither | 0.00% (0/4096) |
-| materialVariant | 4.49% (184/4096) |
+| materialVariant | 0.00% (0/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.00% (0/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| us.frost_soil | 55.20% (2261/4096) | us.frost_soil FROZEN_SNOW |
-| van.deepslate | 22.36% (916/4096) | van.deepslate DARK_ROCK |
-| us.crystalstone | 17.94% (735/4096) | us.crystalstone CRYSTALLINE |
-| van.gravel | 4.49% (184/4096) | van.gravel SEDIMENT |
+| us.frost_soil | 57.93% (2373/4096) | us.frost_soil FROZEN_SNOW |
+| van.deepslate | 23.27% (953/4096) | van.deepslate DARK_ROCK |
+| us.crystalstone | 18.80% (770/4096) | us.crystalstone CRYSTALLINE |
 
 ### ICE_system_0000_planet_04 (SOLID_ICE)
 
-Планетные роли: `primary=us.froststone variant=us.frost_soil secondary=us.froststone mountain=us.froststone accent=us.froststone sediment=us.salt_crust deep=us.froststone crystal=us.crystalstone | organicWeight=0.000 organicCover=false wet=0.130 rock=0.671 temp01=0.287 hum=0.325`
+Планетные роли: `primary=us.froststone variant=us.frost_soil secondary=us.froststone mountain=us.froststone accent=us.froststone sediment=van.gravel deep=us.froststone crystal=us.crystalstone | organicWeight=0.000 organicCover=false wet=0.130 rock=0.671 temp01=0.287 hum=0.325`
 
 Палитра провинций: все `surfaceFor(province)` легальны для SOLID_ICE.
 
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 0.98% (40/4096) |
+| zone.slot | 1.03% (42/4096) |
 | zone.microFacies | 0.22% (9/4096) |
 | zone.subBiomeRetint | 0.05% (2/4096) |
-| boundaryDither | 0.05% (2/4096) |
-| materialVariant | 98.51% (4035/4096) |
+| boundaryDither | 0.02% (1/4096) |
+| materialVariant | 98.49% (4034/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.20% (8/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| us.froststone | 89.04% (3647/4096) | us.froststone FROZEN_ROCK |
-| us.frost_soil | 9.94% (407/4096) | us.frost_soil FROZEN_SNOW |
-| us.crystalstone | 0.95% (39/4096) | us.crystalstone CRYSTALLINE |
-| van.packed_ice | 0.05% (2/4096) | van.packed_ice FROZEN_ICE |
-| us.salt_crust | 0.02% (1/4096) | us.salt_crust SEDIMENT |
+| us.froststone | 51.37% (2104/4096) | us.froststone FROZEN_ROCK |
+| us.frost_soil | 47.66% (1952/4096) | us.frost_soil FROZEN_SNOW |
+| us.crystalstone | 0.98% (40/4096) | us.crystalstone CRYSTALLINE |
 
 ### ICE_system_0001_planet_02 (SOLID_ICE)
 
-Планетные роли: `primary=us.froststone variant=us.froststone secondary=us.froststone mountain=us.froststone accent=us.froststone sediment=us.salt_crust deep=van.deepslate crystal=us.prismstone | organicWeight=0.000 organicCover=false wet=0.166 rock=0.533 temp01=0.361 hum=0.258`
+Планетные роли: `primary=us.froststone variant=us.froststone secondary=us.froststone mountain=us.froststone accent=us.froststone sediment=van.gravel deep=us.astral_basalt crystal=us.prismstone | organicWeight=0.000 organicCover=false wet=0.166 rock=0.533 temp01=0.361 hum=0.258`
 
 Палитра провинций: все `surfaceFor(province)` легальны для SOLID_ICE.
 
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 4.64% (190/4096) |
-| zone.microFacies | 1.49% (61/4096) |
-| zone.subBiomeRetint | 0.71% (29/4096) |
-| boundaryDither | 0.07% (3/4096) |
-| materialVariant | 93.02% (3810/4096) |
+| zone.slot | 6.45% (264/4096) |
+| zone.microFacies | 1.90% (78/4096) |
+| zone.subBiomeRetint | 0.88% (36/4096) |
+| boundaryDither | 0.17% (7/4096) |
+| materialVariant | 90.53% (3708/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.07% (3/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| us.froststone | 35.23% (1443/4096) | us.froststone FROZEN_ROCK |
-| us.frost_soil | 26.10% (1069/4096) | us.frost_soil FROZEN_SNOW |
-| us.salt_crust | 18.80% (770/4096) | us.salt_crust SEDIMENT |
-| van.packed_ice | 10.11% (414/4096) | van.packed_ice FROZEN_ICE |
-| us.cryoclast | 5.15% (211/4096) | us.cryoclast FROZEN_ROCK |
-| van.amethyst | 4.08% (167/4096) | van.amethyst CRYSTALLINE |
-| van.snow | 0.44% (18/4096) | van.snow FROZEN_SNOW |
-| van.deepslate | 0.07% (3/4096) | van.deepslate DARK_ROCK |
-| van.blue_ice | 0.02% (1/4096) | van.blue_ice FROZEN_ICE |
+| us.frost_soil | 40.75% (1669/4096) | us.frost_soil FROZEN_SNOW |
+| van.packed_ice | 29.35% (1202/4096) | van.packed_ice FROZEN_ICE |
+| us.froststone | 15.89% (651/4096) | us.froststone FROZEN_ROCK |
+| van.amethyst | 5.69% (233/4096) | van.amethyst CRYSTALLINE |
+| us.cryoclast | 4.86% (199/4096) | us.cryoclast FROZEN_ROCK |
+| van.snow | 2.39% (98/4096) | van.snow FROZEN_SNOW |
+| us.salt_crust | 0.88% (36/4096) | us.salt_crust SEDIMENT |
+| us.astral_basalt | 0.12% (5/4096) | us.astral_basalt VOLCANIC_DARK |
+| van.blue_ice | 0.05% (2/4096) | van.blue_ice FROZEN_ICE |
+| us.prismstone | 0.02% (1/4096) | us.prismstone CRYSTALLINE |
 
 ## 2.4 ROCKY
 
@@ -295,48 +293,48 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 30.98% (1269/4096) |
-| zone.microFacies | 4.47% (183/4096) |
-| zone.subBiomeRetint | 1.73% (71/4096) |
+| zone.slot | 44.95% (1841/4096) |
+| zone.microFacies | 7.15% (293/4096) |
+| zone.subBiomeRetint | 3.15% (129/4096) |
 | boundaryDither | 0.00% (0/4096) |
-| materialVariant | 62.82% (2573/4096) |
+| materialVariant | 44.75% (1833/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.00% (0/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.andesite | 76.51% (3134/4096) | van.andesite ROCK |
-| us.astral_basalt | 13.84% (567/4096) | us.astral_basalt VOLCANIC_DARK |
-| van.stone | 9.57% (392/4096) | van.stone ROCK |
-| van.gravel | 0.07% (3/4096) | van.gravel SEDIMENT |
+| van.andesite | 47.31% (1938/4096) | van.andesite ROCK |
+| van.stone | 31.74% (1300/4096) | van.stone ROCK |
+| us.astral_basalt | 20.53% (841/4096) | us.astral_basalt VOLCANIC_DARK |
+| van.gravel | 0.42% (17/4096) | van.gravel SEDIMENT |
 
 ### ROCKY_system_0000_planet_02 (SOLID_ROCKY)
 
-Планетные роли: `primary=us.astral_basalt variant=us.astral_basalt secondary=us.astral_basalt mountain=us.astral_basalt accent=us.astral_basalt sediment=us.salt_crust deep=van.stone crystal=van.amethyst | organicWeight=0.000 organicCover=false wet=0.090 rock=0.771 temp01=0.381 hum=0.157`
+Планетные роли: `primary=us.astral_basalt variant=us.astral_basalt secondary=us.astral_basalt mountain=us.astral_basalt accent=us.astral_basalt sediment=van.gravel deep=van.stone crystal=van.amethyst | organicWeight=0.000 organicCover=false wet=0.090 rock=0.771 temp01=0.381 hum=0.157`
 
 Палитра провинций: все `surfaceFor(province)` легальны для SOLID_ROCKY.
 
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 60.96% (2497/4096) |
-| zone.microFacies | 10.89% (446/4096) |
-| zone.subBiomeRetint | 5.59% (229/4096) |
-| boundaryDither | 0.12% (5/4096) |
-| materialVariant | 22.36% (916/4096) |
+| zone.slot | 85.96% (3521/4096) |
+| zone.microFacies | 13.65% (559/4096) |
+| zone.subBiomeRetint | 0.29% (12/4096) |
+| boundaryDither | 0.00% (0/4096) |
+| materialVariant | 0.02% (1/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.07% (3/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| us.salt_crust | 28.08% (1150/4096) | us.salt_crust SEDIMENT |
-| us.astral_basalt | 23.27% (953/4096) | us.astral_basalt VOLCANIC_DARK |
-| van.andesite | 18.09% (741/4096) | van.andesite ROCK |
-| van.sandstone | 12.67% (519/4096) | van.sandstone SEDIMENTARY_ROCK |
-| van.amethyst | 11.04% (452/4096) | van.amethyst CRYSTALLINE |
-| van.stone | 6.84% (280/4096) | van.stone ROCK |
+| us.astral_basalt | 38.11% (1561/4096) | us.astral_basalt VOLCANIC_DARK |
+| van.andesite | 22.46% (920/4096) | van.andesite ROCK |
+| van.sandstone | 16.19% (663/4096) | van.sandstone SEDIMENTARY_ROCK |
+| van.amethyst | 14.18% (581/4096) | van.amethyst CRYSTALLINE |
+| van.stone | 8.72% (357/4096) | van.stone ROCK |
+| us.salt_crust | 0.32% (13/4096) | us.salt_crust SEDIMENT |
 | us.rustrock | 0.02% (1/4096) | us.rustrock MINERAL_ROCK |
 
 ### ROCKY_system_0001_planet_03 (SOLID_BARREN)
@@ -376,76 +374,83 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 53.20% (2179/4096) |
-| zone.microFacies | 8.45% (346/4096) |
-| zone.subBiomeRetint | 3.64% (149/4096) |
-| boundaryDither | 0.02% (1/4096) |
-| materialVariant | 34.69% (1421/4096) |
+| zone.slot | 49.98% (2047/4096) |
+| zone.microFacies | 7.89% (323/4096) |
+| zone.subBiomeRetint | 3.76% (154/4096) |
+| boundaryDither | 0.05% (2/4096) |
+| materialVariant | 38.33% (1570/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.00% (0/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.stone | 41.46% (1698/4096) | van.stone ROCK |
-| us.astral_basalt | 23.41% (959/4096) | us.astral_basalt VOLCANIC_DARK |
-| van.sandstone | 11.77% (482/4096) | van.sandstone SEDIMENTARY_ROCK |
-| van.gravel | 7.37% (302/4096) | van.gravel SEDIMENT |
-| us.rustrock | 6.01% (246/4096) | us.rustrock MINERAL_ROCK |
-| van.basalt | 5.03% (206/4096) | van.basalt VOLCANIC_DARK |
-| van.sand | 2.88% (118/4096) | van.sand SAND |
-| van.andesite | 2.08% (85/4096) | van.andesite ROCK |
+| van.stone | 43.26% (1772/4096) | van.stone ROCK |
+| us.astral_basalt | 20.90% (856/4096) | us.astral_basalt VOLCANIC_DARK |
+| van.sandstone | 11.40% (467/4096) | van.sandstone SEDIMENTARY_ROCK |
+| van.sand | 8.64% (354/4096) | van.sand SAND |
+| us.rustrock | 6.05% (248/4096) | us.rustrock MINERAL_ROCK |
+| van.basalt | 5.05% (207/4096) | van.basalt VOLCANIC_DARK |
+| van.gravel | 2.91% (119/4096) | van.gravel SEDIMENT |
+| van.andesite | 1.78% (73/4096) | van.andesite ROCK |
 
 ### EARTHLIKE_system_0013_planet_01 (SOLID_FOREST)
 
-Планетные роли: `primary=van.grass variant=van.grass secondary=van.grass mountain=van.stone accent=van.grass sediment=van.gravel deep=van.stone crystal=null | organicWeight=0.000 organicCover=false wet=0.281 rock=0.411 temp01=0.444 hum=0.794`
+Планетные роли: `primary=van.grass variant=van.grass secondary=van.grass mountain=van.stone accent=van.grass sediment=van.gravel deep=van.stone crystal=null | organicWeight=0.515 organicCover=true wet=0.702 rock=0.411 temp01=0.444 hum=0.794`
 
 Палитра провинций: все `surfaceFor(province)` легальны для SOLID_FOREST.
 
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 0.61% (25/4096) |
-| zone.microFacies | 0.05% (2/4096) |
-| zone.subBiomeRetint | 0.02% (1/4096) |
-| boundaryDither | 0.00% (0/4096) |
-| materialVariant | 99.32% (4068/4096) |
+| zone.slot | 0.71% (29/4096) |
+| zone.microFacies | 0.17% (7/4096) |
+| zone.subBiomeRetint | 0.10% (4/4096) |
+| boundaryDither | 0.59% (24/4096) |
+| materialVariant | 98.44% (4032/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.00% (0/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.grass | 93.41% (3826/4096) | van.grass ORGANIC |
-| van.stone | 6.52% (267/4096) | van.stone ROCK |
-| van.basalt | 0.05% (2/4096) | van.basalt VOLCANIC_DARK |
-| van.andesite | 0.02% (1/4096) | van.andesite ROCK |
+| van.mud | 48.54% (1988/4096) | van.mud MARINE_DEPOSIT |
+| van.grass | 35.96% (1473/4096) | van.grass ORGANIC |
+| van.clay | 9.74% (399/4096) | van.clay MARINE_DEPOSIT |
+| van.stone | 2.93% (120/4096) | van.stone ROCK |
+| van.dirt | 2.56% (105/4096) | van.dirt ORGANIC |
+| van.basalt | 0.20% (8/4096) | van.basalt VOLCANIC_DARK |
+| van.andesite | 0.07% (3/4096) | van.andesite ROCK |
 
-### EARTHLIKE_system_0016_planet_00 (SOLID_FOREST)
+### EARTHLIKE_system_0038_planet_01 (SOLID_ROCKY)
 
-Планетные роли: `primary=van.grass variant=van.grass secondary=van.grass mountain=van.basalt accent=van.obsidian sediment=van.grass deep=van.andesite crystal=van.amethyst | organicWeight=0.000 organicCover=false wet=0.209 rock=0.448 temp01=0.442 hum=0.640`
+Планетные роли: `primary=us.rustrock variant=van.stone secondary=us.rustrock mountain=van.sandstone accent=us.rustrock sediment=van.gravel deep=van.sandstone crystal=us.luminite_rock | organicWeight=0.557 organicCover=true wet=0.422 rock=0.499 temp01=0.452 hum=0.338`
 
-Палитра провинций: все `surfaceFor(province)` легальны для SOLID_FOREST.
+Палитра провинций: все `surfaceFor(province)` легальны для SOLID_ROCKY.
 
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 4.03% (165/4096) |
-| zone.microFacies | 0.54% (22/4096) |
-| zone.subBiomeRetint | 0.15% (6/4096) |
-| boundaryDither | 0.00% (0/4096) |
-| materialVariant | 95.29% (3903/4096) |
+| zone.slot | 28.59% (1171/4096) |
+| zone.microFacies | 5.49% (225/4096) |
+| zone.subBiomeRetint | 8.72% (357/4096) |
+| boundaryDither | 2.34% (96/4096) |
+| materialVariant | 54.79% (2244/4096) |
 | duneSandState | 0.00% (0/4096) |
-| landformExposure | 0.00% (0/4096) |
+| landformExposure | 0.07% (3/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.grass | 96.61% (3957/4096) | van.grass ORGANIC |
-| us.prismstone | 2.78% (114/4096) | us.prismstone CRYSTALLINE |
-| van.andesite | 0.49% (20/4096) | van.andesite ROCK |
-| van.stone | 0.10% (4/4096) | van.stone ROCK |
-| van.amethyst | 0.02% (1/4096) | van.amethyst CRYSTALLINE |
+| van.stone | 38.57% (1580/4096) | van.stone ROCK |
+| van.sand | 27.76% (1137/4096) | van.sand SAND |
+| us.impactite | 10.84% (444/4096) | us.impactite DARK_ROCK |
+| van.gravel | 10.84% (444/4096) | van.gravel SEDIMENT |
+| us.rustrock | 4.59% (188/4096) | us.rustrock MINERAL_ROCK |
+| us.astral_basalt | 3.98% (163/4096) | us.astral_basalt VOLCANIC_DARK |
+| us.salt_crust | 2.95% (121/4096) | us.salt_crust SEDIMENT |
+| van.sandstone | 0.39% (16/4096) | van.sandstone SEDIMENTARY_ROCK |
+| van.andesite | 0.07% (3/4096) | van.andesite ROCK |
 
 ## 2.6 OCEANIC
 
@@ -458,23 +463,23 @@
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 0.27% (11/4096) |
-| zone.microFacies | 0.02% (1/4096) |
-| zone.subBiomeRetint | 0.10% (4/4096) |
-| boundaryDither | 0.00% (0/4096) |
-| materialVariant | 99.58% (4079/4096) |
+| zone.slot | 1.83% (75/4096) |
+| zone.microFacies | 0.46% (19/4096) |
+| zone.subBiomeRetint | 0.51% (21/4096) |
+| boundaryDither | 0.20% (8/4096) |
+| materialVariant | 96.97% (3972/4096) |
 | duneSandState | 0.00% (0/4096) |
 | landformExposure | 0.02% (1/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.mud | 79.61% (3261/4096) | van.mud MARINE_DEPOSIT |
-| van.clay | 19.48% (798/4096) | van.clay MARINE_DEPOSIT |
-| van.stone | 0.61% (25/4096) | van.stone ROCK |
-| van.sand | 0.12% (5/4096) | van.sand SAND |
-| van.gravel | 0.10% (4/4096) | van.gravel SEDIMENT |
-| van.andesite | 0.07% (3/4096) | van.andesite ROCK |
+| van.clay | 62.52% (2561/4096) | van.clay MARINE_DEPOSIT |
+| van.mud | 34.47% (1412/4096) | van.mud MARINE_DEPOSIT |
+| van.sand | 0.88% (36/4096) | van.sand SAND |
+| van.gravel | 0.81% (33/4096) | van.gravel SEDIMENT |
+| van.andesite | 0.78% (32/4096) | van.andesite ROCK |
+| van.stone | 0.54% (22/4096) | van.stone ROCK |
 
 ### OCEANIC_system_0002_planet_00 (OCEANIC)
 
@@ -496,37 +501,35 @@
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.clay | 98.36% (4029/4096) | van.clay MARINE_DEPOSIT |
-| van.mud | 1.64% (67/4096) | van.mud MARINE_DEPOSIT |
+| van.clay | 78.52% (3216/4096) | van.clay MARINE_DEPOSIT |
+| van.mud | 21.48% (880/4096) | van.mud MARINE_DEPOSIT |
 
-### OCEANIC_system_0002_planet_01 (OCEANIC)
+### OCEANIC_system_0003_planet_01 (OCEANIC)
 
-Планетные роли: `primary=van.clay variant=van.clay secondary=van.clay mountain=van.sandstone accent=us.rustrock sediment=van.clay deep=van.andesite crystal=us.crystalstone | organicWeight=0.000 organicCover=false wet=0.218 rock=0.454 temp01=0.418 hum=0.398`
+Планетные роли: `primary=van.sand variant=van.sand secondary=van.sand mountain=van.andesite accent=van.sand sediment=van.gravel deep=van.andesite crystal=null | organicWeight=0.712 organicCover=true wet=0.641 rock=0.296 temp01=0.458 hum=0.523`
 
 Палитра провинций: все `surfaceFor(province)` легальны для OCEANIC.
 
 | путь | доля |
 |---|---|
 | palette.surfaceFor(province) | 0.00% (0/4096) |
-| zone.slot | 16.28% (667/4096) |
-| zone.microFacies | 2.51% (103/4096) |
-| zone.subBiomeRetint | 2.47% (101/4096) |
-| boundaryDither | 0.63% (26/4096) |
-| materialVariant | 78.10% (3199/4096) |
+| zone.slot | 21.78% (892/4096) |
+| zone.microFacies | 1.68% (69/4096) |
+| zone.subBiomeRetint | 0.88% (36/4096) |
+| boundaryDither | 0.12% (5/4096) |
+| materialVariant | 75.42% (3089/4096) |
 | duneSandState | 0.00% (0/4096) |
-| landformExposure | 0.00% (0/4096) |
+| landformExposure | 0.12% (5/4096) |
 | deepStone | 0.00% (0/4096) |
 
 | материал | доля | семейство | легален |
 |---|---|---|---|
-| van.sand | 66.38% (2719/4096) | van.sand SAND |
-| van.clay | 11.84% (485/4096) | van.clay MARINE_DEPOSIT |
-| van.sandstone | 8.25% (338/4096) | van.sandstone SEDIMENTARY_ROCK |
-| van.amethyst | 4.61% (189/4096) | van.amethyst CRYSTALLINE |
-| van.stone | 4.54% (186/4096) | van.stone ROCK |
-| us.impactite | 4.08% (167/4096) | us.impactite DARK_ROCK |
-| us.crystalstone | 0.27% (11/4096) | us.crystalstone CRYSTALLINE |
-| van.andesite | 0.02% (1/4096) | van.andesite ROCK |
+| van.clay | 68.09% (2789/4096) | van.clay MARINE_DEPOSIT |
+| van.sand | 17.24% (706/4096) | van.sand SAND |
+| van.mud | 7.32% (300/4096) | van.mud MARINE_DEPOSIT |
+| van.andesite | 3.86% (158/4096) | van.andesite ROCK |
+| van.basalt | 2.61% (107/4096) | van.basalt VOLCANIC_DARK |
+| van.gravel | 0.88% (36/4096) | van.gravel SEDIMENT |
 
 ## 3. Feature-проходы: что они пишут (по коду, НЕ измерено)
 
@@ -540,10 +543,10 @@
 
 ## 4. Вывод
 
-- **DESERT**: вне роли 0.00% (0/12288), вне языка поверхности 2.45% (301/12288); источник — нет.
+- **DESERT**: вне роли 0.00% (0/12288), вне языка поверхности 7.05% (866/12288); источник — нет.
 - **VOLCANIC**: вне роли 0.00% (0/12288), вне языка поверхности 0.00% (0/12288); источник — нет.
-- **ICE**: вне роли 0.00% (0/12288), вне языка поверхности 22.91% (2815/12288); источник — нет.
-- **ROCKY**: вне роли 0.00% (0/12288), вне языка поверхности 25.65% (3152/12288); источник — нет.
-- **EARTHLIKE**: вне роли 0.00% (0/12288), вне языка поверхности 7.25% (891/12288); источник — нет.
-- **OCEANIC**: вне роли 0.00% (0/12288), вне языка поверхности 7.49% (920/12288); источник — нет.
+- **ICE**: вне роли 0.00% (0/12288), вне языка поверхности 16.59% (2038/12288); источник — нет.
+- **ROCKY**: вне роли 0.00% (0/12288), вне языка поверхности 18.62% (2288/12288); источник — нет.
+- **EARTHLIKE**: вне роли 0.00% (0/12288), вне языка поверхности 24.42% (3001/12288); источник — нет.
+- **OCEANIC**: вне роли 0.00% (0/12288), вне языка поверхности 2.60% (319/12288); источник — нет.
 

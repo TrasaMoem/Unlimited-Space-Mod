@@ -15,19 +15,27 @@ VOLCANIC volcanicIntensity -> dark/ash         volcanic-3   1.0000   1.0000 PASS
 VOLCANIC volcanicIntensity -> dark/ash         volcanic-4   1.0000   1.0000 PASS (saturated)
 VOLCANIC volcanicIntensity -> dark/ash         volcanic-5   1.0000   1.0000 PASS (saturated)
 ICE snowAccumulation -> snow-family share does not fall ice-1        1.0000   1.0000 PASS (saturated)
-ICE rockExposure -> rock-family share rises    ice-1        0.0037   0.0157       PASS
+ICE rockExposure -> rock-family share rises    ice-1        0.0037   0.0277       PASS
 ICE snowAccumulation -> snow-family share does not fall ice-2        1.0000   1.0000 PASS (saturated)
-ICE rockExposure -> rock-family share rises    ice-2        0.0060   0.0530       PASS
+ICE rockExposure -> rock-family share rises    ice-2        0.0060   0.0997       PASS
 ICE snowAccumulation -> snow-family share does not fall ice-3        1.0000   1.0000 PASS (saturated)
-ICE rockExposure -> rock-family share rises    ice-3        0.0040   0.0383       PASS
+ICE rockExposure -> rock-family share rises    ice-3        0.0040   0.0740       PASS
 ICE snowAccumulation -> snow-family share does not fall ice-4        1.0000   1.0000 PASS (saturated)
-ICE rockExposure -> rock-family share rises    ice-4        0.0040   0.0957       PASS
+ICE rockExposure -> rock-family share rises    ice-4        0.0040   0.1467       PASS
 ICE snowAccumulation -> snow-family share does not fall ice-5        1.0000   1.0000 PASS (saturated)
-ICE rockExposure -> rock-family share rises    ice-5        0.0059   0.0199       PASS
+ICE rockExposure -> rock-family share rises    ice-5        0.0059   0.0209       PASS
 ROCKY rockExposure -> rock-family dominance    rocky-1      0.0000   1.0000       PASS
-ROCKY rockExposure -> rock-family dominance    rocky-2      0.3404   0.3863       PASS
+ROCKY rockExposure -> rock-family dominance    rocky-2      0.5488   0.5097        RED
 ROCKY rockExposure -> rock-family dominance    rocky-3      1.0000   1.0000 PASS (saturated)
-ROCKY rockExposure -> rock-family dominance    rocky-4      0.6210   0.8730       PASS
+ROCKY rockExposure -> rock-family dominance    rocky-4      0.9973   0.9997       PASS
 ROCKY rockExposure -> rock-family dominance    rocky-5      0.0000   1.0000       PASS
 
-== RED WORLDS: 0 of 25
+== RED WORLDS: 1 of 25
+
+-- RED ROCKY rockExposure -> rock-family dominance  world=rocky-2  seed=0x3902ef
+   low=0.5488 (1625/2961)   high=0.5097 (1549/3039)
+   min(low,high)=0.5097   SATURATED=0.999   headroom in low half=0.4512
+   OUTSIDE family, LOW  half = van.sand[SAND] 27.7%, van.dirt[ORGANIC] 17.4%
+   OUTSIDE family, HIGH half = van.dirt[ORGANIC] 27.5%, van.sand[SAND] 21.6%
+   HIGH roleShare = PRIMARY_SURFACE 65.4%, SOIL 27.4%, MOUNTAIN 6.7%, GEOTHERMAL 0.4%, SEDIMENT 0.0%
+   HIGH blockShare = van.basalt[VOLCANIC_DARK] 36.6%, van.dirt[ORGANIC] 27.5%, van.sand[SAND] 21.6%, van.stone[ROCK] 11.0%, van.terracotta[SEDIMENTARY_ROCK] 2.2%, van.sandstone[SEDIMENTARY_ROCK] 0.7%

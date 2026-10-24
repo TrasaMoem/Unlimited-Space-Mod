@@ -150,6 +150,38 @@ public final class PlanetPropertyGenerator {
         double gravity = Gravity.playableEarthG(
                 Seeds.rangeDouble(p, 6, type.gravityMin(), type.gravityMax()));
 
+        // ------------------------------------------------------------------ ACT-3 C1
+        // A FOREST WORLD IS A LIVING WORLD: ITS AIR IS PART OF ITS IDENTITY.
+        //
+        // Measured (docs/diag/ACT3-FOREST.md, 30 systems / seed 19234): all 3 PlanetType.FOREST
+        // worlds failed the canonical REC validation - PRESSURE + WATER_PHASE on two of them
+        // (TRACE atmosphere), RADIATION 0.67 on one and GRAVITY 0.30 g on the third - so the
+        // "FOREST takes the habitable slot" rule could not grant them anything: a world whose
+        // menu says Forest was canonically sterile and grew no tree.
+        //
+        // The root cause is upstream and type-wide: `atmosphereFor` returns TRACE for EVERY solid
+        // world whose water coverage is <= 0.5, i.e. a world with oceans of liquid water under a
+        // near-vacuum sky, and radiation is derived from that same density. Fixing it type-wide
+        // would move the greenhouse term (and therefore the temperature) of every planet in the
+        // galaxy, which is out of scope for this run. So the envelope is applied to the FINAL
+        // properties of the ONE type whose identity is a living surface, AFTER the thermal
+        // solution: no temperature changes, no archetype reconciliation changes, nothing changes
+        // for any other type.
+        //
+        // Each line reuses the SAME seed slot the value was drawn from, so it is a deterministic
+        // remap of an existing draw, not a second random decision.
+        if (type == PlanetType.FOREST) {
+            // A living surface has air: at least MODERATE (TRACE/THIN cannot hold liquid water at
+            // 280 K). The density window is the MODERATE band itself, so the pressure class the
+            // validator reads is MODERATE by construction, and the radiation term
+            // (0.40 * (1 - density)) drops from ~0.37 to ~0.22.
+            atmosphere = AtmosphereType.MODERATE;
+            density = clamp01(Seeds.rangeDouble(p, 4, 0.45, 0.75));
+            // A forest world is walkable: Earth-like gravity, the same window the canonical
+            // validator uses (0.40 .. 1.60 g), drawn from the planet's own slot-6 value.
+            gravity = Seeds.rangeDouble(p, 6, 0.45, Math.min(1.20, type.gravityMax()));
+        }
+
         // terrain roughness/erosion: none for gas giants
         double roughness = gasGiant(type)
                 ? 0.0

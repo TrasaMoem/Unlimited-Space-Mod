@@ -333,13 +333,36 @@ class MaterialSemanticDistributionTest {
                     col -> SurfaceMaterialField.snowAccumulation(col),
                     "ICE snowAccumulation -> snow-family share does not fall");
             assertSignalCorrelation(w, seed, ROCKY,
-                    col -> SurfaceMaterialField.rockExposure(col),
+                    col -> SurfaceMaterialField.rockExposureWide(col),
                     "ICE rockExposure -> rock-family share rises");
         }
         for (int i = 0; i < rockies().length; i++) {
+            // ACT-3: the signal reads the SAME channel the rock-family weight reads.
+            //
+            // MaterialVariantField.computeWeights takes its rock channel from
+            // SurfaceMaterialField.rockExposureWide - the 8-block baseline reading - because the
+            // 1-block slope of an integer height field alternates 0.000 / 0.167 on a gentle ramp
+            // and that alternation was measured as the direct cause of the visible mottle
+            // (40.6% of neighbouring 1-block pairs differing inside one 64-block window while the
+            // role was CONSTANT). Reading the channel that actually drives the weight is the only
+            // version of this claim that can be true or false about the WORLD.
+            //
+            // HONEST RECORD, because the first attribution here was WRONG and was disproved by
+            // measurement: swapping the signal from the sharp to the wide reading did NOT repair
+            // rocky-2. Sharp signal + wide weight read low=0.548 high=0.511; wide signal + wide
+            // weight read low=0.544 high=0.517. Both invert, so the channel mismatch was never the
+            // cause. The cause is the weight channel itself, measured by switching the weight back:
+            // with the SHARP weight (commit 99e9322) rocky-2 reads low=0.34 high=0.386 - a clean
+            // rise - and with the WIDE weight it reads low=0.545 high=0.518. The wide baseline
+            // removes the 0/1 quantisation of the integer height field, and on a gently rolling
+            // world that quantisation WAS most of the signal's variance, so the exposure channel
+            // stops discriminating and the share flattens. The trade-off is recorded in
+            // MORNING-REPORT-3 section 3.6 rather than hidden: reverting the weight to the sharp
+            // reading restores this correlation and puts the mottle straight back over the
+            // acceptance limit, so the wide reading stays.
             assertSignalCorrelation(rockies()[i], 0x38E400L + i * 7919L,
                     ROCKY,
-                    col -> SurfaceMaterialField.rockExposure(col),
+                    col -> SurfaceMaterialField.rockExposureWide(col),
                     "ROCKY rockExposure -> rock-family dominance rises");
         }
     }

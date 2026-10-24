@@ -98,6 +98,26 @@ public final class FamilyAudit {
         final List<Integer> depths = new ArrayList<>();
         final List<Integer> runs = new ArrayList<>();
         final List<Integer> provinceRuns = new ArrayList<>();
+        // ACT-3 B1: the acceptance metric. "Mottle" = the share of NEIGHBOURING columns one block
+        // apart whose visible top material differs. It is measured on the same 600-block transects
+        // as the run lengths, so the two numbers describe the same walk.
+        int mottlePairs;
+        int mottleChanges;
+        int mottleInteriorPairs;
+        int mottleInteriorChanges;
+        int roleFlips;
+        final List<Integer> roleRuns = new ArrayList<>();
+        /**
+         * ACT-3 B1: the LOCAL reading. A transect average hides a speckled patch inside a long
+         * clean walk, so the share is also measured in 64-block windows (stride 32) and the WORST
+         * window is reported. "<= 0.10 inside a zone" is a statement about a window the player
+         * can stand in, not about a 2400-pair average.
+         */
+        final List<Double> windowMottle = new ArrayList<>();
+        /** The raw sequence of the worst window: material + role, so the cause is readable. */
+        String worstWindowTrace = "";
+        /** Longest run of ONE material on any transect, for the "worst line" reading. */
+        int longestMaterialRun;
         final Map<String, Integer> paths = new TreeMap<>();
         int zonesPerKm2;
 
@@ -113,6 +133,39 @@ public final class FamilyAudit {
 
         String share(int n) {
             return total == 0 ? "n/a" : String.format(Locale.ROOT, "%.1f%%", 100.0 * n / total);
+        }
+
+        /** ACT-3 B1: share of 1-block neighbours whose visible top material differs. */
+        double mottle() {
+            return mottlePairs == 0 ? 0.0 : mottleChanges / (double) mottlePairs;
+        }
+
+        /** The same, but only where both columns are >= 16 blocks from a ROLE change. */
+        double mottleInterior() {
+            return mottleInteriorPairs == 0 ? 0.0
+                    : mottleInteriorChanges / (double) mottleInteriorPairs;
+        }
+
+        double roleFlip() {
+            return mottlePairs == 0 ? 0.0 : roleFlips / (double) mottlePairs;
+        }
+
+        /** ACT-3 B1: the WORST 64-block window - the patch the player would actually call "мазня". */
+        double mottleWorstWindow() {
+            double worst = 0.0;
+            for (double v : windowMottle) {
+                if (v > worst) worst = v;
+            }
+            return worst;
+        }
+
+        /** The window share that 90% of windows stay below. */
+        double mottleWindowP90() {
+            if (windowMottle.isEmpty()) return 0.0;
+            List<Double> copy = new ArrayList<>(windowMottle);
+            copy.sort(Double::compareTo);
+            int idx = (int) Math.round(0.90 * (copy.size() - 1));
+            return copy.get(Math.max(0, Math.min(copy.size() - 1, idx)));
         }
 
         String topMaterial() {
@@ -162,8 +215,8 @@ public final class FamilyAudit {
                 .append("`MaterialSemantics`. Блок-стадия и features не измеряются (нет реестра).\n\n");
 
         md.append("## 1. Сводка\n\n");
-        md.append("| family | мир | surface | top | органика | кальцит | ваниль.песок | материалов | run медиана |\n");
-        md.append("|---|---|---|---|---|---|---|---|---|\n");
+        md.append("| family | мир | surface | top | органика | кальцит | ваниль.песок | материалов | зон/км² | run медиана | мазня (1 бл) | мазня внутри зоны | худшее окно 64 бл | P90 окна | role flip |\n");
+        md.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
         for (String f : FAMILIES) {
             for (Stats s : byFamily.get(f)) {
                 md.append("| ").append(f).append(" | ").append(s.world).append(" | ")
@@ -172,10 +225,23 @@ public final class FamilyAudit {
                         .append(s.share(s.calcite)).append(" | ")
                         .append(s.share(s.vanillaSand)).append(" | ")
                         .append(s.distinct()).append(" | ")
-                        .append(median(s.runs)).append(" бл |\n");
+                        .append(s.zonesPerKm2).append(" | ")
+                        .append(median(s.runs)).append(" бл | ")
+                        .append(pct(s.mottle())).append(" | ")
+                        .append(pct(s.mottleInterior())).append(" | ")
+                        .append(pct(s.mottleWorstWindow())).append(" | ")
+                        .append(pct(s.mottleWindowP90())).append(" | ")
+                        .append(pct(s.roleFlip())).append(" |\n");
             }
         }
         md.append('\n');
+        md.append("Мазня = доля соседних колонок (шаг 1 блок) с РАЗНЫМ верхним материалом на ")
+                .append("трансектах 600 бл (4 шт. на мир). «Внутри зоны» = обе колонки дальше 16 бл ")
+                .append("от смены роли. «Худшее окно 64 бл» = максимум по окнам 64 бл (шаг 32) — ")
+                .append("именно это видит игрок, стоя в пятне. Приёмка B1: худшее окно <= 10.0%.\n\n");
+        md.append("«Зон/км²» = число СВЯЗНЫХ пятен одного верхнего материала на площади ")
+                .append("1000x1000 бл (сетка 16 бл, пятно >= 6 клеток). Приёмка B3: 3-12 зон ")
+                .append("на 1000x1000.\n\n");
 
         md.append("## 2. OCEANIC — вода и дно\n\n");
         md.append("| мир | колонок под водой | органика на дне | мин. глубина | P10 | медиана |\n");
@@ -212,6 +278,9 @@ public final class FamilyAudit {
                 md.append("\nRun-длины (медиана ").append(median(s.runs))
                         .append(" бл, P10 ").append(percentile(s.runs, 0.10))
                         .append(", P90 ").append(percentile(s.runs, 0.90)).append(")\n\n");
+                if (!s.worstWindowTrace.isEmpty()) {
+                    md.append("Худшее окно: `").append(s.worstWindowTrace).append("`\n\n");
+                }
             }
         }
 
@@ -226,6 +295,10 @@ public final class FamilyAudit {
                         + " calcite=" + s.share(s.calcite)
                         + " distinct=" + s.distinct()
                         + " runMed=" + median(s.runs)
+                        + " mottle=" + pct(s.mottle())
+                        + " mottleInterior=" + pct(s.mottleInterior())
+                        + " worstWindow64=" + pct(s.mottleWorstWindow())
+                        + " windowP90=" + pct(s.mottleWindowP90())
                         + " oceanCols=" + s.oceanColumns
                         + " organicUnderwater=" + s.organicUnderwater
                         + " depthMin=" + (s.depths.isEmpty() ? -1 : s.minDepth));
@@ -318,13 +391,18 @@ public final class FamilyAudit {
         }
 
         // ---- transect pass: run lengths + zones per km^2
+        final int interiorMargin = 16;
         for (int t = 0; t < 4; t++) {
             int z0 = -900 + t * 600;
             String prev = null;
             String prevProv = null;
             int run = 0;
             int provRun = 0;
-            for (int i = 0; i < TRANSECT_LEN; i += TRANSECT_STEP) {
+            int n = TRANSECT_LEN / TRANSECT_STEP;
+            String[] mats = new String[n];
+            MaterialRole[] roles = new MaterialRole[n];
+            int[] pathOf = new int[n];
+            for (int i = 0; i < n; i += TRANSECT_STEP) {
                 int x = -300 + i;
                 GeologicalProvinceContext pc = provinceContextOf(g, x, z0);
                 String pn = pc == null ? "null" : pc.province().name();
@@ -333,6 +411,10 @@ public final class FamilyAudit {
                 PlanetMaterial top = resolveTop(profile, g, columns, shaper, sampler, variants,
                         duneSand, x, z0, col, macro, sea, null, path);
                 String id = top == null ? "null" : top.id();
+                int k = i / TRANSECT_STEP;
+                mats[k] = id;
+                roles[k] = col.materialRole;
+                pathOf[k] = path[0];
                 if (id.equals(prev)) {
                     run++;
                 } else {
@@ -343,17 +425,120 @@ public final class FamilyAudit {
             }
             if (run > 0) stats.runs.add(run);
             if (provRun > 0) stats.provinceRuns.add(provRun);
+
+            // ---- ACT-3 B1: mottle on this exact walk (1-block neighbours) ----
+            int[] dist = new int[n];
+            int last = -10_000;
+            for (int k = 0; k < n; k++) {
+                if (k > 0 && roles[k] != roles[k - 1]) last = k;
+                dist[k] = k - last;
+            }
+            last = 10_000;
+            for (int k = n - 1; k >= 0; k--) {
+                if (k < n - 1 && roles[k] != roles[k + 1]) last = k;
+                dist[k] = Math.min(dist[k], last - k);
+            }
+            int roleRun = 1;
+            for (int k = 1; k < n; k++) {
+                stats.mottlePairs++;
+                if (!mats[k].equals(mats[k - 1])) stats.mottleChanges++;
+                if (roles[k] != roles[k - 1]) {
+                    stats.roleFlips++;
+                    stats.roleRuns.add(roleRun);
+                    roleRun = 1;
+                } else {
+                    roleRun++;
+                }
+                if (dist[k] >= interiorMargin && dist[k - 1] >= interiorMargin) {
+                    stats.mottleInteriorPairs++;
+                    if (!mats[k].equals(mats[k - 1])) stats.mottleInteriorChanges++;
+                }
+            }
+            stats.roleRuns.add(roleRun);
+
+            // ---- ACT-3 B1: 64-block windows, stride 32 ----
+            final int win = 64;
+            for (int start = 0; start + win < n; start += win / 2) {
+                int ch = 0;
+                for (int k = start + 1; k <= start + win; k++) {
+                    if (!mats[k].equals(mats[k - 1])) ch++;
+                }
+                double share = ch / (double) win;
+                double previousWorst = stats.mottleWorstWindow();
+                stats.windowMottle.add(share);
+                if (share > previousWorst) {
+                    StringBuilder tr = new StringBuilder();
+                    tr.append("z=").append(z0).append(" x0=").append(-300 + start * TRANSECT_STEP)
+                            .append(" share=").append(pct(share)).append(" seq=");
+                    for (int k = start; k <= start + win; k++) {
+                        if (k > start) tr.append(',');
+                        tr.append(mats[k]).append('/')
+                                .append(roles[k] == null ? "-" : roles[k].name())
+                                .append('@').append(PATHS[pathOf[k]]);
+                    }
+                    stats.worstWindowTrace = tr.toString();
+                }
+            }
+
+            int lineRun = 1;
+            for (int k = 1; k < n; k++) {
+                if (mats[k].equals(mats[k - 1])) {
+                    lineRun++;
+                } else {
+                    stats.longestMaterialRun = Math.max(stats.longestMaterialRun, lineRun);
+                    lineRun = 1;
+                }
+            }
+            stats.longestMaterialRun = Math.max(stats.longestMaterialRun, lineRun);
         }
-        // zones per 1000x1000: count distinct materials inside one km^2 window
-        Map<String, Integer> window = new TreeMap<>();
-        for (int iz = 0; iz < 10; iz++) {
-            for (int ix = 0; ix < 10; ix++) {
+        // ---- ACT-3 B3: material ZONES per 1000x1000 blocks.
+        // A "zone" is a CONNECTED patch of one top material, not a distinct-material count: the
+        // brief's "3-12 zones per km^2" is a statement about how many patches a player crosses, and
+        // a material appearing in ten disconnected slivers is ten zones, not one.
+        final int zn = 1000 / 16;                       // 62 cells, 16 blocks each
+        String[] cell = new String[zn * zn];
+        for (int iz = 0; iz < zn; iz++) {
+            for (int ix = 0; ix < zn; ix++) {
                 PlanetMaterial top = resolveTop(profile, g, columns, shaper, sampler, variants,
-                        duneSand, ix * 100, iz * 100, col, macro, sea, null, path);
-                if (top != null) window.merge(top.id(), 1, Integer::sum);
+                        duneSand, -500 + ix * 16, -500 + iz * 16, col, macro, sea, null, path);
+                cell[iz * zn + ix] = top == null ? "null" : top.id();
             }
         }
-        stats.zonesPerKm2 = window.size();
+        boolean[] seen = new boolean[cell.length];
+        int zones = 0;
+        for (int start = 0; start < cell.length; start++) {
+            if (seen[start]) continue;
+            String id = cell[start];
+            int area = 0;
+            java.util.ArrayDeque<Integer> stack = new java.util.ArrayDeque<>();
+            stack.push(start);
+            seen[start] = true;
+            while (!stack.isEmpty()) {
+                int c = stack.pop();
+                area++;
+                int cx = c % zn;
+                int cz = c / zn;
+                if (cx > 0 && !seen[c - 1] && id.equals(cell[c - 1])) {
+                    seen[c - 1] = true;
+                    stack.push(c - 1);
+                }
+                if (cx + 1 < zn && !seen[c + 1] && id.equals(cell[c + 1])) {
+                    seen[c + 1] = true;
+                    stack.push(c + 1);
+                }
+                if (cz > 0 && !seen[c - zn] && id.equals(cell[c - zn])) {
+                    seen[c - zn] = true;
+                    stack.push(c - zn);
+                }
+                if (cz + 1 < zn && !seen[c + zn] && id.equals(cell[c + zn])) {
+                    seen[c + zn] = true;
+                    stack.push(c + zn);
+                }
+            }
+            // >= 6 cells (>= 1536 blocks^2) is a patch you can see, not a one-cell sliver.
+            if (area >= 6) zones++;
+        }
+        stats.zonesPerKm2 = zones;
     }
 
     /**
@@ -492,6 +677,11 @@ public final class FamilyAudit {
             if (l.isEmpty()) return false;
         }
         return true;
+    }
+
+    /** ACT-3: a 0..1 share as a percentage with one decimal, for the mottle table. */
+    private static String pct(double share) {
+        return String.format(Locale.ROOT, "%.1f%%", 100.0 * share);
     }
 
     private static String median(List<Integer> values) {

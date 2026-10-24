@@ -3,6 +3,7 @@ package com.modscreating.unlimitedspace.core.worldgen.geology;
 import com.modscreating.unlimitedspace.core.seed.Seeds;
 import com.modscreating.unlimitedspace.core.planets.PlanetSurface;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialCatalog;
+import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialFamily;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialRole;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialRules;
 import com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemanticFamily;
@@ -123,7 +124,24 @@ public record PlanetGeologyPalette(
         PlanetMaterial accent = legalize(profile, MaterialRole.ACCENT, accentRaw, primary);
         PlanetMaterial rare = rareRaw; // RARE is never restricted by the surface class
         PlanetMaterial soil = legalize(profile, MaterialRole.SOIL, soilRaw, primary);
+        // ACT-3 B3: AN EVAPORITE CRUST IS A PROVINCE, NOT A PLANET-WIDE DEPOSIT.
+        //
+        // `us.salt_crust` (MaterialFamily.SOIL_SALT) is a legal SEDIMENT material, so the palette
+        // could put it in the planet-wide deposit slot. Every ecology that retints to SEDIMENT then
+        // painted salt: measured 21.5% of ROCKY_system_0000_planet_02 (docs/diag/ACT2-FAMILY.md),
+        // arriving through `zone.subBiomeRetint` on dust barrens and dry grasslands - the trace's
+        // worst window is a MOUNTAIN column painted in salt. The SALT province keeps its salt from
+        // the province override below (`case SALT -> SEDIMENT`); the PLANET-WIDE deposit must be the
+        // world's own loose material. This is not a share threshold: the material is never removed
+        // from the SALT province, only from the blanket slot.
         PlanetMaterial sediment = legalize(profile, MaterialRole.SEDIMENT, sedimentRaw, primary);
+        // The salt filter is applied to the FINAL material, not to the raw candidate: measured on
+        // ROCKY_system_0000_planet_02 the deposit candidate was a SAND-family material, which the
+        // ACT-2 rocky rule forbids, so `legalize` fell through to the catalogue and the only legal
+        // SEDIMENT-family material left was `us.salt_crust`. Filtering the raw candidate missed it.
+        if (isSaltCrust(sediment)) {
+            sediment = nonSaltDeposit(profile, sediment, roleSeed, theme, primary);
+        }
         PlanetMaterial oreHost = oreHostRaw;
         PlanetMaterial cave = caveRaw;
         PlanetMaterial mountain = legalize(profile, MaterialRole.MOUNTAIN, mountainRaw, primary,
@@ -335,6 +353,69 @@ public record PlanetGeologyPalette(
      * red dust, so every fallback was illegal too and the palette would have kept a material its
      * own authority refuses. A palette must still produce a block, and it must produce a LEGAL one.
      */
+    /**
+     * ACT-3 B3: a legal NON-SALT deposit for the planet-wide deposit slot.
+     *
+     * <p>Only the salt crust is ever replaced: any other deposit candidate is returned untouched,
+     * so every world keeps exactly the palette it had. Every replacement candidate is checked with
+     * the SAME {@code MaterialSemantics.mayLead} call the palette guard
+     * ({@code PaletteSemanticsContractTest}) makes - the catalogue's role filter is not the surface
+     * language, and a role-only pick put van.sand on an ice shell and van.red_sand on a rocky
+     * world. If nothing legal and non-salt exists, the salt crust is KEPT: it is at least a legal
+     * deposit of this surface, and a wrong replacement is worse than the original.
+     */
+    private static PlanetMaterial nonSaltDeposit(PlanetPhysicalProfile profile,
+                                                 PlanetMaterial candidate, long roleSeed,
+                                                 PlanetColorTheme theme, PlanetMaterial primary) {
+        if (!isSaltCrust(candidate) || profile == null) return candidate;
+        // A ROCKY / BARREN world's deposit is WEATHERED ROCK - talus, scree, grit - in ACT-2's own
+        // words, so a rock-family deposit is preferred there. Measured without this preference:
+        // system_0002_planet_01 (SOLID_ROCKY) led with SEDIMENT 270 vs ROCK 254 and the guard
+        // `redDustNeverLeadsOnARockyWorld` caught it.
+        if (profile.surface() == PlanetSurface.SOLID_ROCKY
+                || profile.surface() == PlanetSurface.SOLID_BARREN) {
+            PlanetMaterial rock = firstLegalDeposit(profile, roleSeed, theme, true);
+            if (rock != null) return rock;
+        }
+        PlanetMaterial any = firstLegalDeposit(profile, roleSeed, theme, false);
+        return any != null ? any : candidate;
+    }
+
+    /** The first deposit candidate that is non-salt, legal for this surface, and (optionally) rock. */
+    private static PlanetMaterial firstLegalDeposit(PlanetPhysicalProfile profile, long roleSeed,
+                                                    PlanetColorTheme theme, boolean rockOnly) {
+        for (int i = 6; i < 16; i++) {
+            PlanetMaterial alt = themed(profile, MaterialRole.SEDIMENT, roleSeed + i, theme);
+            if (alt == null || isSaltCrust(alt) || !legalDeposit(profile, alt)) continue;
+            if (rockOnly && !MaterialSemantics.isRockFamily(MaterialSemantics.familyOf(alt))) {
+                continue;
+            }
+            return alt;
+        }
+        for (MaterialSpec spec : MaterialCatalog.admissibleCandidatesFor(profile,
+                MaterialRole.SEDIMENT)) {
+            if (spec.family() == MaterialFamily.SOIL_SALT) continue;
+            PlanetMaterial alt = PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
+            if (!legalDeposit(profile, alt)) continue;
+            if (rockOnly && !MaterialSemantics.isRockFamily(MaterialSemantics.familyOf(alt))) {
+                continue;
+            }
+            return alt;
+        }
+        return null;
+    }
+
+    /** Exactly the predicate the palette contract test applies to a SEDIMENT role material. */
+    private static boolean legalDeposit(PlanetPhysicalProfile profile, PlanetMaterial m) {
+        return MaterialSemantics.mayLead(MaterialSemantics.familyOf(m), MaterialRole.SEDIMENT,
+                profile.surface(), profile);
+    }
+
+    /** True for the evaporite crust family (the one material that must stay in its province). */
+    private static boolean isSaltCrust(PlanetMaterial m) {
+        return m != null && m.family() == MaterialFamily.SOIL_SALT;
+    }
+
     private static PlanetMaterial legalize(PlanetPhysicalProfile profile, MaterialRole role,
                                            PlanetMaterial candidate,
                                            PlanetMaterial... fallbacks) {

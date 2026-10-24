@@ -179,9 +179,36 @@ public final class BiomeMaskField {
         return List.copyOf(out);
     }
 
+    /**
+     * ACT-3 C2: the candidates whose AMBIENCE is not a living one.
+     *
+     * <p>They are the {@code ASHEN_THEME} ({@code rocky_highland}, {@code volcanic_plateau}) and
+     * {@code ALIEN_CRYSTAL_THEME} ({@code crystal_field}) entries of
+     * {@code PlanetBiomeIdentity.CANDIDATE_THEMES}. The table itself is NOT imported here on
+     * purpose: the {@code materials} package already depends on {@code biome}, so importing it back
+     * would close a package cycle. The guard test {@code Act3ForestAmbienceTest} keeps this set and
+     * that table identical, so the duplication can never rot silently.
+     */
+    private static final java.util.Set<String> NON_LIVING_AMBIENCE =
+            java.util.Set.of("rocky_highland", "volcanic_plateau", "crystal_field");
+
     /** The single per-candidate admissibility table. */
     private static boolean admissible(PlanetAdmissibility adm, PlanetSurface surface, String id) {
         if (adm.isGaseous()) return false;
+        // ACT-3 C2 - A FOREST WORLD'S AMBIENCE MUST BE GREEN.
+        //
+        // Measured in game and in the audit (docs/diag/ACT3-FOREST.md): 2 of the 3 FOREST worlds in
+        // 30 systems elected `rocky_highland` for 100% of their columns. The candidate -> ambience
+        // binding (PlanetBiomeIdentity.CANDIDATE_THEMES) sends `rocky_highland` to the ASHEN theme,
+        // and that theme's grass colour is 0x8A7A5A - a grey-brown - so a forest world rendered as
+        // an ashen plain while the menu called it Forest. `crystal_field` fails the same way in the
+        // opposite direction (0x7A5FD0, purple grass).
+        //
+        // The rule is stated as an ambience rule, not as a material rule: on a SOLID_FOREST world
+        // the classifier may only elect candidates whose theme is a living one. The ids below are
+        // exactly the ASHEN_THEME and ALIEN_CRYSTAL_THEME entries of that table, and
+        // Act3ForestAmbienceTest fails if the two ever drift apart.
+        if (surface == PlanetSurface.SOLID_FOREST && NON_LIVING_AMBIENCE.contains(id)) return false;
         // An ocean world has no arid interior and an ice shell has no dune sea.
         if (surface == PlanetSurface.OCEANIC
                 && ("dune_sea".equals(id) || "arid_rock".equals(id))) return false;

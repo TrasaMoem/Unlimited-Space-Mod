@@ -47,17 +47,6 @@ system_0013_planet_05 seed=19251 A=6.0
    spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    glacier_trough   span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    gates: craterDensity=0.2049 volcStrength=0.0774 volcanicWeight=0.326 crystalIntensity=0.0000 glacialWeight=0.000
-system_0016_planet_03 seed=19251 A=16.1
-   final_height     span=  13.00 max=  64.00 nonZero=100.00% peaks20=  0 maxProm=  0.00
-   V3_LEVEL1_mountain span=   0.53 max=   1.33 nonZero= 21.34% peaks20=  0 maxProm=  0.00
-   valley_cut       span=   9.16 max=  -0.00 nonZero=100.00% peaks20=  0 maxProm=  0.76
-   crater           span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   crater_chain     span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   caldera          span=   0.00 max=   0.30 nonZero=  0.64% peaks20=  0 maxProm=  0.00
-   L2_cone          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   glacier_trough   span=   0.79 max=   0.00 nonZero= 74.66% peaks20=  0 maxProm=  0.00
-   gates: craterDensity=0.1586 volcStrength=0.0438 volcanicWeight=0.180 crystalIntensity=0.0000 glacialWeight=0.099
 system_0021_planet_02 seed=19251 A=27.1
    final_height     span=  19.00 max=  70.00 nonZero=100.00% peaks20=  0 maxProm=  0.00
    V3_LEVEL1_mountain span=  18.48 max=  47.19 nonZero= 49.57% peaks20=  0 maxProm=  0.00
@@ -69,6 +58,17 @@ system_0021_planet_02 seed=19251 A=27.1
    spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    glacier_trough   span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    gates: craterDensity=0.1985 volcStrength=0.2434 volcanicWeight=0.467 crystalIntensity=0.0000 glacialWeight=0.000
+system_0029_planet_00 seed=19251 A=9.8
+   final_height     span=   6.00 max=  80.00 nonZero=100.00% peaks20=  0 maxProm=  0.00
+   V3_LEVEL1_mountain span=   0.94 max=   1.13 nonZero= 39.40% peaks20=  0 maxProm=  0.00
+   valley_cut       span=   4.33 max=  -1.91 nonZero=100.00% peaks20=  0 maxProm=  0.00
+   crater           span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   crater_chain     span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   caldera          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   L2_cone          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   glacier_trough   span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   gates: craterDensity=0.1376 volcStrength=0.2214 volcanicWeight=0.291 crystalIntensity=0.0000 glacialWeight=0.000
 system_0000_planet_00 seed=403244903253430305 A=23.1
    final_height     span=  18.00 max= 108.00 nonZero=100.00% peaks20=  0 maxProm=  0.00
    V3_LEVEL1_mountain span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
@@ -317,6 +317,17 @@ system_0000_planet_02 seed=19234 A=29.5
    spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    glacier_trough   span=   6.70 max= -10.18 nonZero=100.00% peaks20=  0 maxProm=  0.00
    gates: craterDensity=0.1671 volcStrength=0.3934 volcanicWeight=0.508 crystalIntensity=0.1394 glacialWeight=1.000
+system_0002_planet_01 seed=19234 A=46.2
+   final_height     span=  75.00 max= 122.00 nonZero= 99.81% peaks20=  0 maxProm=  0.00
+   V3_LEVEL1_mountain span=   0.00 max=   1.06 nonZero=  1.48% peaks20=  0 maxProm=  0.00
+   valley_cut       span=  10.63 max=  -0.71 nonZero=100.00% peaks20=  0 maxProm=  0.00
+   crater           span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   crater_chain     span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   caldera          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   L2_cone          span=   0.00 max=   0.13 nonZero=  2.86% peaks20=  0 maxProm=  0.00
+   spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   glacier_trough   span=  12.25 max=   0.00 nonZero= 43.16% peaks20=  0 maxProm=  0.00
+   gates: craterDensity=0.1170 volcStrength=0.1245 volcanicWeight=0.602 crystalIntensity=0.1515 glacialWeight=0.719
 system_0004_planet_00 seed=19234 A=9.5
    final_height     span=  12.00 max= 124.00 nonZero=100.00% peaks20=  0 maxProm=  0.00
    V3_LEVEL1_mountain span=   4.57 max=   6.20 nonZero= 66.67% peaks20=  0 maxProm=  0.00
@@ -328,17 +339,6 @@ system_0004_planet_00 seed=19234 A=9.5
    spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    glacier_trough   span=   0.67 max=   0.00 nonZero= 33.98% peaks20=  0 maxProm=  0.00
    gates: craterDensity=0.1585 volcStrength=0.1774 volcanicWeight=0.385 crystalIntensity=0.0000 glacialWeight=0.127
-system_0005_planet_02 seed=19234 A=19.9
-   final_height     span=  12.00 max=  99.00 nonZero= 98.14% peaks20=  0 maxProm=  0.00
-   V3_LEVEL1_mountain span=  12.25 max=  18.07 nonZero= 68.12% peaks20=  0 maxProm=  0.00
-   valley_cut       span=  10.82 max=  -2.43 nonZero=100.00% peaks20=  0 maxProm=  0.00
-   crater           span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   crater_chain     span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   caldera          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   L2_cone          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   glacier_trough   span=   8.98 max=  -4.71 nonZero=100.00% peaks20=  0 maxProm=  0.00
-   gates: craterDensity=0.0865 volcStrength=0.1136 volcanicWeight=0.477 crystalIntensity=0.0010 glacialWeight=0.984
 system_0001_planet_00 seed=19251 A=32.2
    final_height     span=  42.00 max=  60.00 nonZero= 98.32% peaks20=  0 maxProm=  0.00
    V3_LEVEL1_mountain span=  36.03 max=  51.66 nonZero= 66.67% peaks20=  0 maxProm=  0.00
@@ -383,6 +383,17 @@ system_0009_planet_01 seed=403244903253430305 A=12.2
    spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    glacier_trough   span=   0.90 max=   0.00 nonZero= 74.83% peaks20=  0 maxProm=  0.00
    gates: craterDensity=0.1195 volcStrength=0.3498 volcanicWeight=0.484 crystalIntensity=0.0000 glacialWeight=0.106
+system_0009_planet_02 seed=403244903253430305 A=6.0
+   final_height     span=   2.00 max= 135.00 nonZero=100.00% peaks20=  1 maxProm= 81.00
+   V3_LEVEL1_mountain span=   4.44 max=   5.71 nonZero= 66.67% peaks20=  0 maxProm=  1.31
+   valley_cut       span=   3.13 max=  -0.11 nonZero=100.00% peaks20=  0 maxProm=  0.00
+   crater           span=   0.06 max=   0.43 nonZero= 21.36% peaks20=  0 maxProm=  0.46
+   crater_chain     span=   0.18 max=   0.27 nonZero= 15.71% peaks20=  0 maxProm=  0.00
+   caldera          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   L2_cone          span=   0.00 max=   4.72 nonZero=  9.51% peaks20=  0 maxProm=  0.00
+   spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
+   glacier_trough   span=   2.91 max=   0.00 nonZero= 81.53% peaks20=  0 maxProm=  2.99
+   gates: craterDensity=0.2473 volcStrength=0.2484 volcanicWeight=0.445 crystalIntensity=0.0000 glacialWeight=0.558
 system_0010_planet_00 seed=403244903253430305 A=11.9
    final_height     span=   6.00 max= 157.00 nonZero=100.00% peaks20=  0 maxProm=  0.00
    V3_LEVEL1_mountain span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
@@ -394,15 +405,4 @@ system_0010_planet_00 seed=403244903253430305 A=11.9
    spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    glacier_trough   span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
    gates: craterDensity=0.1040 volcStrength=0.1046 volcanicWeight=0.387 crystalIntensity=0.0000 glacialWeight=0.000
-system_0010_planet_01 seed=403244903253430305 A=6.0
-   final_height     span=   3.00 max= 123.00 nonZero=100.00% peaks20=  0 maxProm=  0.00
-   V3_LEVEL1_mountain span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   valley_cut       span=   3.11 max=  -0.00 nonZero=100.00% peaks20=  0 maxProm=  0.11
-   crater           span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   crater_chain     span=   0.04 max=   0.25 nonZero= 26.58% peaks20=  0 maxProm=  0.27
-   caldera          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   L2_cone          span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   spire            span=   0.00 max=   0.00 nonZero=  0.00% peaks20=  0 maxProm=  0.00
-   glacier_trough   span=   2.60 max=   0.00 nonZero= 61.25% peaks20=  0 maxProm=  0.00
-   gates: craterDensity=0.3800 volcStrength=0.1077 volcanicWeight=0.257 crystalIntensity=0.0051 glacialWeight=0.894
 
