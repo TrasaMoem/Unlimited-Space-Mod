@@ -1,68 +1,50 @@
-# FINAL STATUS — 2026-12-26 (act-o, uncommitted working tree)
+# FINAL STATUS — 2026-12-26 (act-o)
 
-All work below is in the working tree (branch `act-o`), `compileJava` / `compileTestJava` pass,
-full `fastTest` passes (BUILD SUCCESSFUL), `worldgenTest` subsets for the touched contracts pass.
+Branch `act-o` (pushed to origin). `compileJava`/`compileTestJava` PASS, full `fastTest` PASS,
+`worldgenTest` targeted suites PASS (RelaxedPath, RockyIdentity, Act2Semantic, PaletteSemantics,
+ActCIceShellSpread, IceAudit, CaveAudit, PassCAudit/PassDAudit, VolcanicAudit, CrystalAudit,
+BarrenAudit, V3ArchitectureGuard, V3ColumnSamplerConcurrency, DhLodTileMath).
 
-## 1. `/usp typetest <type>` + gas giant gate
-- `command/TypeTestCommands.java`, `core/nav/PlanetTypeLocator.java`; `/unlimitedspace typetest` alias.
-- Case-insensitive, ignores `_`/`-`; tab completion lists all `PlanetType` values dynamically.
-- Random unvisited planet per type per session (lazy scan, visited set resets when exhausted),
-  landing spot search (<=40 probes, <=1170 blocks), `ServerPlayer.teleportTo` into the planet
-  `ServerLevel`; reply `[usp] Teleported to <TYPE> <id> (system S, object O) at x y z`.
-- Gas giants: `AdminNav.isGasGiantSurface` + `NavStatus.GAS_GIANT_SURFACE`; `/usp typetest gas_giant`,
-  `/unlimitedspace nav` and CS watchdog/materializer refuse with `Cannot land on a gas giant.`
-- Verified in game: rocky / barren / crystal / volcanic / ice / desert / forest / gas_giant refusal.
+## Commands / gameplay
+- `/usp typetest <type>` (+ `/unlimitedspace`): random unvisited planet of the type, landing search
+  on a 3x3 chunk grid (<=9 chunks, non-fluid fallback), teleport 6-10 s. Gas giants refuse landing
+  ("Cannot land on a gas giant.") in typetest, nav and CS materializer.
+- Quicksand: sinks only while moving, holds when still, Shift+Space climbs out (physics from
+  entityInside, empty collision for living, climb by direct position step), no fall damage.
+  Texture regenerated from vanilla sand + small vortex. Placed only in the vanilla-sand biome (~4.5%).
+- New sand blocks: pale/amber/rust/dark_sand.
+- Dev-only helpers (not mod features, git-ignored): `devmods/DistantHorizons-3.5.0` (localRuntime +
+  compileOnly) and `client/DevZoom` (hold C: fast eased zoom, camera turn scaled, sensitivity).
 
-## 2. New blocks
-- `unlimitedspace:quicksand` — `block/QuicksandBlock.java` + `QuicksandClientInput.java`
-  (+ `QuicksandEvents`, `QuicksandClientEvents`). Sinks only while moving, holds when motionless,
-  escape = Shift+Space (climb via direct position step), no fall damage, no suffocation, soft
-  landing on top. Collision is empty for living entities so the block never becomes a solid floor;
-  per-tick physics runs from `entityInside` (vanilla hook) — verified in game: sink 72 -> 68.6,
-  hold while still, climb 68.6 -> 71 on the escape combo. Synthetic key posting cannot press
-  Shift, so the Shift half was verified by temporarily mapping the combo to Space and reverting.
-- `pale_sand`, `amber_sand`, `rust_sand`, `dark_sand` (+ textures, models, blockstates, lang, loot,
-  tags `mineable/shovel`, `sand`, `smelts_to_glass`). Wired into the catalog by the Desert pass.
+## Worldgen (passes A-G)
+- CRYSTAL: PlanetType.CRYSTAL (0.06), crystal zones mosaic, clusters 174-185/km2, pools, no benches.
+- VOLCANIC: live lava (carved channels + sparse real sources, spacing 3-6, downhill 100%, crater
+  lakes, breached flank flows), structured magma (isolated 0.1-0.4% vs 66-73% before), 15 landforms,
+  stratovolcano/shield with crater+lava lake+conduit.
+- BARREN: cracked hardpan plate mosaic (Voronoi cells 11-35 blk, plates 86% / cracks 14%, dark crack
+  floors), stone/astral_basalt 0% open surface, rare deep oases.
+- DESERT: 6 sand-shade biomes (regions 280-650 blk, dom 98-100%), sand-only surface (0% non-sand),
+  quicksand in vanilla-sand biome 4.4-4.9%.
+- ICED: rugged relief stack (ridges, troughs, drifts, seracs, crevasses, ripples; P90-P10 60-78,
+  slope x1.6-2.9), surface snow 27-40% / snow layer 15-19% / powder 4.5% / ice 14-27% / packed
+  12-14% / blue 11-14% / rock 0.1-1.2%, monoculture patches 33% -> 7-13%.
+- FOREST: 10 species x 25 shapes, chunk-safe tree emission (no cut canopies), 9476-9968 trees/km2.
+- ROCKY: no quartz (0%), weathered beds allowed with profile, gravel never leads, plain stone ~0%.
+- CAVES on all solid types: cheese caverns, spaghetti tunnels, shafts, cave-mouth chambers, per-type
+  flavour, 3.2-6.6% carved, 0.3-0.9% surface openings, roof/floor/fluid rules kept.
+- PERF: chunk column path ~2.1x faster (one V3 sample per column, height cache, hydrology mask cache,
+  strata cache); ThreadLocal scratch across generator/shaper/columns (fixes chunk-gen crash).
 
-## 3. Worldgen pass A (Crystal, Volcanic, Barren)
-- CRYSTAL: `PlanetType.CRYSTAL` (weight 0.06), `CrystalZones`, crystal palette, crystal feature pass
-  (spire clusters, hex columns, terraced pools, cliff glow), audit `docs/diag/R1-CRYSTAL.txt`.
-  Polish: ground = per-zone crystal mosaic, no smooth_quartz blanket; clusters 174-185/km2,
-  15-50 block shards; no plateau benches.
-- VOLCANIC: supported lava + per-chunk `settleLava`, pits randomized (17 morphologies, outflow 0/1/2-3),
-  stratovolcano (65%) / shield-caldera (35%) with open crater, lava lake, magma conduit, flank flows;
-  15 landforms (`VolcanicLandforms`), magma integrated, lava seas ~14% below sea; audit `docs/diag/R2-VOLCANIC.txt`.
-- BARREN: rebuilt as badlands — terracotta/clay/gravel/sand/sandstone, `BADLANDS_THEME`,
-  `badlandsField`, rare deep oases; stone and astral_basalt 0.0% on audited worlds (`docs/diag/R2-BARREN.txt`).
+## Client / compat
+- Sky: surface sun disc 14-22 (was 72-100) — the giant circle is gone.
+- Rocket fuel display after teleport fixed (alreadyHereRequirements).
+- Distant Horizons: custom DH LOD generator for PlanetChunkGenerator, runtime-level forwarding,
+  own column resolver (no generator scratch), relative-Y contiguous segments; verified in game:
+  no NPE, no overlaps, no chunk-gen crash after clearing the stale LOD cache.
+- Habitability excludes CRYSTAL; Act6HabitabilityContentTest passes.
 
-## 4. Worldgen pass B (Rocky, Iced, Desert, Forest)
-- FOREST: 100% water fixed — `PlanetWaterProfile.effectiveSea` quantile for FOREST/ICE;
-  water 43/37/40%, land 57/63/60%; verified in game (green land, trees, lake).
-- ICED: flat ice sheet 68/46/99% -> 7/7/6%; blue ice 27/31/14%, snow 10/9/8%, crevasse field;
-  verified in game (rugged blue-ice relief).
-- DESERT: 4 new sand shades + quicksand wired, 7 shades present 7-18% each, domain-warped facies
-  (no circles, circularity 0.15-0.28), `dune_plain` biome ~36%, quicksand ~2% patches;
-  verified in game (amber + pale + dark sand, quicksand patch).
-- ROCKY: `rockyField` mesas/yardangs/canyons/craters, strata bands, colour provinces,
-  plain stone 0.0/0.4/0.0% in audit (`docs/diag/WG-PASS-B.txt`).
-
-## 5. Client / UI bugs
-- Sky: `SurfaceSkyRenderer` — bottom ring `yBot = -cos`, 4-vertex quads, inward winding, cull,
-  gradient fixed. Verified in game: top sky clean (no oval), looking down from altitude shows the
-  lower dome with no radial fan.
-- Fuel after teleport: `RocketFlightPlanner` + `R15Packets` — `alreadyHereRequirements` sent in the
-  "YOU ARE HERE" branch (real tank fuel, dry mass, thrust, zero trip cost).
-
-## 6. Habitability
-- `HabitabilityProfile`/`HabitabilityValidator`: CRYSTAL excluded from habitable; `Act6HabitabilityContentTest`
-  and `HabitabilityValidatorTest` pass.
-
-## Known / remaining
-- Crystal in game still reads monochrome at some landing spots (selenite zone: crystalstone/quartz,
-  grey-white); colour contrast between zones could be pushed further (more amethyst/pink/cyan on spires).
-- Rocky at one fresh landing spot (system_0021_planet_00, grey province) still reads as a uniform
-  grey hill in game although the audit reports 0% plain stone and 31/50/15% rust/ochre/grey provinces;
-  needs another look from the air (likely the grey province palette: tuff/andesite/gravel are grey).
-- `PaletteSemanticsContractTest` and `ProvinceCoherenceTest` fixed (SOIL rock rule on SOLID_ROCKY;
-  spire-intensity test now scans several planets because planet 0,0 can be a CRYSTAL world).
-- Worldgen audits are pure-domain / probe based; no live ChunkAccess level test.
+## Known notes
+- Old planet dimensions already generated in the test save keep their old chunks; use
+  `/usp typetest <type>` for fresh worlds or clear `run/saves/<world>/dimensions/unlimitedspace`.
+- Server start cost-map build takes ~40 s once (pre-existing, not per teleport).
+- Caves/volcano/lava visuals verified only on sampled landing spots in game.
