@@ -72,7 +72,9 @@ public final class ElevationField {
     /** ACT-P P1: guaranteed edifices per 1000x1000 blocks (one per stratified cell, no roll). */
     static int edificePerKm2(PlanetSurface surface) {
         return switch (surface) {
-            case SOLID_VOLCANIC -> 1;   // spec V6: 0.2..2 cones per km^2
+            // R2: two 220..340-block stratovolcanoes per km2 (V6 upper bound 2, V4 relief share
+            // >= 0.10: one 180..400 cone covered only ~6-7% of the surface).
+            case SOLID_VOLCANIC -> 2;   // spec V6: 0.2..2 cones per km^2
             // spec R4 asks 5..25 spires per km^2; 6 broke the ACT-4 block-scale smoothness
             // contract (mean |dh| 2.61 > 2.5 on a dry eroded world), 4 passes. The gap to the
             // spec is recorded in ACT-P-REPORT.md instead of being papered over.
@@ -126,7 +128,7 @@ public final class ElevationField {
     /** Base WIDTH (diameter) corridor in BLOCKS. */
     static double edificeMinWidth(PlanetSurface surface) {
         return switch (surface) {
-            case SOLID_VOLCANIC -> 150.0;
+            case SOLID_VOLCANIC -> 220.0;
             case SOLID_ROCKY    -> 60.0;
             case SOLID_ICE      -> 100.0;
             case SOLID_DESERT   -> 300.0;   // along-ridge length
@@ -136,7 +138,7 @@ public final class ElevationField {
 
     static double edificeMaxWidth(PlanetSurface surface) {
         return switch (surface) {
-            case SOLID_VOLCANIC -> 300.0;
+            case SOLID_VOLCANIC -> 340.0;
             case SOLID_ROCKY    -> 140.0;
             case SOLID_ICE      -> 300.0;
             case SOLID_DESERT   -> 600.0;
@@ -181,6 +183,30 @@ public final class ElevationField {
     public double maxBound() { return maxBound; }
     public double baseHeight() { return baseHeight; }
     public double amplitude() { return amplitude; }
+
+    /**
+     * PROG RUN 5 - the EDIFICE term this composer publishes on the family channel.
+     *
+     * <p>{@code composeInto} does not report {@code out.duneRelief} as the dune field alone: on a
+     * {@code SOLID_DESERT} the published channel is {@code duneRelief + levelEdifice}, and on a
+     * {@code SOLID_VOLCANIC} the volcanic channel is {@code volcRelief + levelEdifice}. The edifice
+     * is the cone / caldera / mega-dune the family is recognised by, so it belongs in the number a
+     * caller reads - but a caller that mirrors the arithmetic by hand has to know that, and the
+     * {@code ActIDuneBudget} harness did not. Measured consequence: its
+     * {@code scenarioMatchesProduction} gate failed with a worst |production - harness| of
+     * <b>42.30 blocks</b> at {@code system_0002_planet_01} (5440,-8000), prod 51.01 vs harness
+     * 8.70 - and 42.3 is almost exactly the edifice amplitude at that column.
+     *
+     * <p>Exposing the term here means the harness reads the production value instead of copying
+     * the formula, so the two can no longer drift apart silently.
+     */
+    double edificeAt(int x, int z) {
+        PlanetSurface surface = character.profile().surface();
+        if (!EDIFICES_ENABLED) return 0.0;
+        long s = Seeds.derive(planetSeed, "us.elevation.field") + EDIFICE_SEED_OFFSET;
+        return edificeField(s, x, z, surface)
+                * edificeScale(surface, character.weights().organicWeight());
+    }
 
     public ElevationSample sample(int x, int z) {
         ElevationScratch s = new ElevationScratch();
@@ -246,6 +272,12 @@ public final class ElevationField {
         out.reset();
         long s = Seeds.derive(planetSeed, "us.elevation.field");
         double A = amplitude;
+        PlanetSurface surface = character.profile().surface();
+        boolean barrenSurface = surface == PlanetSurface.SOLID_BARREN;
+        // WG PASS B (R3 DESERT): flat dune-plain mask (shared with the biome classifier and the
+        // material layer). 1 = low-relief sand plain, 0 = erg / rock desert.
+        double desertPlain = surface == PlanetSurface.SOLID_DESERT
+                ? DesertPlainField.mask(character, x, z) : 0.0;
 
         // ---------------- LEVEL 0: CONTINENTAL & MACRO BASINS ----------------
         double cont01 = GlobalTerrainFields.continentalness(s + 0x11L, x, z);
@@ -253,6 +285,14 @@ public final class ElevationField {
         double basinNoise = GlobalTerrainFields.basinField(s + 0x22L, x, z);
         double basinEnv = Math.max(0.0, (basinNoise - 0.55) / 0.45);
         level0 -= basinEnv * 1.2 * A;
+        // R2: a volcanic plain is broad and flat between its cones; the continental swell was
+        // producing 20+-block local maxima away from every edifice.
+        if (character.profile().surface() == PlanetSurface.SOLID_VOLCANIC) {
+            level0 *= 0.25;
+        }
+        if (surface == PlanetSurface.SOLID_DESERT) {
+            level0 *= 1.0 - 0.62 * desertPlain;
+        }
 
         // ---------------- LEVEL 1: MOUNTAIN BELTS & MAJOR VALLEYS ----------------
         double mCoverage = relief != null ? relief.mountainCoverage() : 0.35;
@@ -266,6 +306,15 @@ public final class ElevationField {
         double valleyNoise = MountainRangeField.valley(s + 0x33L, widthMul, x, z);
         double valleyDepth = valleyNoise * VALLEY_SHARE * A * (0.6 + 0.4 * erosion);
         double level1 = mountainRelief - valleyDepth;
+        // R2: the volcanic surface is a lava plain with volcanoes, not a mountain belt. Mountain
+        // relief here produced dozens of 20+-block local maxima per km2 (V6 measured 15..49 vs
+        // target 0.2..2); the stratified edifice is the peak authority, so the belts are damped.
+        if (surface == PlanetSurface.SOLID_VOLCANIC) {
+            level1 *= 0.20;
+        }
+        if (surface == PlanetSurface.SOLID_DESERT) {
+            level1 *= 1.0 - 0.80 * desertPlain;
+        }
 
         // ---------------- ACT-P: EDIFICES (volcanoes / spires / seracs / mega-dunes) ---------
         // ONE edifice per stratified cell, so the count per 1000x1000 blocks is seed-independent
@@ -273,10 +322,12 @@ public final class ElevationField {
         // added only to the real surface: the drainage solver must not route around a volcano it
         // will never see in the pre-hydrology surface.
         double levelEdifice = 0.0;
-        PlanetSurface surface = character.profile().surface();
         if (!majorOnly && EDIFICES_ENABLED) {
             levelEdifice = edificeField(s + EDIFICE_SEED_OFFSET, x, z, surface)
                     * edificeScale(surface, character.weights().organicWeight());
+            if (surface == PlanetSurface.SOLID_DESERT) {
+                levelEdifice *= 1.0 - 0.92 * desertPlain;
+            }
         }
 
         // ---------------- ACT-Q: VOLCANIC BACKGROUND RELIEF ----------------
@@ -292,30 +343,95 @@ public final class ElevationField {
         // swell (the ash sheet) - and it is gated to the volcanic surface class only. Numbers are
         // in BLOCKS: a crest of 52 and an apron of +-11, i.e. a third to a half of the smallest
         // cone (40), which is what the reference frames show between edifices.
+        // WG PASS C (R2 BARREN): the hardpan plate mosaic (cracked Voronoi plates + dark cracks)
+        // is the dominant landform; mesas, canyons, dunes and craters are subordinate.
         double levelBackground = majorOnly ? 0.0
-                : surfaceBackgroundField(s + 0x8CL, x, z, surface,
-                        character.weights().organicWeight(), A)
+                : (barrenSurface
+                        ? barrenField(BarrenPlateField.seedOf(character), s + 0x8CL, x, z, A)
+                        : surfaceBackgroundField(s + 0x8CL, x, z, surface,
+                                character.weights().organicWeight(), A))
                         * backgroundErosionDamper();
+        if (surface == PlanetSurface.SOLID_DESERT) {
+            levelBackground *= 1.0 - 0.88 * desertPlain;
+        }
+        // R2: cinder cones are small scoria cones (4..11 blocks, 10..24 radius) scattered over the
+        // volcanic plain. They are part of the height AND part of the published volcanic relief
+        // channel (so the V4 relief share and the lava hotspot see them), but stay under the
+        // 20-block prominence gate the V6 peak count reads.
+        double cinderRelief = (!majorOnly && surface == PlanetSurface.SOLID_VOLCANIC)
+                ? com.modscreating.unlimitedspace.core.worldgen.features.VolcanicLandforms
+                        .cinderConeField(s + 0x8CL, x, z)
+                : 0.0;
+        levelBackground += cinderRelief;
 
         // ---------------- LEVEL 2: DUNES / CALDERAS / GLACIAL TROUGHS ----------------
         double level2 = 0.0;
         if (!majorOnly) {
+            // PROG RUN 5 - THE ERG IDENTITY SCALES THE DUNE HEIGHT, not only the role test.
+            //
+            // The defect this removes: `MaterialSemantics.duneIdentityFactor` was read by the
+            // MATERIAL layer (`SurfaceMaterialField.roleAt`) to decide whether a column reads as an
+            // erg, but the TERRAIN layer produced the full dune height on every surface. A rocky
+            // world therefore had real 9-block dunes that its own material layer was then asked to
+            // ignore, and the moment the macro amplitude rose (PROG RUN 5's per-surface floor) the
+            // body branch `|duneRelief| * 0.40 > 3.0` was crossed on far more columns:
+            // `ActFDuneIdentityScopeTest.aRockyHighlandIsNotAnErgEither` measured SANDY
+            // 7.28% -> 31.03% on SOLID_ROCKY system_0001_planet_00.
+            //
+            // The factor is the ONE authority both layers now read, so the two halves of the erg
+            // test say the same thing: a desert reads the full signal (factor 1.0, bit-identical
+            // to before), a volcanic edifice and a forest carry no erg at all (0.0), and a rocky
+            // shell keeps 40% - a yardang, not a sand sea.
+            double ergFactor = com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemantics
+                    .duneIdentityFactor(surface);
             double duneRelief = duneMorphology.sample(x, z, character.weights().duneWeight(),
                     character.weights().sedimentWeight(), character.weights().aridWeight(),
-                    mOut.coreEnvelope(), A * DUNE_SHARE);
+                    mOut.coreEnvelope(), A * DUNE_SHARE) * ergFactor;
             double volcRelief = character.weights().volcanicWeight() > 0.1
+                    && surface != PlanetSurface.SOLID_VOLCANIC
                     ? TerrainFields.volcanicDeform(s + 0x44L, x, z, 512,
                             character.weights().volcanicWeight(), A * 1.6) : 0.0;
             var glacOut = glacierFlow.sample(x, z, character.weights().glacialWeight(),
                     mOut.coreEnvelope(), valleyNoise, A * GLACIER_SHARE);
-            level2 = duneRelief + volcRelief + glacOut.troughCarve();
+            double plainRipple = 0.0;
+            if (surface == PlanetSurface.SOLID_DESERT) {
+                duneRelief *= 1.0 - 0.90 * desertPlain;
+                plainRipple = desertPlain * dunePlainRipple(s, x, z);
+            }
+            if (barrenSurface) {
+                // Small dune patches only - the plate mosaic must stay the dominant landform.
+                duneRelief *= 0.30;
+            }
+            // WG PASS B (R2 ICED): crevasse fields - narrow fissure lines cut into the glacier
+            // surface, published on the glacial channel so the material layer reads dense blue
+            // ice inside them.
+            // WG PASS G (ICED): the crevasses are now part of the glacial relief stack
+            // ({@link #iceCrevasses}: 2-5 block deep, 3-6 block wide, oriented along the flow,
+            // in bands), and the rest of the stack (arêtes, troughs, hummocks, seracs, ripples)
+            // rides LEVEL 2 so it reaches the shaper through {@code delta()}. Before this the
+            // SOLID_ICE background lived only in the unpublished {@code background} channel, so
+            // the production surface was the legacy skeleton plus narrow cuts: a smooth sheet.
+            double crevasse = surface == PlanetSurface.SOLID_ICE
+                    ? iceCrevasses(s, x, z) : 0.0;
+            double iceRelief = surface == PlanetSurface.SOLID_ICE
+                    ? iceReliefStack(s, x, z, A) : 0.0;
+            // WG PASS B (R1 ROCKY): the rock-desert landform relief (mesas/buttes, yardangs,
+            // canyons, craters) rides the LEVEL 2 channel - the one the shaper actually applies.
+            double rockyRelief = 0.0;
+            if (surface == PlanetSurface.SOLID_ROCKY) {
+                double scale = 1.0 - smoothstep01(
+                        Math.max(0.0, (character.weights().organicWeight() - 0.02) / 0.18));
+                rockyRelief = rockyField(s + 0x8CL, x, z, A) * scale * backgroundErosionDamper();
+            }
+            level2 = duneRelief + volcRelief + glacOut.troughCarve() + plainRipple - crevasse
+                    + rockyRelief + iceRelief;
             out.duneRelief = duneRelief;
-            out.glacialRelief = glacOut.troughCarve();
+            out.glacialRelief = glacOut.troughCarve() - crevasse;
             out.volcanicRelief = volcRelief;
             // ACT-P: the family edifice is published on the channel the material layer already
             // reads, so a volcano is GEOTHERMAL rock and a mega-dune is sand - no new consumer.
             if (surface == PlanetSurface.SOLID_VOLCANIC) {
-                out.volcanicRelief = volcRelief + levelEdifice;
+                out.volcanicRelief = volcRelief + levelEdifice + cinderRelief;
             } else if (surface == PlanetSurface.SOLID_DESERT) {
                 out.duneRelief = duneRelief + levelEdifice;
             }
@@ -336,6 +452,11 @@ public final class ElevationField {
         double localNoise = majorOnly ? 0.0
                 : GlobalTerrainFields.fbm2(s + 0x55L, x, z, 1.0 / 32.0) - 0.5;
         double level4 = localNoise * LOCAL_DETAIL_SHARE * A;
+        if (barrenSurface) {
+            // Keep plate tops flat: suppress the generic 32-block local noise so the 1-3 block
+            // plate steps, upturned rims and 2-4 block cracks read crisply.
+            level4 *= 0.12;
+        }
 
         double totalH = baseHeight + level0 + level1 + levelEdifice + levelBackground
                 + level2 + level3 + level4;   // background is an ordinary IN-BAND level
@@ -416,17 +537,146 @@ public final class ElevationField {
             return height * Math.pow(1.0 - d, 1.6);
         }
 
+        if (surface == PlanetSurface.SOLID_VOLCANIC) {
+            // R2: a real stratovolcano with a summit crater (rim = height, crater floor below),
+            // or - drawn per edifice hash - the broad low SHIELD variant with a shallow caldera.
+            // Both share the ONE profile (TerrainFields.volcanoEdifice) and the ONE parameter
+            // helper (volcanicEdificeParams), which the crater-lake block pass and the audit read
+            // through volcanicEdificeAt(), so terrain and blocks can never disagree.
+            double[] p = volcanicEdificeParams(h, height, width);
+            double vd = Math.hypot(dx, dz) / (p[0] * 0.5);
+            if (vd >= 1.0) return 0.0;
+            return TerrainFields.volcanoEdifice(vd, p[1], p[2], p[3]);
+        }
         double radius = width * 0.5;
         double d = Math.hypot(dx, dz) / radius;
         if (d >= 1.0) return 0.0;
-        if (surface == PlanetSurface.SOLID_VOLCANIC) {
-            // The EXISTING caldera member (TerrainFields.calderaEdifice, extracted verbatim from
-            // volcanicCalderaDeform): raised edifice + broad summit depression + rim ring.
-            return TerrainFields.calderaEdifice(d, height, 0.35);
-        }
         // ROCKY: sharp spire. pow(1-d, 2.2) keeps the flanks concave without a single-column wall
         // (the falloff always spans at least half the base width).
         return height * Math.pow(1.0 - d, 2.2);
+    }
+
+    /**
+     * R2: the ONE volcanic edifice parameter set, read by the terrain ({@link #edificeAt}) and
+     * by the crater-lake / conduit block pass and the audit ({@link #volcanicEdificeAt}).
+     * Returns {@code {width, height, rimD, craterFraction}}.
+     * <ul>
+     *   <li>Stratovolcano (65%): base width 220..340, height 40..120, steep rim, deep crater
+     *       (rimD 0.10..0.15, crater 20..34% of height).</li>
+     *   <li>Shield (35%): 1.2x wider, 0.65x the height, broad shallow summit caldera
+     *       (rimD 0.18..0.24, crater 8..14% of height) - the caldera + lava lake form.</li>
+     * </ul>
+     */
+    static double[] volcanicEdificeParams(long h, double height, double width) {
+        if (com.modscreating.unlimitedspace.core.worldgen.features.VolcanicLandforms
+                .isShieldEdifice(h)) {
+            return new double[]{width * 1.20, height * 0.65,
+                    0.18 + 0.06 * Seeds.fraction(h, 7),
+                    0.08 + 0.06 * Seeds.fraction(h, 8)};
+        }
+        return new double[]{width, height,
+                0.10 + 0.05 * Seeds.fraction(h, 7),
+                0.20 + 0.14 * Seeds.fraction(h, 8)};
+    }
+
+    /** R2: the seed the volcanic edifice field is evaluated with for a planet seed. */
+    public static long volcanicEdificeSeed(long planetSeed) {
+        return Seeds.derive(planetSeed, "us.elevation.field") + EDIFICE_SEED_OFFSET;
+    }
+
+    /**
+     * R2: one volcanic edifice site, as the block pass and the audit see it.
+     *
+     * @param hash           edifice hash (seeds the conduit depth, lake depth etc.)
+     * @param centerX        edifice centre X (blocks)
+     * @param centerZ        edifice centre Z (blocks)
+     * @param radius         base radius (blocks)
+     * @param height         rim height over the base (blocks)
+     * @param rimD           crater radius as a fraction of {@code radius}
+     * @param craterFraction crater depth as a fraction of {@code height}
+     * @param shield         true for the broad shield / caldera variant
+     */
+    public record EdificeSite(long hash, double centerX, double centerZ, double radius,
+                              double height, double rimD, double craterFraction,
+                              boolean shield) {
+        /** Crater (rim ring) radius in blocks. */
+        public double craterRadius() {
+            return radius * rimD;
+        }
+    }
+
+    /**
+     * The volcanic edifice whose base contains (x, z), or {@code null}. Pure function of the
+     * edifice seed and the coordinates - the SAME edifice hash, centre, width and crater
+     * parameters the terrain used, so the crater lake and conduit are placed in the real crater.
+     */
+    public static EdificeSite volcanicEdificeAt(long planetSeed, int x, int z) {
+        long seed = volcanicEdificeSeed(planetSeed);
+        double cell = edificeCell(PlanetSurface.SOLID_VOLCANIC);
+        if (cell <= 0.0) return null;
+        int cx0 = (int) Math.floor(x / cell);
+        int cz0 = (int) Math.floor(z / cell);
+        for (int dz = -1; dz <= 1; dz++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                int cx = cx0 + dx;
+                int cz = cz0 + dz;
+                long h = Seeds.derive2(seed, EDIFICE_NS, cx, cz);
+                double centerX = (cx + Seeds.fraction(h, 1)) * cell;
+                double centerZ = (cz + Seeds.fraction(h, 2)) * cell;
+                double height = lerp(edificeMinHeight(PlanetSurface.SOLID_VOLCANIC),
+                        edificeMaxHeight(PlanetSurface.SOLID_VOLCANIC), Seeds.fraction(h, 3));
+                double width = lerp(edificeMinWidth(PlanetSurface.SOLID_VOLCANIC),
+                        edificeMaxWidth(PlanetSurface.SOLID_VOLCANIC), Seeds.fraction(h, 4));
+                double[] p = volcanicEdificeParams(h, height, width);
+                double radius = p[0] * 0.5;
+                if (Math.hypot(x - centerX, z - centerZ) <= radius) {
+                    return new EdificeSite(h, centerX, centerZ, radius, p[1], p[2], p[3],
+                            com.modscreating.unlimitedspace.core.worldgen.features
+                                    .VolcanicLandforms.isShieldEdifice(h));
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * WG PASS E: every volcanic edifice whose base disc intersects the box
+     * {@code [minX..maxX] x [minZ..maxZ]}, in deterministic cell order. The lava channel stage
+     * needs the edifices whose crater/flank channels can reach a chunk, not only the edifice that
+     * happens to contain the chunk centre.
+     */
+    public static java.util.List<EdificeSite> volcanicEdificesNear(long planetSeed, int minX,
+                                                                   int minZ, int maxX, int maxZ) {
+        java.util.List<EdificeSite> out = new java.util.ArrayList<>();
+        long seed = volcanicEdificeSeed(planetSeed);
+        double cell = edificeCell(PlanetSurface.SOLID_VOLCANIC);
+        if (cell <= 0.0) return out;
+        double margin = edificeMaxWidth(PlanetSurface.SOLID_VOLCANIC) * 1.2 * 0.5 + 4.0;
+        int cx0 = (int) Math.floor((minX - margin) / cell);
+        int cx1 = (int) Math.floor((maxX + margin) / cell);
+        int cz0 = (int) Math.floor((minZ - margin) / cell);
+        int cz1 = (int) Math.floor((maxZ + margin) / cell);
+        for (int cx = cx0; cx <= cx1; cx++) {
+            for (int cz = cz0; cz <= cz1; cz++) {
+                long h = Seeds.derive2(seed, EDIFICE_NS, cx, cz);
+                double centerX = (cx + Seeds.fraction(h, 1)) * cell;
+                double centerZ = (cz + Seeds.fraction(h, 2)) * cell;
+                double height = lerp(edificeMinHeight(PlanetSurface.SOLID_VOLCANIC),
+                        edificeMaxHeight(PlanetSurface.SOLID_VOLCANIC), Seeds.fraction(h, 3));
+                double width = lerp(edificeMinWidth(PlanetSurface.SOLID_VOLCANIC),
+                        edificeMaxWidth(PlanetSurface.SOLID_VOLCANIC), Seeds.fraction(h, 4));
+                double[] p = volcanicEdificeParams(h, height, width);
+                double radius = p[0] * 0.5;
+                if (centerX + radius < minX || centerX - radius > maxX
+                        || centerZ + radius < minZ || centerZ - radius > maxZ) {
+                    continue;
+                }
+                out.add(new EdificeSite(h, centerX, centerZ, radius, p[1], p[2], p[3],
+                        com.modscreating.unlimitedspace.core.worldgen.features
+                                .VolcanicLandforms.isShieldEdifice(h)));
+            }
+        }
+        return out;
     }
 
     private static double lerp(double a, double b, double t) {
@@ -466,9 +716,11 @@ public final class ElevationField {
             case SOLID_VOLCANIC:
                 return volcanicBackground(seed, x, z, amplitude);
             case SOLID_ICE:
-                // Serac ridges and the wind-sculpted snow surface of an ice shell. I7 asks for
-                // dense crevasse fields; these are the broad ridges between them.
-                return ridgeSheet(seed, x, z, amplitude, 700.0, 1.25, 300.0, 0.65, 160.0, 1.05);
+                // WG PASS G (ICED): the ice relief stack (arêtes, glacial troughs, hummocks,
+                // serac benches, crevasse fields, ripples) is applied through LEVEL 2 - see
+                // composeInto - so it reaches the shaper. The published background stays 0 to
+                // avoid double counting (same rule as SOLID_ROCKY).
+                return 0.0;
             case SOLID_DESERT:
                 // The ERG itself: mega-dune swells plus barchan chains. Spec DESERT wants
                 // coverage 40-60 percent, which is why this is a sheet and not K=1 forms. The
@@ -478,9 +730,12 @@ public final class ElevationField {
                 // Ridges and scree, damped to zero where the planet actually grows something:
                 // an earthlike world's relief is soil and rivers, and a spired field of rock
                 // there contradicts the family (ACT-P measured the damper's need).
-                double scale = 1.0 - smoothstep01(Math.max(0.0, (organicWeight - 0.02) / 0.18));
-                return ridgeSheet(seed, x, z, amplitude, 800.0, 1.40, 300.0, 0.58, 150.0, 0.83)
-                        * scale;
+                // WG PASS B (R1 ROCKY): mesas/buttes + wind-aligned yardang fields + canyons +
+                // impact craters, so a rocky world reads as a layered rock desert, not a smooth
+                // grey plain.
+                // (the live composer applies this through LEVEL 2 - see composeInto - so the
+                // published background stays 0 to avoid double counting.)
+                return 0.0;
             // ACT-2: a FOREST is rolling country - broad 900-block hills with a 300-block swell
             // and a low rib field (valley shoulders). No spires: a living world's relief is soil,
             // hills and river cuts, and its peaks are the mountain belts, not isolated spikes.
@@ -489,12 +744,259 @@ public final class ElevationField {
             // ACT-2: a BARREN world is read through its CRATERS, not through ridges. The impact
             // field (basins + ring walls + ejecta) is the landform; a small ridge term only keeps
             // the inter-crater plains from being perfectly flat.
+            // R2 BARREN BADLANDS: terraced mesas + wind-carved canyons + dune patches +
+            // sparse impact craters (the old crater-only moon field is kept at 55% weight).
             case SOLID_BARREN:
-                return craterField(seed, x, z, amplitude)
-                        + ridgeSheet(seed, x, z, amplitude, 1400.0, 0.30, 0.0, 0.0, 0.0, 0.0);
+                return barrenField(seed, seed, x, z, amplitude);
             default:
                 return 0.0;
         }
+    }
+
+    // ============================================================================================
+    // R2: THE BARREN BADLANDS FIELD (mesas, canyons, dune patches, sparse craters)
+    // ============================================================================================
+
+    /**
+     * R2 BARREN BADLANDS background, in BLOCKS. The reference is a vegetation-free rocky desert /
+     * dry Mars badlands: cracked clay flats, scree, sand dunes, sharp dry rocks and deep
+     * wind-carved canyons, in muted ochre / terracotta / grey / brown / faded sand.
+     *
+     * <ol>
+     *   <li><b>Mesas</b> - a broad ridge system snapped into benches of {@code 0.20*A} blocks
+     *       (rounded steps), so plateaus have flat tops and cliff walls instead of smooth dunes.
+     *       The lowlands blend back to the smooth sheet so a mesa never floats on a stepped plain.</li>
+     *   <li><b>Canyons</b> - a second, narrower ridge field thresholded hard: only its crests
+     *       (top 38%) cut down, by up to {@code 0.55*A} blocks, carving deep wind-cut gorges.</li>
+     *   <li><b>Dune patches</b> - 60-block wind ripples in the dune regions (a 520-block gate),
+     *       amplitude capped at 6 blocks - patches, never a planet-wide erg.</li>
+     *   <li><b>Sparse craters</b> - the ACT-2 impact field kept at 55% weight for the older
+     *       asteroid-scarred reading of a dry world.</li>
+     * </ol>
+     */
+    /**
+     * WG PASS B (R1 ROCKY): the layered rock-desert relief, in blocks.
+     * <ul>
+     *   <li>Mesas / buttes - a broad ridge system snapped into benches (0.16*A), so plateaus have
+     *       flat tops and cliff walls (the strata banding is applied in the column fill).</li>
+     *   <li>Yardangs - wind-aligned elongated ridges (160-block spacing across the wind, ~26
+     *       blocks half-wavelength, gated to ~45% of the surface in 700-block fields).</li>
+     *   <li>Canyons - narrow ridge crests cut down by up to 0.55*A (wind-carved gorges).</li>
+     *   <li>Impact craters - large bowls with rim and central peak plus small craters.</li>
+     * </ul>
+     */
+    static double rockyField(long seed, int x, int z, double amplitude) {
+        double a = amplitude;
+        // Mesas / buttes: terraced broad ridge
+        double raw = ridgeSheet(seed + 0x11L, x, z, a, 540.0, 0.70, 230.0, 0.34, 0.0, 0.0);
+        double step = Math.max(3.0, 0.16 * a);
+        double terraced = Math.round(raw / step) * step;
+        double w = smoothstep01((raw - 2.0) / Math.max(4.0, 0.35 * a));
+        double mesa = terraced * w + raw * (1.0 - w);
+
+        // Yardangs: anisotropic wind-aligned ridges
+        long h = Seeds.derive(seed, "us.rocky.yardang");
+        double ang = Seeds.fraction(h, 0) * Math.PI;
+        double cos = Math.cos(ang), sin = Math.sin(ang);
+        double along = x * cos + z * sin;
+        double across = -x * sin + z * cos;
+        double yGate = smoothstep01((GlobalTerrainFields.fbm2(seed + 0x12L, x, z, 1.0 / 700.0)
+                - 0.46) / 0.16);
+        double phase = across / 27.0 + 2.2 * (GlobalTerrainFields.value01d(seed + 0x13L, x, z,
+                1.0 / 150.0, 2) - 0.5);
+        double yRidge = 0.5 + 0.5 * Math.cos(phase);
+        double yLen = 0.55 + 0.45 * GlobalTerrainFields.value01d(seed + 0x14L, along, across * 0.15,
+                1.0 / 520.0, 3);
+        double yardang = yGate * yRidge * yLen * 0.30 * a;
+
+        // Canyons
+        double canyon = GlobalTerrainFields.ridgeField(seed + 0x33L, x, z, 1.0 / 380.0, 340.0);
+        double cut = Math.max(0.0, canyon - 0.66) / 0.34;
+        double canyonCarve = cut * cut * 0.55 * a;
+
+        // Impact craters (large + small)
+        double craters = craterField(seed + 0x77L, x, z, a * 0.30);
+        return mesa + yardang - canyonCarve + craters;
+    }
+
+    /**
+     * WG PASS B (R2 ICED): crevasse fissures, in blocks to carve (>= 0). WG PASS G replaces the
+     * old 90-block ridged threshold with the oriented glacial fissure field {@link #iceCrevasses}.
+     */
+    static double crevasseField(long seed, int x, int z, double amplitude) {
+        return iceCrevasses(seed, x, z);
+    }
+
+    // ============================================================================================
+    // WG PASS G (ICED): THE GLACIAL RELIEF STACK
+    // ============================================================================================
+
+    /**
+     * WG PASS G: the SOLID_ICE glacial relief stack, in BLOCKS (additive, negative allowed).
+     * It rides LEVEL 2 of {@link #composeInto} (published on the glacial channel's sibling
+     * {@code delta()}), so the shaper actually applies it - the old ice background only existed
+     * in the unpublished {@code background} channel and never reached the surface.
+     *
+     * <ul>
+     *   <li><b>macro</b>: sharp arêtes / peaks from a 3-octave ridged multifractal
+     *       (280 / 125 / 58 block wavelengths, up to ~46 blocks on the crests) and broad glacial
+     *       troughs (a 470-block field cut down by up to 24 blocks);</li>
+     *   <li><b>meso</b>: hummocky drifts / snow dunes (2-6 block bumps at 98 / 38 block
+     *       wavelengths), and serac fields / irregular ice terraces (3-8 block benches whose
+     *       height and spacing vary with noise, tilted so the risers never read as contour
+     *       lines) gated to ~40% of the surface;</li>
+     *   <li><b>micro</b>: small snow ripples (~0.8 block) and the crevasse fields
+     *       ({@link #iceCrevasses}).</li>
+     * </ul>
+     * Pure, deterministic, allocation-free; sampled once per column on SOLID_ICE only.
+     */
+    static double iceReliefStack(long seed, int x, int z, double amplitude) {
+        // A mild scale with the world's own macro budget: a world lifted by the 40-block floor
+        // gets 1.0, an already tall ice world grows its glacial roughness with its relief (capped
+        // so the stack stays subordinate to the macro skeleton).
+        double k = Math.max(1.0, Math.min(1.6, amplitude / 40.0));
+        // ---- MACRO: sharp arêtes / peaks (ridged multifractal) + glacial troughs ----
+        double r1 = GlobalTerrainFields.ridgeField(seed + 0x1C1L, x, z, 1.0 / 280.0, 95.0);
+        double r2 = GlobalTerrainFields.ridgeField(seed + 0x1C2L, x, z, 1.0 / 125.0, 42.0);
+        double r3 = GlobalTerrainFields.ridgeField(seed + 0x1C3L, x, z, 1.0 / 58.0, 18.0);
+        double arete = 44.0 * r1 * r1 + 17.0 * Math.pow(r2, 2.3) + 5.5 * r3 * r3;
+        double tb = GlobalTerrainFields.fbm2(seed + 0x1C4L, x, z, 1.0 / 470.0);
+        double trough = smoothstep01((0.44 - tb) / 0.20);
+        double swell = (GlobalTerrainFields.fbm2(seed + 0x1C5L, x, z, 1.0 / 720.0) - 0.5) * 20.0;
+
+        // ---- MESO: hummocky drifts / snow dunes (2-6 block bumps, 30-120 block wavelengths) ----
+        double h1 = (GlobalTerrainFields.fbm2(seed + 0x1C6L, x, z, 1.0 / 84.0) - 0.5) * 2.0;
+        double h2 = (GlobalTerrainFields.fbm2(seed + 0x1C7L, x, z, 1.0 / 31.0) - 0.5) * 2.0;
+        double h3 = (GlobalTerrainFields.fbm2(seed + 0x1CDL, x, z, 1.0 / 19.0) - 0.5) * 2.0;
+        double hummock = 6.5 * h1 + 3.2 * h2 + 2.0 * h3;
+
+        // ---- MESO: serac fields / irregular ice terraces (3-8 block benches) ----
+        double seracGate = smoothstep01((GlobalTerrainFields.fbm2(seed + 0x1C8L, x, z,
+                1.0 / 160.0) - 0.48) / 0.14);
+        double serac = 0.0;
+        if (seracGate > 0.0) {
+            double benchH = 3.0 + 5.0 * GlobalTerrainFields.value01d(seed + 0x1C9L, x, z,
+                    1.0 / 72.0, 3);
+            double base = (GlobalTerrainFields.fbm2(seed + 0x1CAL, x, z, 1.0 / 105.0) - 0.5)
+                    * 30.0;
+            double q = base / benchH;
+            double fr = q - Math.floor(q);
+            double terrace = (Math.floor(q) + smoothstep01(fr)) * benchH;
+            double tilt = (GlobalTerrainFields.value01d(seed + 0x1CBL, x, z, 1.0 / 43.0, 4)
+                    - 0.5) * benchH * 1.2;
+            serac = seracGate * (terrace + tilt);
+        }
+
+        // ---- MICRO: small snow ripples ----
+        double ripple = 1.1 * k * Math.sin((x * 0.82 + z * 0.57) / 4.8
+                + 2.8 * (GlobalTerrainFields.value01d(seed + 0x1CCL, x, z, 1.0 / 44.0, 5) - 0.5));
+
+        return (arete - 21.0 * trough + swell + hummock + serac) * k + ripple;
+    }
+
+    /**
+     * WG PASS G: oriented crevasse fields, in blocks to carve (0..5). Narrow fissures 3.4-6
+     * blocks wide and 2.2-5 blocks deep, aligned with a per-planet flow direction, wandering
+     * across it, broken into finite segments and gated into bands (so they appear in fields,
+     * not as a planet-wide grid). Pure, deterministic, allocation-free.
+     */
+    static double iceCrevasses(long seed, int x, int z) {
+        long h = Seeds.derive(seed, "us.ice.flow");
+        double ang = Seeds.fraction(h, 0) * Math.PI;
+        double cos = Math.cos(ang), sin = Math.sin(ang);
+        double along = x * cos + z * sin;
+        double across = -x * sin + z * cos;
+        // bands elongated along the flow (~35-40% of the surface)
+        double band = smoothstep01((GlobalTerrainFields.value01d(seed + 0x1D1L, along * 0.30,
+                across, 1.0 / 150.0, 6) - 0.52) / 0.14);
+        if (band <= 0.0) return 0.0;
+        // fissure lines wander across the flow; their spacing varies along it
+        double warp = 16.0 * (GlobalTerrainFields.value01d(seed + 0x1D2L, along, across,
+                1.0 / 210.0, 7) - 0.5)
+                + 5.0 * (GlobalTerrainFields.value01d(seed + 0x1D3L, along, across,
+                1.0 / 60.0, 8) - 0.5);
+        double period = 30.0 + 16.0 * GlobalTerrainFields.value01d(seed + 0x1D4L, along, across,
+                1.0 / 240.0, 9);
+        double phase = (across + warp) / period;
+        double d = Math.abs(phase - Math.round(phase)) * period;
+        double halfWidth = 1.7 + 1.3 * GlobalTerrainFields.value01d(seed + 0x1D5L, along, across,
+                1.0 / 150.0, 10);
+        if (d >= halfWidth) return 0.0;
+        double t = 1.0 - d / halfWidth;
+        // finite fissure segments along the flow
+        double seg = smoothstep01((GlobalTerrainFields.value01d(seed + 0x1D6L, along, across,
+                1.0 / 52.0, 11) - 0.30) / 0.22);
+        if (seg <= 0.0) return 0.0;
+        double depth = 2.2 + 2.8 * GlobalTerrainFields.value01d(seed + 0x1D7L, along, across,
+                1.0 / 85.0, 12);
+        return band * seg * depth * t * t;
+    }
+
+    /**
+     * WG PASS B (R3 DESERT): the low-relief ground of the flat dune plain, in blocks. Gentle
+     * 1-4 block undulations (a wind-aligned ripple train, a broad swell) plus occasional small
+     * 2-3 block barchan mounds - never the 25-45 block mega-dunes of the erg.
+     */
+    static double dunePlainRipple(long seed, int x, int z) {
+        long h = Seeds.derive(seed, "us.desert.plain");
+        double ang = Seeds.fraction(h, 0) * Math.PI;
+        double along = x * Math.cos(ang) + z * Math.sin(ang);
+        double ripple = 0.5 + 0.5 * Math.sin(along / 7.5
+                + 2.4 * (GlobalTerrainFields.value01d(seed + 0x61L, x, z, 1.0 / 110.0, 2) - 0.5));
+        double swell = GlobalTerrainFields.fbm2(seed + 0x62L, x, z, 1.0 / 96.0) - 0.5;
+        double barchanGate = smoothstep01(
+                (GlobalTerrainFields.value01d(seed + 0x63L, x, z, 1.0 / 260.0, 3) - 0.60) / 0.14);
+        double barchan = barchanGate * (0.5 + 0.5 * Math.cos(along / 34.0)) * 2.4;
+        return 1.2 * ripple + 3.2 * swell + barchan;
+    }
+
+    /**
+     * WG PASS C (R2 BARREN) — cracked hardpan plates + subordinate landforms, in BLOCKS.
+     *
+     * <ol>
+     *   <li><b>Plates</b> — {@link BarrenPlateField}: a tessellation of cracked polygonal hardpan
+     *       plates 12-40 blocks across, flat tops offset by -1..+2 blocks, upturned rims and narrow
+     *       cracks carved 2-4 blocks deep. This is the dominant landform across the whole world,
+     *       and it is applied everywhere, so crater interiors and canyon floors are plated too.</li>
+     *   <li><b>A few mesas / buttes</b> — a gated terraced ridge (only ~15-20% of the surface).</li>
+     *   <li><b>Wind-carved canyons</b> — narrow ridge crests cut down by up to 0.55*A.</li>
+     *   <li><b>Small dune patches</b> — 60-block wind ripples gated to small patches, capped at 4
+     *       blocks.</li>
+     *   <li><b>Impact craters</b> — at 32% weight, subordinate to the plates.</li>
+     * </ol>
+     */
+    static double barrenField(long plateSeed, long seed, int x, int z, double amplitude) {
+        double a = amplitude;
+        double plates = BarrenPlateField.relief(plateSeed, x, z);
+
+        double mesaGate = smoothstep01((GlobalTerrainFields.fbm2(seed + 0x15L, x, z,
+                1.0 / 900.0) - 0.60) / 0.14);
+        double mesa = 0.0;
+        if (mesaGate > 0.0) {
+            double raw = ridgeSheet(seed + 0x11L, x, z, a, 720.0, 0.45, 310.0, 0.18, 0.0, 0.0);
+            double step = Math.max(3.0, 0.18 * a);
+            double terraced = Math.round(raw / step) * step;
+            double w = smoothstep01((raw - 2.0) / Math.max(4.0, 0.35 * a));
+            mesa = (terraced * w + raw * (1.0 - w)) * mesaGate * 0.75;
+        }
+
+        double canyon = GlobalTerrainFields.ridgeField(seed + 0x33L, x, z, 1.0 / 430.0, 380.0);
+        double cut = Math.max(0.0, canyon - 0.66) / 0.34;
+        double canyonCarve = cut * cut * 0.55 * a;
+
+        double duneGate = smoothstep01((GlobalTerrainFields.fbm2(seed + 0x55L, x, z,
+                1.0 / 520.0) - 0.58) / 0.14);
+        double dune = 0.0;
+        if (duneGate > 0.0) {
+            long h = Seeds.derive(seed, "us.barren.dune");
+            double ang = Seeds.fraction(h, 0) * Math.PI;
+            double along = x * Math.cos(ang) + z * Math.sin(ang);
+            double wave = 0.5 + 0.5 * Math.sin(along / 11.0);
+            dune = duneGate * wave * Math.min(0.22 * a, 4.0);
+        }
+
+        double craters = craterField(seed + 0x77L, x, z, a * 0.32);
+        return plates + mesa - canyonCarve + dune + craters;
     }
 
     // ============================================================================================
@@ -615,7 +1117,16 @@ public final class ElevationField {
     }
 
     private static double volcanicBackground(long seed, int x, int z, double amplitude) {
-        return ridgeSheet(seed, x, z, amplitude, 900.0, 1.40, 300.0, 0.83, 140.0, 1.90);
+        // R2: the 140-block ribs at 1.90*A were taller than a third of the smallest cone and
+        // produced dozens of 20+-block local maxima per km2 (measured PEAKS_KM2 17..45 against
+        // spec V6 0.2..2). The ash sheet and broad flow ridges stay; the ribs are reduced to a
+        // texture, and the small forms are CINDER CONES (below the 20-block prominence gate).
+        // R2: a 40-block ash/lava ripple adds slope (V7) without adding 20-block peaks (V6): its
+        // peak-to-trough stays below the prominence gate on every amplitude.
+        // R2.2: wind-aligned ASH RIPPLES (sub-block, 0..0.85) on the plain between cones.
+        return ridgeSheet(seed, x, z, amplitude, 900.0, 0.55, 300.0, 0.32, 40.0, 0.36)
+                + com.modscreating.unlimitedspace.core.worldgen.features.VolcanicLandforms
+                        .ashRippleField(seed, x, z);
     }
 
     /**

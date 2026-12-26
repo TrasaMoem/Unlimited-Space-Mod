@@ -1,0 +1,22 @@
+WG PASS G ICE AUDIT — seed 19234, 400x400 window @4b, systems 0..79
+
+== system_0000_planet_03 type=ICE surface=SOLID_ICE ==
+  relief400: A=40.0 base=43 land=4767/10201 sea=-2 hMin=-1 hP10=2 hP50=22 hP90=62 hMax=87 P90P10=60 slopeMean=0.168 slopeP50=0.146 slopeP90=0.271 grad4=0.604 steepPairs=60.5% flat(<0.20)=70.3% flat(<0.10)=17.5% cliff(>=0.24)=17.8%
+  surface400: iceFamily=98.8% snow=29.1% snowLayer=14.6% powder=4.6% ice=23.0% packed=13.6% blue=13.8% rock=1.2% distinct=9
+  context400: us.froststone(sw=0.451,e=0.39,n=32) van.blue_ice(sw=0.235,e=0.35,n=657) van.deepslate(sw=0.465,e=0.37,n=20) van.ice(sw=0.153,e=0.33,n=1096) van.packed_ice(sw=0.202,e=0.36,n=650) van.powder_snow(sw=0.157,e=0.32,n=221) van.snow(sw=0.132,e=0.33,n=1389) van.snow_layer(sw=0.146,e=0.34,n=698)
+  local400: patches16=274 mono16=8.4% patches32=56 distinct32Mean=4.89 distinct32Min=1 entropy32Mean=1.74 bits powderPatches=41.1%
+
+== system_0000_planet_04 type=ICE surface=SOLID_ICE ==
+  relief400: A=40.0 base=78 land=10201/10201 sea=-9 hMin=100 hP10=123 hP50=162 hP90=201 hMax=252 P90P10=78 slopeMean=0.137 slopeP50=0.125 slopeP90=0.208 grad4=0.498 steepPairs=54.0% flat(<0.20)=85.0% flat(<0.10)=25.9% cliff(>=0.24)=6.6%
+  surface400: iceFamily=99.9% snow=39.5% snowLayer=16.5% powder=4.5% ice=13.8% packed=13.7% blue=11.9% rock=0.1% distinct=8
+  context400: van.blue_ice(sw=0.167,e=0.61,n=1210) van.ice(sw=0.126,e=0.57,n=1412) van.packed_ice(sw=0.160,e=0.59,n=1400) van.powder_snow(sw=0.115,e=0.55,n=455) van.snow(sw=0.132,e=0.57,n=4032) van.snow_layer(sw=0.122,e=0.56,n=1679)
+  local400: patches16=625 mono16=13.1% patches32=144 distinct32Mean=4.65 distinct32Min=1 entropy32Mean=1.64 bits powderPatches=32.6%
+
+== system_0001_planet_02 type=ICE surface=SOLID_ICE ==
+  relief400: A=40.0 base=42 land=10191/10201 sea=-68 hMin=-67 hP10=-38 hP50=2 hP90=36 hMax=72 P90P10=74 slopeMean=0.148 slopeP50=0.146 slopeP90=0.229 grad4=0.541 steepPairs=58.0% flat(<0.20)=80.1% flat(<0.10)=20.1% cliff(>=0.24)=8.2%
+  surface400: iceFamily=99.7% snow=26.6% snowLayer=19.4% powder=4.5% ice=26.7% packed=11.8% blue=10.7% rock=0.3% distinct=8
+  context400: us.cryoclast(sw=0.441,e=0.35,n=25) van.blue_ice(sw=0.188,e=0.30,n=1089) van.ice(sw=0.142,e=0.27,n=2721) van.packed_ice(sw=0.170,e=0.29,n=1206) van.powder_snow(sw=0.141,e=0.29,n=454) van.snow(sw=0.142,e=0.29,n=2715) van.snow_layer(sw=0.129,e=0.29,n=1972)
+  local400: patches16=624 mono16=7.1% patches32=144 distinct32Mean=4.69 distinct32Min=2 entropy32Mean=1.71 bits powderPatches=35.4%
+
+
+Audited iced worlds: 3

@@ -165,6 +165,29 @@ private record DuneField(long duneSeed, WindDirectionField windField) {
     /** The three per-scale carriers, before the shares and the budget are applied. */
     double sample(double macroShare, double budgetGain, double duneWeight, double sediment,
                   double aridity, double rockIntensity, double targetAmplitude, int x, int z) {
+        return sample(macroShare, budgetGain, duneWeight, sediment, aridity, rockIntensity,
+                targetAmplitude, x, z, null);
+    }
+
+    /**
+     * PROG RUN 5 — the same call with the planet's SURFACE CLASS, which is what makes this copy a
+     * faithful mirror of production.
+     *
+     * <p>{@code ElevationField} composes the dune term as
+     * {@code duneMorphology.sample(...) * MaterialSemantics.duneIdentityFactor(surface)}: the erg
+     * IDENTITY scales the relief, not only the material layer's role test. Until this parameter
+     * existed the harness omitted that factor, so on every non-desert surface the copy and the
+     * production field disagreed by construction — measured as a worst |production - harness| of
+     * <b>42.30 blocks</b> at {@code system_0002_planet_01} (5440,-8000), prod 47.83 vs harness 5.53.
+     * A 0.40 factor on SOLID_ROCKY and a 0.35 factor on SOLID_ICE account for it exactly.
+     *
+     * <p>The factor is read from the SAME production authority the generator reads, so the copy can
+     * no longer drift from it silently: if the identity rule changes, this gate fails loudly
+     * instead of quietly measuring a different field.
+     */
+    double sample(double macroShare, double budgetGain, double duneWeight, double sediment,
+                  double aridity, double rockIntensity, double targetAmplitude, int x, int z,
+                  com.modscreating.unlimitedspace.core.planets.PlanetSurface surface) {
         if (duneWeight <= 0.02 || aridity <= 0.05 || targetAmplitude <= 0.1) {
             return 0.0;
         }
@@ -209,7 +232,9 @@ private record DuneField(long duneSeed, WindDirectionField windField) {
         double macroRelief = erg * macroShare * amp;
         double mesoRelief = (wave - 0.5) * 2.0 * mesoShare * amp;
         double microRelief = (ripple * 0.65 + fluting * 0.35) * microShare * amp;
-        return (macroRelief + mesoRelief + microRelief) * strength;
+        double composed = (macroRelief + mesoRelief + microRelief) * strength;
+        return composed * com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemantics
+                .duneIdentityFactor(surface);
     }
 }
 /**
@@ -254,13 +279,27 @@ private record DuneField(long duneSeed, WindDirectionField windField) {
                         w.shaper().sampleInto(x, z, scratch);
                         double prod = scratch.duneRelief;
                         double mine = field.sample(MACRO_0, 1.0, in.duneWeight(), in.sediment(),
-                                in.aridity(), w.dune().rockIntensity(x, z), in.amplitude(), x, z);
+                                in.aridity(), w.dune().rockIntensity(x, z), in.amplitude(), x, z,
+                                w.surface());
+                        // PROG RUN 5 - the PUBLISH rule, not just the field.
+                        //
+                        // `ElevationField` reports `out.duneRelief = duneRelief + levelEdifice` on a
+                        // SOLID_DESERT (and the volcanic channel the same way on SOLID_VOLCANIC), so
+                        // a harness that compares against `scratch.duneRelief` must add the same
+                        // term. Omitting it was the entire 42.30-block divergence: prod 51.01 vs
+                        // harness 8.70 at system_0002_planet_01 (5440,-8000), the difference being
+                        // the edifice at that column. The term is READ from production
+                        // (`TerrainShaper.edificeRelief`), never copied.
+                        if (w.surface() == PlanetSurface.SOLID_DESERT) {
+                            mine += w.shaper().edificeRelief(x, z);
+                        }
                         double diff = Math.abs(prod - mine);
                         checked++;
                         if (diff > worst) {
                             worst = diff;
                             worstAt = w.id().code() + " @ " + x + "," + z
-                                    + " prod=" + prod + " harness=" + mine;
+                                    + " prod=" + prod + " harness=" + mine
+                                    + " [ergFactor applied, edifice mirrored]";
                         }
                     }
                 }
@@ -374,7 +413,13 @@ private record DuneField(long duneSeed, WindDirectionField windField) {
                         double prodDune = scratch.duneRelief;
                         double scenarioDune = field.sample(macroShare, gain, in.duneWeight(),
                                 in.sediment(), in.aridity(), w.dune().rockIntensity(x, z),
-                                in.amplitude(), x, z);
+                                in.amplitude(), x, z, w.surface());
+                        // The edifice is INDEPENDENT of the dune split, so it is carried through
+                        // unchanged - exactly as production carries it - and only the dune field
+                        // itself is re-split. See the publish note in scenarioMatchesProduction.
+                        if (w.surface() == PlanetSurface.SOLID_DESERT) {
+                            scenarioDune += w.shaper().edificeRelief(x, z);
+                        }
                         double total = scratch.height - prodDune + scenarioDune;
                         heights[i++] = (int) Math.round(Math.max(
                                 w.shaper().minBound(), Math.min(w.shaper().maxBound(),

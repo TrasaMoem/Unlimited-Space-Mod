@@ -1,0 +1,49 @@
+R2 VOLCANIC AUDIT — seed 19234, systems 0..79
+
+== system_0000_planet_00 type=VOLCANIC surface=SOLID_VOLCANIC mode=VOLCANIC ==
+  physical: temp=0.535(HOT) hum=0.220 water=0.321 volcanic=0.833 geo=0.829 fluid=MOLTEN hasWater=true sea=46 cover=0.355 A=25.2 theme=HOT_THEME[dark_stone]
+  palette: primary=us.astral_basalt secondary=us.astral_basalt mountain=us.astral_basalt accent=us.astral_basalt deep=us.astral_basalt sediment=us.cinderstone
+  V1 familyShare ASH+DARK=100.0%  V2 SAND+RED=0.0%  V3 lavaMaskShare=0.1075  V4 volcanicReliefShare=0.1171  V8 sulfur=0.00%  lavaSeaShare(below sea)=0.139
+  families: VOLCANIC_ASH 51.2% VOLCANIC_DARK 48.8% 
+  V7 SLOPE30=0.0211  windows H_P90P10=6/11/24 H_DELTA_MAX=13/72/33 peaks20(256w)=1
+  V6 peaks interior=4 nearEdifice=3 far=1 first: (1060,540,h=128,dE=33) (330,570,h=128,dE=38) (770,1070,h=121,dE=29) (1250,1310,h=84,dE=336) 
+  V5 cone@(1560,1210): peak=136 base(P10)=69 prominence=67 blocks  V6 peaks/km2=3.31 (interior 1.21 km2 of 1600x1600 window, R=64blk)
+  V9 crater@(1578,1236) STRAT: rim=125 floor=113 craterDepth=12 lake=6 conduit=28 openHole=true
+  V10 forms(10/10 + strat/shield/cinder/fissure-river/ash-ripple = 15): fissure=0.10% fumarole=0.03% maar=0.89% tube=0.08% spring=0.06% columns=0.14% dome=0.06% pillow=0.04% chain=0.14% hornito=0.03% (step 16, 10000 cols)
+  V11 magma: craterLakeCols=957 conduitCols=19 magmaFloorCols=308 (per audited edifice); maar/chain floors + fumarole cores + caldera/flank cracks add magma crust across the window
+  V12 live lava (1600x1600=2.56 km2): sources/km2=2660 [lake=2403 channel=216 maar/chain/tube=41] lakes=36 channels=63 channelKm/km2=1.23 sourceSpacing=3..6(mean 4.0) downhill=100.0% channelCells/source=8.9 flowingShare=89%
+  V13 magma (384x384 step1): after share=0.205% isolated=0.3% patches=8 maxPatch=121 meanPatch=37.8 | before speckle: share=0.210% isolated=66.0% | delta share x0.98
+  V13 structures/km2 (1600 window): crackFields=29.7 fumaroleFields=6.6 fumaroleVents=35.5 hornitos=6.2 veins=160.9 edifices=2.0 lakeCrustCols/lake=219.4
+
+== system_0005_planet_00 type=VOLCANIC surface=SOLID_VOLCANIC mode=VOLCANIC ==
+  physical: temp=0.518(HOT) hum=0.291 water=0.234 volcanic=0.950 geo=0.874 fluid=MOLTEN hasWater=true sea=52 cover=0.216 A=14.0 theme=HOT_THEME[dark_stone]
+  palette: primary=us.astral_basalt secondary=us.astral_basalt mountain=us.astral_basalt accent=us.astral_basalt deep=us.astral_basalt sediment=us.cinderstone
+  V1 familyShare ASH+DARK=100.0%  V2 SAND+RED=0.0%  V3 lavaMaskShare=0.2163  V4 volcanicReliefShare=0.1208  V8 sulfur=0.00%  lavaSeaShare(below sea)=0.144
+  families: VOLCANIC_ASH 41.0% VOLCANIC_DARK 59.0% 
+  V7 SLOPE30=0.0816  windows H_P90P10=8/8/27 H_DELTA_MAX=30/18/98 peaks20(256w)=10
+  V6 peaks interior=18 nearEdifice=6 far=12 first: (440,260,h=45,dE=419) (780,330,h=44,dE=436) (680,360,h=44,dE=493) (790,420,h=45,dE=369) (720,490,h=47,dE=394) (830,490,h=47,dE=296) (310,500,h=47,dE=237) (1090,610,h=126,dE=34) 
+  V5 cone@(340,1380): peak=132 base(P10)=40 prominence=92 blocks  V6 peaks/km2=14.88 (interior 1.21 km2 of 1600x1600 window, R=64blk)
+  V9 crater@(359,1407) STRAT: rim=124 floor=108 craterDepth=16 lake=5 conduit=27 openHole=true
+  V10 forms(10/10 + strat/shield/cinder/fissure-river/ash-ripple = 15): fissure=0.12% fumarole=0.05% maar=0.34% tube=0.06% spring=0.04% columns=0.11% dome=0.02% pillow=0.03% chain=0.10% hornito=0.02% (step 16, 10000 cols)
+  V11 magma: craterLakeCols=1429 conduitCols=29 magmaFloorCols=460 (per audited edifice); maar/chain floors + fumarole cores + caldera/flank cracks add magma crust across the window
+  V12 live lava (1600x1600=2.56 km2): sources/km2=1431 [lake=1205 channel=191 maar/chain/tube=35] lakes=29 channels=46 channelKm/km2=1.21 sourceSpacing=3..6(mean 4.2) downhill=100.0% channelCells/source=9.2 flowingShare=89%
+  V13 magma (384x384 step1): after share=3.266% isolated=0.4% patches=118 maxPatch=863 meanPatch=40.8 | before speckle: share=0.271% isolated=72.7% | delta share x12.07
+  V13 structures/km2 (1600 window): crackFields=27.7 fumaroleFields=4.7 fumaroleVents=22.3 hornitos=7.0 veins=110.2 edifices=1.6 lakeCrustCols/lake=184.1
+
+== system_0014_planet_00 type=VOLCANIC surface=SOLID_VOLCANIC mode=VOLCANIC ==
+  physical: temp=0.536(HOT) hum=0.125 water=0.217 volcanic=0.737 geo=0.807 fluid=MOLTEN hasWater=true sea=42 cover=0.247 A=14.0 theme=HOT_THEME[dark_stone]
+  palette: primary=us.astral_basalt secondary=us.astral_basalt mountain=us.astral_basalt accent=us.astral_basalt deep=us.astral_basalt sediment=us.cinderstone
+  V1 familyShare ASH+DARK=100.0%  V2 SAND+RED=0.0%  V3 lavaMaskShare=0.0883  V4 volcanicReliefShare=0.1241  V8 sulfur=0.00%  lavaSeaShare(below sea)=0.141
+  families: VOLCANIC_ASH 40.8% VOLCANIC_DARK 59.2% 
+  V7 SLOPE30=0.0267  windows H_P90P10=6/9/19 H_DELTA_MAX=14/28/30 peaks20(256w)=4
+  V6 peaks interior=3 nearEdifice=1 far=2 first: (1220,350,h=44,dE=390) (1350,380,h=44,dE=490) (710,1090,h=148,dE=28) 
+  V5 cone@(750,1080): peak=147 base(P10)=22 prominence=125 blocks  V6 peaks/km2=2.48 (interior 1.21 km2 of 1600x1600 window, R=64blk)
+  V9 crater@(726,1067) STRAT: rim=142 floor=116 craterDepth=26 lake=8 conduit=35 openHole=true
+  V10 forms(9/10 + strat/shield/cinder/fissure-river/ash-ripple = 15): fissure=0.10% fumarole=0.00% maar=0.62% tube=0.08% spring=0.01% columns=0.18% dome=0.05% pillow=0.10% chain=0.19% hornito=0.02% (step 16, 10000 cols)
+  V11 magma: craterLakeCols=1181 conduitCols=24 magmaFloorCols=380 (per audited edifice); maar/chain floors + fumarole cores + caldera/flank cracks add magma crust across the window
+  V12 live lava (1600x1600=2.56 km2): sources/km2=1448 [lake=1211 channel=202 maar/chain/tube=35] lakes=19 channels=38 channelKm/km2=1.15 sourceSpacing=3..6(mean 4.1) downhill=100.0% channelCells/source=8.2 flowingShare=88%
+  V13 magma (384x384 step1): after share=0.653% isolated=0.1% patches=21 maxPatch=207 meanPatch=45.9 | before speckle: share=0.298% isolated=66.3% | delta share x2.19
+  V13 structures/km2 (1600 window): crackFields=27.7 fumaroleFields=7.4 fumaroleVents=36.7 hornitos=7.8 veins=170.3 edifices=2.0 lakeCrustCols/lake=220.4
+
+
+Books: planets scanned=282, PlanetType.VOLCANIC found=26, audited=3

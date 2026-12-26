@@ -154,8 +154,15 @@ public final class ProceduralRocketAccessibleDimensionFactory {
         PlanetId id = planet.id();
         String surface = rl(namespace, planetKey(id, true));
         String orbit = rl(namespace, planetKey(id, false));
+        boolean gasGiant = planet.properties().isGasGiant();
         Map<String, Integer> a = new LinkedHashMap<>();
-        a.put(surface, surfaceOrbitDeltaV(planet));
+        // A gas giant has no solid surface: landing on it is disabled, so the orbit has NO
+        // edge to a surface destination and no descent fall target pointing at it. Orbiting
+        // still works; the orbit falls back to the real, always-loaded overworld dimension so
+        // Creating Space's zero-g orbit-drop transition can never resolve a null ServerLevel.
+        if (!gasGiant) {
+            a.put(surface, surfaceOrbitDeltaV(planet));
+        }
         // R15.3 fix: link the planet orbit to EVERY moon orbit (was: only moon 0),
         // each with its OWN deltaV so sibling moons cost different amounts.
         var moons = planet.moons();
@@ -167,7 +174,7 @@ public final class ProceduralRocketAccessibleDimensionFactory {
                 orbit,
                 Gravity.CS_ORBIT_ARRIVAL_HEIGHT,
                 Gravity.CS_ORBIT_GRAVITY_METERS_PER_SECOND_SQ,
-                surface,
+                gasGiant ? "minecraft:overworld" : surface,
                 PLANET_ORBIT_DISTANCE,
                 a);
     }

@@ -190,6 +190,16 @@ public class UnlimitedSpace {
         // R14.9: star-surface worldgen codecs (chunk generator + biome source).
         com.modscreating.unlimitedspace.worldgen.star.StarWorldgenRegistries.register(modEventBus);
         PlanetDimensionConfig.register(modContainer);
+
+        // Optional Distant Horizons integration (dev helper). The compat class references DH API
+        // types and is only class-loaded when DH is actually installed; the mod works without it.
+        if (net.neoforged.fml.ModList.get().isLoaded("distanthorizons")) {
+            try {
+                com.modscreating.unlimitedspace.compat.dh.DistantHorizonsCompat.register();
+            } catch (Throwable t) {
+                LOGGER.warn("[unlimitedspace][DH] Distant Horizons compatibility layer failed to start", t);
+            }
+        }
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

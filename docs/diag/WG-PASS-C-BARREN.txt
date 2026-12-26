@@ -1,0 +1,46 @@
+WG PASS C — BARREN HARDPAN PLATE AUDIT — seed 19234, systems 0..79
+
+== system_0003_planet_00 type=BARREN surface=SOLID_BARREN mode=BARREN ==
+  physical: temp=0.498(WARM) hum=0.237 water=0.108 A=25.7 theme=BADLANDS_THEME[granular]
+  palette: surface=van.mud secondary=us.salt_crust mountain=van.terracotta deep=van.brown_terracotta sediment=van.mud
+  plate families: SEDIMENTARY_ROCK 54.4% SEDIMENT 13.9% MARINE_DEPOSIT 9.3% MINERAL_ROCK 9.2% DARK_ROCK 6.0% SAND 3.6% VOLCANIC_ASH 2.1% RED_DUST 1.6% 
+  plate roles: PRIMARY_SURFACE 89.2% MOUNTAIN 10.6% GEOTHERMAL 0.2% 
+  plate blocks: us.cracked_clay 25.0% us.salt_crust 10.6% van.mud 9.3% us.rustrock 9.2% van.sandstone 8.9% us.impactite 6.0% van.terracotta 4.8% van.brown_terracotta 3.3% van.gravel 3.3% van.white_terracotta 2.8% van.light_gray_terracotta 2.6% van.tuff 2.1% us.pale_sand 2.0% van.dripstone 2.0% van.orange_terracotta 2.0% van.sand 1.7% 
+  crack blocks: van.deepslate 59.5% us.astral_basalt 40.5% 
+  C1 plates vs cracks: plate=86.2% crack=13.8% meanCrackDepth=2.95
+  C2 open-surface non-sediment: nonHardpan=0.00% stone=0.00% astral_basalt=0.00%
+  C3 plateCells(512x512 step1): cells=304 meanAcross=28.0blk p10=11.0blk p50=30.7blk p90=35.1blk meanArea=862blk2
+  C4 reliefStats: H_P90P10=66 H_DELTA_MAX=133 range=31..164 std=25.7
+  B4 oases(1600x1600, step16): share=0.050% maxDepth=13 minWaterBelowRim=5
+  C5 scatter(1600x1600, step16): boulders=0.06% scree=0.47%
+
+== system_0003_planet_02 type=BARREN surface=SOLID_BARREN mode=BARREN ==
+  physical: temp=0.366(COLD) hum=0.037 water=0.177 A=22.6 theme=BADLANDS_THEME[granular]
+  palette: surface=us.cracked_clay secondary=van.sandstone mountain=van.brown_terracotta deep=van.terracotta sediment=us.pale_sand
+  plate families: SEDIMENTARY_ROCK 64.6% SEDIMENT 10.8% MINERAL_ROCK 10.1% DARK_ROCK 4.6% MARINE_DEPOSIT 4.4% SAND 3.0% VOLCANIC_ASH 1.5% RED_DUST 1.0% 
+  plate roles: PRIMARY_SURFACE 73.1% MOUNTAIN 26.7% GEOTHERMAL 0.2% 
+  plate blocks: us.cracked_clay 35.9% van.sandstone 10.4% us.rustrock 10.1% us.salt_crust 7.9% van.brown_terracotta 4.8% us.impactite 4.6% van.terracotta 4.5% van.mud 4.4% van.gravel 2.9% van.white_terracotta 2.1% van.light_gray_terracotta 1.6% van.sand 1.5% van.dripstone 1.5% van.tuff 1.5% us.pale_sand 1.5% van.orange_terracotta 1.5% 
+  crack blocks: van.deepslate 60.5% us.astral_basalt 39.5% 
+  C1 plates vs cracks: plate=86.1% crack=13.9% meanCrackDepth=2.94
+  C2 open-surface non-sediment: nonHardpan=0.00% stone=0.00% astral_basalt=0.00%
+  C3 plateCells(512x512 step1): cells=297 meanAcross=28.4blk p10=10.9blk p50=31.1blk p90=35.0blk meanArea=883blk2
+  C4 reliefStats: H_P90P10=101 H_DELTA_MAX=251 range=-41..210 std=39.3
+  B4 oases(1600x1600, step16): share=0.050% maxDepth=15 minWaterBelowRim=5
+  C5 scatter(1600x1600, step16): boulders=0.07% scree=0.34%
+
+== system_0003_planet_03 type=BARREN surface=SOLID_BARREN mode=BARREN ==
+  physical: temp=0.374(COLD) hum=0.220 water=0.154 A=14.0 theme=BADLANDS_THEME[granular]
+  palette: surface=van.white_terracotta secondary=us.cracked_clay mountain=van.terracotta deep=van.sandstone sediment=van.gravel
+  plate families: SEDIMENTARY_ROCK 54.0% SEDIMENT 16.0% MINERAL_ROCK 8.3% DARK_ROCK 7.2% MARINE_DEPOSIT 6.7% SAND 4.0% VOLCANIC_ASH 2.0% RED_DUST 1.9% 
+  plate roles: PRIMARY_SURFACE 99.4% MOUNTAIN 0.5% GEOTHERMAL 0.1% 
+  plate blocks: us.cracked_clay 21.8% us.salt_crust 12.1% van.sandstone 8.3% us.rustrock 8.3% us.impactite 7.2% van.mud 6.7% van.white_terracotta 4.9% van.terracotta 4.3% van.gravel 3.9% van.brown_terracotta 3.2% van.dripstone 2.9% van.light_gray_terracotta 2.7% van.orange_terracotta 2.2% us.pale_sand 2.0% van.tuff 2.0% van.sand 1.9% 
+  crack blocks: van.deepslate 61.8% us.astral_basalt 38.2% 
+  C1 plates vs cracks: plate=86.0% crack=14.0% meanCrackDepth=2.93
+  C2 open-surface non-sediment: nonHardpan=0.00% stone=0.00% astral_basalt=0.00%
+  C3 plateCells(512x512 step1): cells=303 meanAcross=28.2blk p10=11.1blk p50=31.1blk p90=34.8blk meanArea=865blk2
+  C4 reliefStats: H_P90P10=34 H_DELTA_MAX=95 range=28..123 std=13.2
+  B4 oases(1600x1600, step16): share=0.030% maxDepth=10 minWaterBelowRim=5
+  C5 scatter(1600x1600, step16): boulders=0.05% scree=0.32%
+
+
+Books: planets scanned=282, PlanetType.BARREN found=61, audited=3

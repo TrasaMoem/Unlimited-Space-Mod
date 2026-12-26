@@ -2,10 +2,10 @@
 budget = A * DUNE_SHARE; every factor below multiplies it before the height sees it.
 
 world                             A    budget     killDW   killArid      meanS    meanSea       used
-system_0002_planet_01        28.049    24.683      0.00%      0.00%      0.202      0.647    11.417%
-system_0005_planet_00        12.819    11.281      0.00%      0.00%      0.400      0.649    22.282%
-system_0009_planet_00        21.761    19.149      0.00%      0.00%      0.203      0.650    11.991%
-system_0017_planet_00        25.814    22.717      0.00%      0.00%      0.278      0.649    14.418%
-system_0017_planet_01         7.797     6.861      0.00%      0.00%      0.262      0.652    21.500%
+system_0002_planet_01        44.164    38.864      0.00%      0.00%      0.202      0.647     7.577%
+system_0002_planet_02        38.723    34.076      0.00%      0.00%      0.407      0.649    13.653%
+system_0003_planet_00        40.111    35.297      0.00%      0.00%      0.442      0.650    15.518%
+system_0005_planet_00        43.570    38.341      0.00%      0.00%      0.400      0.649    13.751%
+system_0011_planet_02        43.667    38.427      0.00%      0.00%      0.256      0.650     9.175%
 
-WORLD-MEAN budget utilisation of A*DUNE_SHARE = 14.616%
+WORLD-MEAN budget utilisation of A*DUNE_SHARE = 11.823%

@@ -97,10 +97,16 @@ public final class V3ColumnSampler {
      */
     private final PlanetAdmissibility admissibility;
 
-    // ---- reusable scratch (allocated once per world, never per column) ----
-    private final TerrainShaperScratch shaperScratch = new TerrainShaperScratch();
-    private final MacroSample macroScratch = new MacroSample();
-    private double[] provinceScratch;
+    // ---- reusable scratch (one set PER THREAD, allocated once per thread, never per column) ----
+    // One sampler is shared by every chunk-generation worker thread, so the scratch buffers
+    // MUST NOT live in plain fields: concurrent sampleColumn() calls would overwrite each other's
+    // macro / shaper / province weights mid-column. ThreadLocal keeps the zero-allocation hot
+    // path while giving every worker its own buffers.
+    private final ThreadLocal<TerrainShaperScratch> shaperScratch =
+            ThreadLocal.withInitial(TerrainShaperScratch::new);
+    private final ThreadLocal<MacroSample> macroScratch =
+            ThreadLocal.withInitial(MacroSample::new);
+    private final ThreadLocal<double[]> provinceScratch = new ThreadLocal<>();
     /**
      * ACT V3.1 MEMO: a fixed-size, direct-mapped cache of already-composed column heights.
      *
@@ -118,8 +124,24 @@ public final class V3ColumnSampler {
      */
     private static final int HEIGHT_MEMO_BITS = 12;
     private static final int HEIGHT_MEMO_SIZE = 1 << HEIGHT_MEMO_BITS;
-    private final long[] heightMemoKey = new long[HEIGHT_MEMO_SIZE];
-    private final int[] heightMemoValue = new int[HEIGHT_MEMO_SIZE];
+    /**
+     * The memo is PER THREAD as well: the key and value live in two separate arrays, so a shared
+     * pair could observe a matching key with another slot's value under a concurrent eviction.
+     * A thread-local memo keeps the pure-function guarantee and removes the cross-thread write
+     * traffic entirely.
+     */
+    private final ThreadLocal<HeightMemo> heightMemo =
+            ThreadLocal.withInitial(() -> new HeightMemo(HEIGHT_MEMO_SIZE));
+
+    private static final class HeightMemo {
+        final long[] keys;
+        final int[] values;
+
+        HeightMemo(int size) {
+            this.keys = new long[size];
+            this.values = new int[size];
+        }
+    }
 
     public V3ColumnSampler(TerrainShaper shaper, ClimateField climateField, BiomeMaskField biomeField,
                            GeologicalProvinceMap provinces) {
@@ -159,34 +181,36 @@ public final class V3ColumnSampler {
 
         // ---------------------------------------------------------------- 1. macro (SOFT)
         if (shaper != null && shaper.geography() != null) {
-            shaper.geography().sample(x, z, macroScratch);
-            out.macroProvince = macroScratch.province;
-            out.macroCoreShare = macroScratch.coreShare;
-            out.macroBoundaryDistance = macroScratch.boundaryDistance();
-            out.macroTemperatureBias = macroScratch.temperatureBias;
-            out.macroHumidityBias = macroScratch.humidityBias;
-            out.macroVolcanic = macroScratch.volcanic;
-            out.macroDune = macroScratch.dune;
-            out.macroCrystal = macroScratch.crystal;
-            out.macroWaterAffinity = macroScratch.waterAffinity;
-            out.macroMountainMultiplier = macroScratch.mountainMultiplier;
+            MacroSample macro = macroScratch.get();
+            shaper.geography().sample(x, z, macro);
+            out.macroProvince = macro.province;
+            out.macroCoreShare = macro.coreShare;
+            out.macroBoundaryDistance = macro.boundaryDistance();
+            out.macroTemperatureBias = macro.temperatureBias;
+            out.macroHumidityBias = macro.humidityBias;
+            out.macroVolcanic = macro.volcanic;
+            out.macroDune = macro.dune;
+            out.macroCrystal = macro.crystal;
+            out.macroWaterAffinity = macro.waterAffinity;
+            out.macroMountainMultiplier = macro.mountainMultiplier;
         }
 
         // ---------------------------------------------------------------- 2. elevation
         if (shaper != null) {
-            shaper.sampleInto(x, z, shaperScratch);
-            out.height = shaperScratch.height;
-            out.elevation01 = shaper.elevation01(shaperScratch.height);
-            out.mountainEnvelope = shaperScratch.mountainEnvelope;
-            out.foothillEnvelope = shaperScratch.foothillEnvelope;
+            TerrainShaperScratch shaperOut = shaperScratch.get();
+            shaper.sampleInto(x, z, shaperOut);
+            out.height = shaperOut.height;
+            out.elevation01 = shaper.elevation01(shaperOut.height);
+            out.mountainEnvelope = shaperOut.mountainEnvelope;
+            out.foothillEnvelope = shaperOut.foothillEnvelope;
             // ACT V3.6: carry the per-term relief decomposition into the column. Without these the
             // glacial / dune / geothermal branches of SurfaceMaterialField could never fire,
             // because reset() pins all three to 0.0 and nothing ever wrote them.
-            out.duneRelief = shaperScratch.duneRelief;
-            out.glacialRelief = shaperScratch.glacialRelief;
-            out.volcanicRelief = shaperScratch.volcanicRelief;
-            out.valleyEnvelope = shaperScratch.valleyEnvelope;
-            out.basinEnvelope = shaperScratch.basinEnvelope;
+            out.duneRelief = shaperOut.duneRelief;
+            out.glacialRelief = shaperOut.glacialRelief;
+            out.volcanicRelief = shaperOut.volcanicRelief;
+            out.valleyEnvelope = shaperOut.valleyEnvelope;
+            out.basinEnvelope = shaperOut.basinEnvelope;
             memoPublish(x, z, out.height);
             out.slope = slopeAt(x, z, out.height);
             out.slopeWide = slopeWideAt(x, z, out.height);
@@ -195,7 +219,7 @@ public final class V3ColumnSampler {
             // ACT V4: the STRUCTURAL channel. The shaper publishes the spire deformation it already
             // adds to the height, so the material layer sees the landform it stands on instead of
             // treating a spire as an ordinary hill. No recompute, no new field.
-            out.spireIntensity = shaperScratch.spireSignal;
+            out.spireIntensity = shaperOut.spireSignal;
         }
 
         // ---------------------------------------------------------------- 3. climate
@@ -324,21 +348,23 @@ public final class V3ColumnSampler {
      * result stays a pure function of {@code (x, z)}.
      */
     private int memoHeight(int x, int z) {
+        HeightMemo memo = heightMemo.get();
         long key = heightMemoKey(x, z);
         int slot = (int) (key & (HEIGHT_MEMO_SIZE - 1));
-        if (heightMemoKey[slot] == key) return heightMemoValue[slot];
+        if (memo.keys[slot] == key) return memo.values[slot];
         int h = shaper.surfaceHeight(x, z);
-        heightMemoValue[slot] = h;
-        heightMemoKey[slot] = key;
+        memo.values[slot] = h;
+        memo.keys[slot] = key;
         return h;
     }
 
     /** Publish an already-composed height so the next column of a sweep can reuse it. */
     private void memoPublish(int x, int z, int height) {
+        HeightMemo memo = heightMemo.get();
         long key = heightMemoKey(x, z);
         int slot = (int) (key & (HEIGHT_MEMO_SIZE - 1));
-        heightMemoValue[slot] = height;
-        heightMemoKey[slot] = key;
+        memo.values[slot] = height;
+        memo.keys[slot] = key;
     }
 
     /**
@@ -365,8 +391,10 @@ public final class V3ColumnSampler {
             out.lavaEligibility = character.lavaEligibility();
         }
         if (provinces == null) return;
+        double[] provinceScratch = this.provinceScratch.get();
         if (provinceScratch == null || provinceScratch.length != provinces.weights().size()) {
             provinceScratch = provinces.newScratch();
+            this.provinceScratch.set(provinceScratch);
         }
         provinces.weightsAt(x, z, provinceScratch);
         double sum = 0.0;

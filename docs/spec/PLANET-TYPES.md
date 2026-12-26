@@ -28,17 +28,20 @@ PlanetType (меню / генератор)
 | `OCEAN` | Oceanic | `OCEANIC` | `OCEANIC` | `docs/spec/OCEANIC.md` | `References/Oceanic/*.jpg` |
 | `ICE` | Iced | `SOLID_ICE` | `GLACIAL` | `docs/spec/ICED.md` | `References/Iced/*.jpg` |
 | `VOLCANIC` | Volcanic | `SOLID_VOLCANIC` | `VOLCANIC` | `docs/spec/VOLCANIC.md` | `References/Volcanic/*.jpg` |
+| `CRYSTAL` | **Crystal** *(R1: полноценный тип, вес 0.06)* | `SOLID_ROCKY` + принудит. `crystalAbundance >= 0.72` | `CRYSTAL` | `docs/spec/CRYSTAL.md` | текст `References/Crystal/Crystal_description.txt` |
 | `GAS_GIANT` | Gas Giant | `GASEOUS` | `GAS_GIANT` | — (нет твёрдой поверхности) | — |
-| — (нет в меню) | **Crystal** | `SOLID_ROCKY` + `crystalAbundance >= 0.60` | `CRYSTAL` | `docs/spec/CRYSTAL.md` | **нет папки** — см. §5 |
 
 Примечания, которые нужны игроку:
 
 - **Earthlike в меню нет.** `EARTHLIKE` — это метка аудита (`docs/diag/*`), а тип в меню
   называется **Forest**. После ACT-2 это ещё и отдельная идентичность `SOLID_FOREST`, а не
   « rocky, у которого много органики».
-- **Crystal нельзя выбрать типом**: это `PlanetSurfaceMode`, который получается из
-  `SOLID_ROCKY` при `crystalAbundance >= 0.60` (`PlanetSurfaceMode.of`). В меню он подписан
-  «Crystal».
+- **Crystal (R1) — полноценный `PlanetType.CRYSTAL`** (вес 0.06; ROCKY и BARREN снижены
+  0.18→0.15, сумма весов 1.00). Его физпрофиль форсит `crystalAbundance` в `[0.72, 0.92]`, что
+  поднимает `SOLID_ROCKY` до режима `CRYSTAL` (`PlanetSurfaceMode.of`, порог 0.60); влажность
+  `>= 0.42`, `habitability = 0`. `MaterialSemantics.crystalWorld` (abundance >= 0.65) пропускает
+  в одеяло только `CRYSTALLINE`/`SPIRE_ROCK`. Отдельного значения `PlanetSurface` нет —
+  кристаллическая идентичность выражена abundance, как и раньше.
 - **Barren раньше не существовал как отдельный мир**: `ROCKY`, `FOREST` и `BARREN` все
   отображались в `SOLID_ROCKY`, поэтому единственная власть материалов не могла их различить и
   на все три отвечала «камень». Это и было причиной «лес из белого кальцита».
@@ -54,7 +57,7 @@ PlanetType (меню / генератор)
 | **Oceanic** | вода от уровня моря, дно из ила/глины/гравия/песка/камня, глубина от 15 блоков | травы и земли под водой, мелководья «по колено» |
 | **Iced** | снежные равнины, голубой плотный лёд, тёмные каменные выходы, ледяные пики и обрывы, трещины | песка, травы |
 | **Volcanic** | пепловые поля, базальтовые плато, склоны, кальдеры, лавовые озёра и каналы у жерл | кальцита, травы, снега |
-| **Crystal** | кристаллическая порода (amethyst / calcite / quartz / tuff / smooth_basalt), кластеры вытянутых кристаллов, колонны, террасы | песка, красной пыли, льда как основы, растительности |
+| **Crystal** | кристаллическая порода по 4 цветовым регионам (белый селенит smooth_quartz, аметист amethyst, циан prismstone, розовый pink_glass), наклонные призматические шпили 10–37 бл, гексагональные колонны, белые террасы с водой, свечение на утёсах | песка, красной пыли, кальцита, льда, почвы/органики как основы |
 
 ## 3. Где это в коде
 

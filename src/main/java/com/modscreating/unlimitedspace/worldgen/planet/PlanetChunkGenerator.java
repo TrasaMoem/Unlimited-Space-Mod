@@ -126,6 +126,13 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
     // R20: coherent material zones (province -> zone index -> surface BlockState).
     private final java.util.Map<GeologicalProvince, BlockState[]> planetZoneSurfaceStates =
             new java.util.EnumMap<>(GeologicalProvince.class);
+    /**
+     * WG PASS B (R1 ROCKY): the layered strata palette exposed below the surface cover on canyon
+     * walls and mesa cliffs of a rocky world (ochre / rust / grey-brown / basalt beds), plus the
+     * seed of the band geometry. Null on every other surface class.
+     */
+    private BlockState[] rockyBandStates;
+    private long rockyBandSeed;
 
     /**
      * ACT V3.7: the SPATIAL MATERIAL VARIANT tables, one per palette role, built ONCE per world.
@@ -163,6 +170,13 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
      */
     private BlockState duneSandState;
     /**
+     * R1: the four CRYSTAL colour-zone blanket states (selenite / amethyst / azure / rose),
+     * resolved once per crystal world. Null on every other world.
+     */
+    private BlockState[][] crystalZoneStates;
+    /** R1: true when this world's surface mode is CRYSTAL (cached for the column + feature path). */
+    private boolean crystalSurface;
+    /**
      * ACT worldgen fix: whether the sand material may be applied at all on THIS planet. Resolved
      * ONCE per world from the planet's own {@code PlanetSurface} through
      * {@link com.modscreating.unlimitedspace.core.worldgen.materials.MaterialSemantics#mayLeadSurface}.
@@ -190,10 +204,20 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
      * disagree with each other or with the terrain that column actually gets.
      */
     private com.modscreating.unlimitedspace.core.worldgen.biome.V3ColumnSampler v3Sampler;
-    /** The reusable per-column scratch: a column query allocates nothing. */
-    private final com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample
-            columnSample =
-            new com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample();
+    /**
+     * The reusable per-column scratch, one per worker thread: a column query allocates nothing.
+     * One generator is shared by every chunk-generation worker, so this MUST be thread-local:
+     * a plain field let one worker's {@code reset()} null another worker's {@code provinceShares}
+     * in the middle of {@code sampleColumn}, crashing chunk generation.
+     */
+    private final ThreadLocal<com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample>
+            columnSampleTl = ThreadLocal.withInitial(
+                    com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample::new);
+
+    /** The calling thread's column scratch. Never shared between workers. */
+    private com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample columnSample() {
+        return columnSampleTl.get();
+    }
     private BlockState surface;
     private BlockState subsurface;
     private BlockState fluid;
@@ -210,6 +234,37 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
     // PHASE 8: climate-dependent surface strata depths, resolved ONCE per planet.
     private com.modscreating.unlimitedspace.core.worldgen.surface.SurfaceStrata strata =
             new com.modscreating.unlimitedspace.core.worldgen.surface.SurfaceStrata(2, 8);
+
+    // ---- WG PASS F (R1): CAVE SYSTEMS. Resolved ONCE per world; the per-chunk cave grid lives
+    // in a per-worker scratch (one generator is shared by every chunk-generation thread). ----
+    private boolean cavesEnabled;
+    private com.modscreating.unlimitedspace.core.planets.PlanetSurface caveSurface;
+    private long caveSeed;
+    /** VOLCANIC only: supported lava sits at the floor of deep caves at or below this Y. */
+    private int caveLavaY = Integer.MIN_VALUE;
+    /** Per-type cave floor lining (null when the type keeps its natural rock floor). */
+    private BlockState caveFloorShallow;
+    private BlockState caveFloorDeep;
+    private final ThreadLocal<com.modscreating.unlimitedspace.core.worldgen.terrain.CaveField.Scratch>
+            caveScratchTl = ThreadLocal.withInitial(
+                    com.modscreating.unlimitedspace.core.worldgen.terrain.CaveField.Scratch::new);
+
+    // ---- WG PASS F (R2): per-worker cache of the chunk's column heights. fillFromNoise fills it
+    // while it composes the columns; the feature stage (same thread, same chunk) then reads a
+    // height in O(1) instead of re-composing the terrain. Pure function of (x, z): no behaviour
+    // change. ----
+    private static final class HeightCache {
+        final int[] heights = new int[256];
+        final double[] riverMask = new double[256];
+        final double[] lakeMask = new double[256];
+        int minX;
+        int minZ;
+        boolean valid;
+        boolean v3;
+    }
+
+    private final ThreadLocal<HeightCache> heightCacheTl =
+            ThreadLocal.withInitial(HeightCache::new);
 
     public PlanetChunkGenerator(BiomeSource biomeSource, int systemIndex, int orbitIndex,
                                 int minY, int height, int seaLevel, Optional<Long> worldSeed) {
@@ -256,7 +311,6 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                     // vegetation / structure / mob gates consumed by the feature stage).
                     p = PlanetWorldgenProfile.from(pid, effectiveWorldSeed());
                 }
-                profile = p;
                 // R8 hydrology fix: real sea level comes from waterCoverage + amplitude, not the
                 // static JSON placeholder (which was only right for the proof planet).
                 effectiveSeaLevel = (int) Math.round(p.seaLevel());
@@ -269,6 +323,32 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                         terrain, p.planetSeed(), p.geology().physical(), p.geology().provinces(),
                         p.geology().terrainSignature(), p.baseHeight(), p.amplitude(),
                         null, p.geology().geography(), p.geology().climate());
+                // R2: MAGMA SEA level from the world's own terrain (15th percentile over a coarse
+                // 6.4 km sample), so every volcanic world floods its lowest ~15% with lava.
+                // WG PASS B: the same coarse sample also sets the FOREST sea line (real water
+                // coverage instead of the biased analytic line) and the ICE frozen-lake line
+                // (lowest ~7% only - the flat ice sheet was 46-99% of the surface before).
+                if (p.geology().physical() != null) {
+                    var surf = p.geology().physical().surface();
+                    boolean needsSample = surf
+                            == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_VOLCANIC
+                            || (surf == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_FOREST
+                                && p.water().fluid()
+                                        != com.modscreating.unlimitedspace.core.worldgen.FluidProfile.NONE)
+                            || surf == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_ICE;
+                    if (needsSample) {
+                        int[] hs = new int[41 * 41];
+                        int hi = 0;
+                        for (int iz = 0; iz < 41; iz++) {
+                            for (int ix = 0; ix < 41; ix++) {
+                                hs[hi++] = shaper.surfaceHeight((ix - 20) * 160, (iz - 20) * 160);
+                            }
+                        }
+                        effectiveSeaLevel = com.modscreating.unlimitedspace.core.worldgen.PlanetWaterProfile
+                                .effectiveSea(hs, surf, p.seaLevel(), p.properties().waterCoverage());
+                        seaLevel = effectiveSeaLevel;
+                    }
+                }
                 columns = new com.modscreating.unlimitedspace.core.worldgen.geology.GeologyColumns(
                         p.geology());
                 // WORLDGEN V3.1 (TASK N): ONE sampler, shared by terrain, biome and material. It
@@ -352,6 +432,46 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                         planetZoneSurfaceStates.put(province, new BlockState[]{
                                 primary, secondaryGeology, geologic, accent, micro});
                     }
+                    // R1: CRYSTAL colour zones as regions (see CrystalZones). Resolved ONCE per
+                    // crystal world; the per-column path then reads the zone id of its column.
+                    crystalSurface = surfaceMode
+                            == com.modscreating.unlimitedspace.core.worldgen.profile.PlanetSurfaceMode.CRYSTAL;
+                    if (crystalSurface) {
+                        BlockState[][] zones = new BlockState[
+                                com.modscreating.unlimitedspace.core.worldgen.features.CrystalZones.ZONE_COUNT][];
+                        for (int zi = 0; zi < zones.length; zi++) {
+                            String[] ids = com.modscreating.unlimitedspace.core.worldgen.features
+                                    .CrystalZones.zoneMaterialIds(zi);
+                            BlockState[] states = new BlockState[ids.length];
+                            for (int pi = 0; pi < ids.length; pi++) {
+                                states[pi] = PlanetBlocks.byId(ids[pi]);
+                            }
+                            zones[zi] = states;
+                        }
+                        crystalZoneStates = zones;
+                    }
+                    // WG PASS B (R1 ROCKY) + WG POLISH: contrasting strata bands (6-block beds,
+                    // inside the 4-8 target) for canyon walls / mesa cliffs. Light/dark pairs are
+                    // adjacent so a slope reads as a real sedimentary sequence, and plain stone is
+                    // no longer one of the band colours.
+                    if (!crystalSurface && geology.physical() != null
+                            && geology.physical().surface()
+                                    == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_ROCKY) {
+                        rockyBandStates = new BlockState[] {
+                                PlanetBlocks.byId("minecraft:red_terracotta"),
+                                PlanetBlocks.byId("minecraft:white_terracotta"),
+                                PlanetBlocks.byId("minecraft:terracotta"),
+                                PlanetBlocks.byId("minecraft:light_gray_terracotta"),
+                                PlanetBlocks.byId("minecraft:brown_terracotta"),
+                                PlanetBlocks.byId("minecraft:sandstone"),
+                                PlanetBlocks.byId("minecraft:orange_terracotta"),
+                                PlanetBlocks.byId("minecraft:red_sandstone"),
+                                PlanetBlocks.byId("minecraft:yellow_terracotta"),
+                                PlanetBlocks.byId("unlimitedspace:rustrock"),
+                                PlanetBlocks.byId("minecraft:basalt")
+                        };
+                        rockyBandSeed = p.planetSeed();
+                    }
                     // ACT 6 section 5: resolve the DUNE surface material ONCE.
                     //
                     // It is the planet's own SEDIMENT (sand / fine sediment) role from the geology
@@ -366,7 +486,14 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                     // hard sand wall just because a dune LANDFORM is present.
                     com.modscreating.unlimitedspace.core.planets.PlanetSurface duneSurface =
                             geology.physical() == null ? null : geology.physical().surface();
-                    duneSandAllowed = com.modscreating.unlimitedspace.core.worldgen.materials
+                    // WG PASS C: on SOLID_DESERT the sand-shade biome authority owns the surface;
+                    // on SOLID_BARREN the hardpan plate authority owns it. The old blanket dune
+                    // override would overwrite the shade / plate material with one sand state.
+                    duneSandAllowed = duneSurface != com.modscreating.unlimitedspace.core.planets
+                            .PlanetSurface.SOLID_DESERT
+                            && duneSurface != com.modscreating.unlimitedspace.core.planets
+                                    .PlanetSurface.SOLID_BARREN
+                            && com.modscreating.unlimitedspace.core.worldgen.materials
                             .MaterialSemantics.mayLeadSurface(
                                     com.modscreating.unlimitedspace.core.worldgen.materials
                                             .MaterialSemanticFamily.SAND, duneSurface);
@@ -436,6 +563,25 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                         planetFluidStates.put(province, PlanetFluids.blockFor(
                                 geology.fluidEcology().familyAt(province), provincePhase));
                     }
+                    // R2: MAGMA / LAVA SEAS. A volcanic world's surface liquid IS lava everywhere:
+                    // a BASIN/SALT/CRATER province must not turn part of the sea into water or
+                    // brine, and the sea must survive even when the water phase reads "boiling"
+                    // (a hot volcanic world boils water but not rock). The lowest basins (water
+                    // coverage 20..28%, see PlanetPropertyGenerator) therefore fill with lava.
+                    if (geology.physical() != null
+                            && geology.physical().surface()
+                                    == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_VOLCANIC
+                            && geology.fluidEcology().global() == FluidFamily.MOLTEN) {
+                        BlockState lava = PlanetFluids.blockFor(FluidFamily.MOLTEN,
+                                WaterPhaseModel.Phase.LIQUID);
+                        if (lava != null && !lava.isAir()) {
+                            fluid = lava;
+                            hasWater = p.properties().waterCoverage() > 0.01;
+                            for (GeologicalProvince province : geology.provinces().provinces()) {
+                                planetFluidStates.put(province, lava);
+                            }
+                        }
+                    }
                 }
                 // PHASE 8: climate-dependent surface strata depths (surface 1–4,
                 // subsurface 4–12, deep below), resolved ONCE per planet.
@@ -443,8 +589,44 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                     strata = com.modscreating.unlimitedspace.core.worldgen.surface.SurfaceStrata
                             .of(p.properties().seed().value(), geology.physical());
                 }
+                resolveCave(p);
+                // Publish LAST: this volatile write releases every resolved field above (shaper,
+                // v3Sampler, columns, geology, surface, ...) to any thread that sees profile != null.
+                // Assigning it first let a second worker skip initialization while those fields
+                // were still null.
+                profile = p;
             }
         }
+    }
+
+    /** WG PASS F: resolves the cave setup for this world ONCE (solid surfaces only). */
+    private void resolveCave(PlanetWorldgenProfile p) {
+        cavesEnabled = false;
+        caveSurface = null;
+        caveLavaY = Integer.MIN_VALUE;
+        caveFloorShallow = null;
+        caveFloorDeep = null;
+        if (p == null || p.geology() == null || p.geology().physical() == null) return;
+        var surf = p.geology().physical().surface();
+        caveSurface = surf;
+        caveSeed = p.planetSeed();
+        cavesEnabled = com.modscreating.unlimitedspace.core.worldgen.terrain.CaveField
+                .enabled(surf);
+        if (!cavesEnabled) return;
+        caveLavaY = com.modscreating.unlimitedspace.core.worldgen.terrain.CaveField
+                .deepLavaY(minY, surf);
+        switch (surf) {
+            case SOLID_ICE -> {
+                caveFloorShallow = PlanetBlocks.byId("minecraft:snow_block");
+                caveFloorDeep = PlanetBlocks.byId("minecraft:packed_ice");
+            }
+            case SOLID_FOREST -> caveFloorShallow = PlanetBlocks.byId("minecraft:moss_block");
+            case SOLID_DESERT -> caveFloorShallow = PlanetBlocks.byId("minecraft:sandstone");
+            case SOLID_VOLCANIC -> caveFloorDeep = PlanetBlocks.byId("minecraft:basalt");
+            default -> { }
+        }
+        if (caveFloorShallow != null && caveFloorShallow.isAir()) caveFloorShallow = null;
+        if (caveFloorDeep != null && caveFloorDeep.isAir()) caveFloorDeep = null;
     }
 
     /**
@@ -481,7 +663,6 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
     public static PlanetChunkGenerator from(BiomeSource biomeSource, PlanetWorldgenProfile profile) {
         PlanetChunkGenerator g = new PlanetChunkGenerator(biomeSource, -1, -1, -64, 384,
                 (int) Math.round(profile.seaLevel()), Optional.empty());
-        g.profile = profile;
         int sea = (int) Math.round(profile.seaLevel());
         g.effectiveSeaLevel = sea;
         g.seaLevel = sea;
@@ -494,6 +675,8 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                 ? WaterPhaseModel.ofProfile(profile.geology().physical())
                 : WaterPhaseModel.Phase.LIQUID;
         if (g.waterPhase.isDry()) g.hasWater = false;
+        g.profile = profile;
+        g.resolveCave(profile);
         return g;
     }
 
@@ -574,16 +757,77 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
 
     int surfaceHeight(int x, int z, LevelHeightAccessor level) {
         ensureProfile();
-        int h = shaper != null ? shaper.surfaceHeight(x, z) : (int) Math.round(terrain.height(x, z));
+        // WG PASS F (R2): the feature stage queries column heights for the chunk that was just
+        // filled on this thread; the per-worker cache answers in O(1) with the exact same value.
+        if (level instanceof ChunkAccess chunkAccess) {
+            HeightCache hc = heightCacheTl.get();
+            if (hc.valid) {
+                net.minecraft.world.level.ChunkPos cp = chunkAccess.getPos();
+                if (cp.getMinBlockX() == hc.minX && cp.getMinBlockZ() == hc.minZ
+                        && x >= hc.minX && x < hc.minX + 16
+                        && z >= hc.minZ && z < hc.minZ + 16) {
+                    return hc.heights[(x - hc.minX) * 16 + (z - hc.minZ)];
+                }
+            }
+        }
+        return finishHeight(rawHeight(x, z), level.getMaxBuildHeight() - 1);
+    }
+
+    /**
+     * WG PASS F (R2): the V3 hydrology masks of a column of THIS chunk, cached by fillFromNoise
+     * from the same sampleColumn() call the column loop already made. Returns false when the
+     * cache is not valid for this chunk/column, in which case the caller resamples as before.
+     */
+    boolean cachedHydrologyMasks(int bx, int bz, int minBX, int minBZ, double[] out) {
+        HeightCache hc = heightCacheTl.get();
+        if (!hc.valid || !hc.v3 || hc.minX != minBX || hc.minZ != minBZ) return false;
+        if (bx < minBX || bx >= minBX + 16 || bz < minBZ || bz >= minBZ + 16) return false;
+        int i = (bx - minBX) * 16 + (bz - minBZ);
+        out[0] = hc.riverMask[i];
+        out[1] = hc.lakeMask[i];
+        return true;
+    }
+
+    /** The shaper's raw (pre-Seabed) column height. */
+    private int rawHeight(int x, int z) {
+        return shaper != null ? shaper.surfaceHeight(x, z) : (int) Math.round(terrain.height(x, z));
+    }
+
+    /** ACT-2 seabed transform + world clamp applied to a raw shaper height. */
+    private int finishHeight(int raw, int maxY) {
         // ACT-2: an ocean world's water column must be a real ocean, not a puddle. The transform is
         // a function of the column's own depth and touches OCEANIC only (SeabedProfile), so every
         // consumer - the column fill, the hydrology gate, the feature stage, the HUD - reads the
         // same sea floor. Nothing else is deepened.
-        h = com.modscreating.unlimitedspace.core.worldgen.terrain.SeabedProfile.apply(
-                h, effectiveSeaLevel,
+        int h = com.modscreating.unlimitedspace.core.worldgen.terrain.SeabedProfile.apply(
+                raw, effectiveSeaLevel,
                 geology != null && geology.physical() != null
                         ? geology.physical().surface() : null);
-        return Mth.clamp(h, this.minY, level.getMaxBuildHeight() - 1);
+        return Mth.clamp(h, this.minY, maxY);
+    }
+
+    private static final long NS_ROCKY_STRATA =
+            com.modscreating.unlimitedspace.core.seed.Seeds.hash("us.rocky.strata");
+
+    /**
+     * WG PASS B (R1 ROCKY): strata band geometry at (bx, bz), independent of y. WG PASS F (R2):
+     * hoisted out of the per-block loop — the warp is a per-COLUMN field, so evaluating it once
+     * per column instead of once per block is bit-identical and removes ~100 noise samples/column.
+     */
+    private double rockyBandBase(int bx, int bz) {
+        double warp = 2.2 * (com.modscreating.unlimitedspace.core.worldgen.terrain.GlobalTerrainFields
+                .value01d(rockyBandSeed + 0x51L, bx, bz, 1.0 / 280.0, 2) - 0.5);
+        return 0.050 * bx - 0.032 * bz + warp;
+    }
+
+    /** Strata block of one band index (WG PASS F: precomputed namespace hash, no varargs). */
+    private BlockState rockyBandForBand(int band) {
+        long h = com.modscreating.unlimitedspace.core.seed.Seeds.derive1(rockyBandSeed,
+                NS_ROCKY_STRATA, band);
+        int idx = (int) (com.modscreating.unlimitedspace.core.seed.Seeds.fraction(h, 1L)
+                * rockyBandStates.length);
+        if (idx >= rockyBandStates.length) idx = rockyBandStates.length - 1;
+        return rockyBandStates[idx];
     }
 
     @Override
@@ -665,11 +909,37 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
 
         MacroSample macroOut = new MacroSample();
 
+        // WG PASS F (R2): per-worker column-height cache, filled by this loop and read by the
+        // feature stage of this same chunk.
+        HeightCache heightCache = heightCacheTl.get();
+        heightCache.minX = minBX;
+        heightCache.minZ = minBZ;
+        heightCache.valid = false;
+        heightCache.v3 = v3Sampler != null && geology != null;
+
+        // WG PASS F (R1): per-chunk cave grid (solid surfaces only; gas/ocean never get here).
+        com.modscreating.unlimitedspace.core.worldgen.terrain.CaveField.Scratch cave = null;
+        if (cavesEnabled) {
+            cave = caveScratchTl.get();
+            cave.prepare(caveSeed, caveSurface, minBX, minBZ, minY, maxY);
+        }
+
         for (int x = 0; x < 16; x++) {
             int bx = minBX + x;
             for (int z = 0; z < 16; z++) {
                 int bz = minBZ + z;
-                int h = surfaceHeight(bx, bz, chunk);
+                // WG PASS F (R2): ONE V3 sample per column. Its height IS the shaper's composed
+                // height, so the column no longer composes the terrain twice (surfaceHeight() and
+                // then surfaceCategoryAt() -> sampleColumn()). Identical numbers.
+                com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample colSample =
+                        v3Sampler != null && geology != null ? v3Column(bx, bz) : null;
+                int h = finishHeight(colSample != null ? colSample.height : rawHeight(bx, bz),
+                        maxY);
+                heightCache.heights[x * 16 + z] = h;
+                if (colSample != null) {
+                    heightCache.riverMask[x * 16 + z] = colSample.riverMask;
+                    heightCache.lakeMask[x * 16 + z] = colSample.lakeMask;
+                }
                 LevelChunkSection section = null;
                 int sectionIndex = -1;
 
@@ -733,6 +1003,21 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                 // overwrite the dune and landform-exposure exceptions.
                 zoneSurface = applyMaterialVariant(zoneSurface, bx, bz);
 
+                // R1 — CRYSTAL COLOUR REGIONS: on a crystal world the blanket of a column is the
+                // material of its colour zone (white selenite / amethyst violet / cyan-blue / rose),
+                // a Voronoi region field hundreds of blocks wide. This replaces the theme draw,
+                // not the variant layer: the zone IS the material selection for the blanket.
+                if (crystalZoneStates != null) {
+                    int zone = com.modscreating.unlimitedspace.core.worldgen.features.CrystalZones
+                            .zoneAt(profile.materialSeed(), bx, bz);
+                    // WG POLISH: coherent sub-variant inside the zone palette, so the ground is a
+                    // faceted crystal mosaic (dominant + secondary + glow accent), not one flat block.
+                    int sub = com.modscreating.unlimitedspace.core.worldgen.features.CrystalZones
+                            .zoneVariantIndex(profile.materialSeed(), zone, bx, bz);
+                    BlockState[] pal = crystalZoneStates[zone];
+                    zoneSurface = pal[Math.min(sub, pal.length - 1)];
+                }
+
                 BlockState columnSubsurface = planetSubsurfaceStates.getOrDefault(province, this.subsurface);
                 BlockState columnDeep = deepState != null ? deepState : columnSubsurface;
 
@@ -762,6 +1047,19 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                 int surfDepth = strata.surfaceDepth();
                 int coverDepth = strata.coverDepth();
 
+                // WG PASS F (R1): cave column. Columns under a fluid body (lakes / seas / lava
+                // seas) are never carved, so no body is drained. Shafts and cave mouths are the
+                // only places where the roof is breached.
+                boolean caveColumn = cave != null && !(hasWater && h < sea);
+                if (caveColumn) cave.beginColumn(x, z, bx, bz, h);
+                boolean prevCarved = false;
+                int caveLavaLevel = caveLavaY;
+                // WG PASS F (R2): strata band geometry is per-column; band lookup is cached across
+                // the 6-block beds of this column.
+                double rockyBase = rockyBandStates != null ? rockyBandBase(bx, bz) : 0.0;
+                int rockyLastBand = Integer.MIN_VALUE;
+                BlockState rockyLastState = null;
+
                 for (int y = minY; y <= h; y++) {
                     int idx = chunk.getSectionIndex(y);
                     if (idx != sectionIndex) {
@@ -773,10 +1071,58 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
                     BlockState state;
                     if (depth < surfDepth) {
                         state = topState;
+                        // WG PASS D (R2 ICED): the thin snow layer is the TOP block only; the
+                        // blocks beneath it in the cover are full snow.
+                        // WG PASS G (ICED): the same rule for powder snow - the pocket is ONE
+                        // block deep (the player sinks into it), never a 2-4 block powder pit.
+                        if (depth > 0 && (state.is(Blocks.SNOW)
+                                || state.is(Blocks.POWDER_SNOW))) {
+                            state = Blocks.SNOW_BLOCK.defaultBlockState();
+                        }
+                    } else if (rockyBandStates != null) {
+                        // WG PASS B (R1 ROCKY): tilted, gently warped strata bands - the exposed
+                        // walls of mesas and canyons show a real sedimentary sequence instead of
+                        // one flat substrate colour.
+                        int band = (int) Math.floor((y + rockyBase) / 6.0);
+                        if (band != rockyLastBand) {
+                            rockyLastBand = band;
+                            rockyLastState = rockyBandForBand(band);
+                        }
+                        state = rockyLastState;
                     } else if (depth < coverDepth) {
                         state = underState;
                     } else {
                         state = columnDeep;
+                    }
+                    // WG PASS F (R1): cave carving. Air, or a supported 1-block lava floor at the
+                    // deep level on VOLCANIC worlds (the block below is always solid, so the
+                    // settleLava no-floating invariant holds). The cave floor gets the type's
+                    // lining block near the surface / near deep lava.
+                    if (caveColumn && cave.carvedAt(y)) {
+                        boolean lavaHere = y <= caveLavaLevel && !prevCarved;
+                        if (lavaHere) {
+                            state = Blocks.LAVA.defaultBlockState();
+                        } else {
+                            state = Blocks.AIR.defaultBlockState();
+                            if (!prevCarved && y > minY
+                                    + com.modscreating.unlimitedspace.core.worldgen.terrain
+                                            .CaveField.FLOOR_MARGIN) {
+                                BlockState floor = null;
+                                if (caveFloorShallow != null && y >= h - 40) {
+                                    floor = caveFloorShallow;
+                                } else if (caveFloorDeep != null && y <= caveLavaLevel + 8) {
+                                    floor = caveFloorDeep;
+                                }
+                                if (floor != null) {
+                                    LevelChunkSection prevSection =
+                                            chunk.getSection(chunk.getSectionIndex(y - 1));
+                                    prevSection.setBlockState(x, (y - 1) & 15, z, floor, false);
+                                }
+                            }
+                        }
+                        prevCarved = true;
+                    } else {
+                        prevCarved = false;
                     }
                     int ly = y & 15;
                     section.setBlockState(x, ly, z, state, false);
@@ -800,21 +1146,34 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
             }
         }
 
+        // WG PASS F (R2): the chunk's heights are complete — publish the per-worker cache for
+        // the feature stage (same thread, same chunk).
+        heightCache.valid = true;
         // R16: connect the Phase 8/9 selectors to dynamic planet generation.
         PlanetFeaturePlacer.applyOres(this, chunk, minBX, minBZ, columnContext(minBX + 8, minBZ + 8, chunk));
         PlanetFeaturePlacer.applyVegetation(this, chunk, minBX, minBZ, sea);
         // ACT-2: the FOREST stand - trunks, crowns and ground cover. A separate stage because a
         // tree is a multi-block object, not "one block at h+1" (see PlanetFeaturePlacer.applyForest).
         PlanetFeaturePlacer.applyForest(this, chunk, minBX, minBZ, sea);
+        // R1: crystal spires / column fields / terraced pools / glowing cliff druses.
+        PlanetFeaturePlacer.applyCrystalFeatures(this, chunk, minBX, minBZ, sea);
         PlanetFeaturePlacer.applyStructure(this, chunk, minBX, minBZ, sea);
         // R19 ambient life: fluid formations (lava channels / geothermal pools) + vents.
         PlanetFeaturePlacer.applyFluidFeatures(this, chunk, minBX, minBZ, sea);
+        // R2: volcanic surface landforms — glowing lava fissures and sulfur fumaroles.
+        PlanetFeaturePlacer.applyVolcanicLandforms(this, chunk, minBX, minBZ, sea);
         // ACT 6 section 8: a canonically HABITABLE world is guaranteed reachable liquid water.
         PlanetFeaturePlacer.applyHabitableWater(this, chunk, minBX, minBZ, sea);
         // ACT V4: the OASIS - a rare body of liquid on a world that otherwise has none. Water at
         // or below 100 C at the site, molten rock above it; both are pure functions of the site's
         // own physics (OasisModel), never a second hydrology system.
         PlanetFeaturePlacer.applyOasis(this, chunk, minBX, minBZ, sea);
+        // R2: barren badlands - the rare, very deep oasis.
+        PlanetFeaturePlacer.applyBarrenFeatures(this, chunk, minBX, minBZ, sea);
+        // WG PASS B: desert quicksand patches on the flat dune plain (and rarely elsewhere).
+        PlanetFeaturePlacer.applyDesertFeatures(this, chunk, minBX, minBZ, sea);
+        // WG PASS B: rocky boulder fields and basalt patches.
+        PlanetFeaturePlacer.applyRockyFeatures(this, chunk, minBX, minBZ, sea);
 
         return CompletableFuture.completedFuture(chunk);
     }
@@ -895,8 +1254,11 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
         // the SHARED V3 sample. The legacy V2 rule table is a step function: it puts a visible
         // one-column seam on every province border, which is exactly the failure this ACT removes.
         // The V2 selector is retained for the V2 preview and its own regression tests.
-        v3Sampler.sampleColumn(bx, bz, columnSample);
-        return columnSample.surfaceCategory;
+        com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample c = columnSample();
+        // WG PASS F (R2): the column loop already sampled this column into the same per-worker
+        // scratch; only resample when the scratch is not this column (external callers).
+        if (c.x != bx || c.z != bz) v3Sampler.sampleColumn(bx, bz, c);
+        return c.surfaceCategory;
     }
 
     /**
@@ -928,7 +1290,7 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
      */
     private BlockState applyMaterialVariant(BlockState own, int bx, int bz) {
         if (materialVariants.isEmpty() || v3Sampler == null) return own;
-        com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample c = columnSample;
+        com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample c = columnSample();
         // The shared per-worker scratch is only fresh on the zoneStates branch, so the coordinates
         // are verified: a stale read would paint a column with a neighbour's variant.
         if (c.x != bx || c.z != bz) return own;
@@ -945,7 +1307,20 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
         // colour language does not admit is never painted, so spatial variation can never break
         // the planet's identity.
         if (variant == null) return own;
-        if (geology != null && geology.colorTheme() != null) {
+        // WG PASS C: the desert (sand-only) and barren (hardpan + dark crack bottoms) variant
+        // tables are already semantically curated by their own whitelists, so the theme veto must
+        // not drop a legitimate crack-bottom or impactite variant.
+        com.modscreating.unlimitedspace.core.planets.PlanetSurface varSurface =
+                geology == null || geology.physical() == null ? null
+                        : geology.physical().surface();
+        boolean curatedPalette = varSurface == com.modscreating.unlimitedspace.core.planets
+                .PlanetSurface.SOLID_DESERT
+                || varSurface == com.modscreating.unlimitedspace.core.planets
+                        .PlanetSurface.SOLID_BARREN
+                // WG PASS D: the SOLID_ICE snow / ice / powder-snow tables are curated too.
+                || varSurface == com.modscreating.unlimitedspace.core.planets
+                        .PlanetSurface.SOLID_ICE;
+        if (!curatedPalette && geology != null && geology.colorTheme() != null) {
             com.modscreating.unlimitedspace.core.worldgen.materials.PlanetMaterial mat = field.at(index);
             if (mat != null && !geology.colorTheme().admits(
                     com.modscreating.unlimitedspace.core.worldgen.materials.MaterialCatalog
@@ -983,7 +1358,7 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
         if (own == null || geology == null || v3Sampler == null) return own;
         // The V3 sample for this column was already produced by surfaceCategoryAt() above; it is
         // the shared per-worker scratch, so read what is needed immediately and never retain it.
-        com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample c = columnSample;
+        com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample c = columnSample();
         // Guard against a STALE scratch: surfaceCategoryAt() is only reached on the zoneStates
         // branch, so outside it the object still holds a previous column. A stale read would paint
         // one column with a neighbour computed for another, so the coordinates are verified and a
@@ -1007,14 +1382,15 @@ public final class PlanetChunkGenerator extends ChunkGenerator {
 
     /**
      * WORLDGEN V3.1: the sampled V3 column of this world, or {@code null} before the profile has
-     * been resolved. The result is the shared reusable scratch: consumers must read what they
+     * been resolved. The result is this thread's reusable scratch: consumers must read what they
      * need from it immediately and must not retain the reference.
      */
     com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample v3Column(int bx, int bz) {
         ensureProfile();
         if (v3Sampler == null) return null;
-        v3Sampler.sampleColumn(bx, bz, columnSample);
-        return columnSample;
+        com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample c = columnSample();
+        v3Sampler.sampleColumn(bx, bz, c);
+        return c;
     }
 
     /**

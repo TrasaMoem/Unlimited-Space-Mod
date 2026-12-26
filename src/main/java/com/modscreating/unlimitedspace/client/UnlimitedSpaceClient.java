@@ -4,11 +4,14 @@ import com.modscreating.unlimitedspace.UnlimitedSpace;
 import com.modscreating.unlimitedspace.client.effect.StarSurfaceEffects;
 import com.modscreating.unlimitedspace.client.effect.UnlimitedSpaceOrbitEffects;
 import com.modscreating.unlimitedspace.client.effect.UnlimitedSpaceSurfaceEffects;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 /**
  * Client mod-bus hooks (R12). Registers the procedural {@link
@@ -34,6 +37,18 @@ public final class UnlimitedSpaceClient {
         event.register(location("asteroid_field"), new UnlimitedSpaceOrbitEffects());
         event.register(location("space"), new UnlimitedSpaceOrbitEffects());
         event.register(location("star_surface"), new StarSurfaceEffects());
+    }
+
+    /**
+     * DEV-ONLY helper key: hold C to zoom the camera (see {@link DevZoom}). Not a gameplay
+     * feature of the mod; the binding lives under its own dev category so it is easy to spot.
+     */
+    @SubscribeEvent
+    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        KeyMapping zoom = new KeyMapping("key.unlimitedspace.dev_zoom",
+                InputConstants.Type.KEYSYM, DevZoom.KEY_CODE, "key.categories.unlimitedspace");
+        event.register(zoom);
+        DevZoom.registerKey(zoom);
     }
 
     private static ResourceLocation location(String path) {

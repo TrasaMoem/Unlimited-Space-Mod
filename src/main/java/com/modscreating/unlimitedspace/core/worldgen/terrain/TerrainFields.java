@@ -369,6 +369,41 @@ final class TerrainFields {
         return cone + caldera + height * 0.30 * rimStrength * 0.35 * rimBand;
     }
 
+    /**
+     * R2: a true STRATOVOLCANO with a summit crater, the shape the Volcanic references show.
+     *
+     * <p>{@link #calderaEdifice} (the legacy caldera) is a mound whose centre is the highest
+     * point: its depression is only 30% of the height and the rim never rises above the summit,
+     * so it reads as a dome, not a volcano. This profile is the other way round:
+     * <pre>
+     *   d = 0                 crater floor   height * (1 - craterFraction)
+     *   0 &lt; d &lt; rimD         inner crater wall  floor + (height - floor) * (d/rimD)^1.5
+     *   d = rimD              RIM             height            (the summit is a ring)
+     *   rimD &lt; d &lt; 1         outer flank     height * (1 - t)^1.8, t = (d-rimD)/(1-rimD)
+     *   d &gt;= 1               0
+     * </pre>
+     * Continuous everywhere, bounded by {@code height} (so the ACT-P block corridor holds), and
+     * concave like a real ash/cinder cone.
+     *
+     * @param d              normalised distance to the centre (0 = summit, 1 = base)
+     * @param height         rim height above the base, in blocks (40..120 for VOLCANIC)
+     * @param rimD           crater radius as a fraction of the base radius (0.28..0.40)
+     * @param craterFraction crater depth as a fraction of the rim height (0.20..0.35)
+     */
+    static double volcanoEdifice(double d, double height, double rimD, double craterFraction) {
+        if (d >= 1.0 || height <= 0.0) return 0.0;
+        double rd = Math.max(0.20, Math.min(0.45, rimD));
+        double cf = Math.max(0.10, Math.min(0.45, craterFraction));
+        if (d >= rd) {
+            double t = (d - rd) / (1.0 - rd);
+            double k = 1.0 - t;
+            return height * k * k * Math.sqrt(k);
+        }
+        double floor = height * (1.0 - cf);
+        double t = d / rd;
+        return floor + (height - floor) * t * t * Math.sqrt(t);
+    }
+
     /** ACT 4: MEGA-GULLY — a broad regional drainage channel at ~900-block scale (family of the
      *  existing 340/760 channels, widened and deepened only as the continuity budget allows). */
     static double megaGullyField(long seed, int x, int z, double weight, double amp) {

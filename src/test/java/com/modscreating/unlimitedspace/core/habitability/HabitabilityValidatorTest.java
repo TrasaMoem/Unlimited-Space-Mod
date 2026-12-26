@@ -69,10 +69,10 @@ class HabitabilityValidatorTest {
         // MIXED, so the boundary check asserts the temperature reason directly.)
         HabitabilityAnswer atMin = HabitabilityValidator.validate(new HabitabilityProfile(
                 275.0, AtmosphereType.MODERATE, 0.55, 0.7, 1.0, null,
-                PlanetSurface.SOLID_ROCKY, false, false));
+                PlanetSurface.SOLID_ROCKY, false, false, false));
         HabitabilityAnswer atMax = HabitabilityValidator.validate(new HabitabilityProfile(
                 335.0, AtmosphereType.MODERATE, 0.55, 0.7, 1.0, null,
-                PlanetSurface.SOLID_ROCKY, false, false));
+                PlanetSurface.SOLID_ROCKY, false, false, false));
         assertFalse(atMin.rejections().contains(HabitabilityAnswer.Reason.TEMPERATURE),
                 "275 K itself is inside the window: " + atMin);
         assertFalse(atMax.rejections().contains(HabitabilityAnswer.Reason.TEMPERATURE),
@@ -134,7 +134,7 @@ class HabitabilityValidatorTest {
                 "THIN pressure must pass the ACT 2.2 REC floor: " + thin);
         HabitabilityProfile thinProfile = new HabitabilityProfile(
                 288.0, AtmosphereType.THIN, 0.30, 0.7, 1.0, null,
-                PlanetSurface.SOLID_ROCKY, false, false);
+                PlanetSurface.SOLID_ROCKY, false, false, false);
         assertTrue(HabitabilityValidator.validate(thinProfile).physicallyHabitable(),
                 "THIN atmosphere + liquid water must fully pass REC: " + thinProfile);
     }
@@ -151,22 +151,22 @@ class HabitabilityValidatorTest {
     void excessiveRadiationFailsWhileUnavailableRadiationIsSkipped() {
         // ACT 2.2 REC: the ceiling is 0.65 — inclusive at 0.65, strict above it.
         HabitabilityProfile edge = new HabitabilityProfile(288.0, AtmosphereType.MODERATE,
-                0.55, 0.7, 1.0, 0.65, PlanetSurface.SOLID_ROCKY, false, false);
+                0.55, 0.7, 1.0, 0.65, PlanetSurface.SOLID_ROCKY, false, false, false);
         assertTrue(HabitabilityValidator.validate(edge).physicallyHabitable(),
                 "radiation 0.65 is exactly the REC ceiling and must pass");
         HabitabilityProfile over = new HabitabilityProfile(288.0, AtmosphereType.MODERATE,
-                0.55, 0.7, 1.0, 0.6501, PlanetSurface.SOLID_ROCKY, false, false);
+                0.55, 0.7, 1.0, 0.6501, PlanetSurface.SOLID_ROCKY, false, false, false);
         HabitabilityAnswer ao = HabitabilityValidator.validate(over);
         assertFalse(ao.physicallyHabitable());
         assertTrue(ao.rejections().contains(HabitabilityAnswer.Reason.RADIATION));
         HabitabilityProfile radiated = new HabitabilityProfile(288.0, AtmosphereType.MODERATE,
-                0.55, 0.7, 1.0, 0.90, PlanetSurface.SOLID_ROCKY, false, false);
+                0.55, 0.7, 1.0, 0.90, PlanetSurface.SOLID_ROCKY, false, false, false);
         HabitabilityAnswer a = HabitabilityValidator.validate(radiated);
         assertFalse(a.physicallyHabitable());
         assertTrue(a.rejections().contains(HabitabilityAnswer.Reason.RADIATION));
         // radiation == null (e.g. moons): the gate is skipped, never invented
         HabitabilityProfile unknown = new HabitabilityProfile(288.0, AtmosphereType.MODERATE,
-                0.55, 0.7, 1.0, null, PlanetSurface.SOLID_ROCKY, false, false);
+                0.55, 0.7, 1.0, null, PlanetSurface.SOLID_ROCKY, false, false, false);
         assertTrue(HabitabilityValidator.validate(unknown).physicallyHabitable());
     }
 
@@ -180,6 +180,10 @@ class HabitabilityValidatorTest {
                 1.0, PlanetSurface.SOLID_VOLCANIC, PlanetType.VOLCANIC));
         assertFalse(volcanic.physicallyHabitable());
         assertTrue(volcanic.rejections().contains(HabitabilityAnswer.Reason.SURFACE_TYPE));
+        HabitabilityAnswer crystal = answerOf(props(288.0, 0.4, 0.6, AtmosphereType.MODERATE, 0.55,
+                1.0, PlanetSurface.SOLID_ROCKY, PlanetType.CRYSTAL));
+        assertFalse(crystal.physicallyHabitable());
+        assertTrue(crystal.rejections().contains(HabitabilityAnswer.Reason.SURFACE_TYPE));
     }
 
     @Test

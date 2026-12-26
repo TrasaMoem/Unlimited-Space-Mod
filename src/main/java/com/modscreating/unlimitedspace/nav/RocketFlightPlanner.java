@@ -315,6 +315,45 @@ public final class RocketFlightPlanner {
         }
     }
 
+    /**
+     * "You are here" requirements: zero trip cost / zero required fuel, but the rocket's real
+     * on-board fuel and thrust are still reported so the UI never shows 0 kg for a fueled rocket.
+     */
+    private static Requirements alreadyHereRequirements(RocketContraptionEntity rocket,
+                                                        RocketContraption contraption,
+                                                        ResourceLocation destRL) {
+        float availableKg = 0f;
+        float totalFluidKg = 0f;
+        try {
+            Set<Fluid> consumable = new HashSet<>();
+            if (rocket.consumableFluids != null) {
+                rocket.consumableFluids.values().forEach(list -> {
+                    if (list != null) consumable.addAll(list);
+                });
+            }
+            IFluidHandler fluids = contraption.getStorage().getFluids();
+            for (int i = 0; i < fluids.getTanks(); i++) {
+                FluidStack fs = fluids.getFluidInTank(i);
+                if (fs == null || fs.isEmpty()) continue;
+                Fluid f = fs.getFluid();
+                float kg = fs.getAmount() * f.getFluidType().getDensity() / 1000.0f;
+                totalFluidKg += kg;
+                if (consumable.isEmpty() || consumable.contains(f)) availableKg += kg;
+            }
+        } catch (Throwable t) {
+            UnlimitedSpace.LOGGER.warn("[US][R15.2] could not read fuel tanks (already-here)", t);
+        }
+        float thrustAvailable = 0f;
+        try {
+            thrustAvailable = contraption.getThrust();
+        } catch (Throwable ignored) {
+        }
+        float m0 = contraption.getDryMass() + Math.max(totalFluidKg, availableKg);
+        return new Requirements(0f, availableKg, 0f, 0f, thrustAvailable, true, true,
+                0.0, 0f, "", 0f, 0f, 0f, 0f, "", "",
+                0f, m0, 0f, 0f, destRL.toString(), traceId() + ":already-here");
+    }
+
     /** null / absent rocket -> benign all-zero requirement (never blocks). */
     public static Requirements compute(RocketContraptionEntity rocket, ResourceLocation destRL) {
         if (rocket == null || destRL == null
@@ -326,11 +365,12 @@ public final class RocketFlightPlanner {
                     0, 0, 0, 0, destRL == null ? "" : destRL.toString(), "no-contraption");
         }
         // R31: the destination IS the dimension the rocket is standing in - there is no
-        // trip to price (no distance, no cost, no burn). Return an empty requirement set
-        // so the UI block reads "-" instead of fabricated numbers.
+        // trip to price (no distance, no cost, no burn). Still report the rocket's OWN fuel
+        // and thrust: after every teleport the rocket is re-assembled with destination = the
+        // current dimension, and returning availableFuel = 0 here made the launch panel show
+        // "FUEL AVAILABLE 0 kg" right after arrival.
         if (destRL.equals(rocket.level().dimension().location())) {
-            return new Requirements(0, 0, 0, 0, 0, true, true, 0, 0, "", 0, 0, 0, 0, "", "",
-                    0, 0, 0, 0, destRL.toString(), "already-here");
+            return alreadyHereRequirements(rocket, contraption, destRL);
         }
         // R24 ROOT-CAUSE FIX: the planner MUST NOT mutate the rocket. Previously this
         // called CsTravelBridge.ensureEngineData(rocket), which REPAIRED an empty TPT map

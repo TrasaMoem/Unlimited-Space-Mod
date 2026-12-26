@@ -1,82 +1,82 @@
 ### ACT-F F0a DUNE IDENTITY SCOPE (measured, label=before)
 grid 100x100 step 160  seed 0
 
-== (seed=0, system_0002_planet_00)  surface=SOLID_VOLCANIC  type=VOLCANIC  amplitude=6.3463
+== (seed=0, system_0002_planet_00)  surface=SOLID_VOLCANIC  type=VOLCANIC  amplitude=40.0000
    PRODUCER duneWeight=0.6520  ergWeight(identity-scaled)=0.0000  aridWeight=0.7546  sedimentWeight=0.3909
-   PRODUCER |duneRelief|>3.0 = 3 (0.0003)   duneRelief!=0 = 6943 (0.6943)
+   PRODUCER |duneRelief|>3.0 = 0 (0.0000)   duneRelief!=0 = 0 (0.0000)
    CONSUMER SANDY = 0 (0.0000)
    CONSUMER SEDIMENT role = 0 (0.0000)
    CONSUMER SEDIMENT branches: duneBody=0  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=0
-   CONSUMER roleShare = PRIMARY_SURFACE 81.3%, MOUNTAIN 16.5%, GEOTHERMAL 2.3%
-   FINAL blockShare = van.basalt 49.9%, us.cinderstone 44.6%, us.astral_basalt 4.0%, van.tuff 0.8%, van.blackstone 0.7%
-   FINAL largestComponentShare = 0.5922 (components=554)
+   CONSUMER roleShare = PRIMARY_SURFACE 83.2%, MOUNTAIN 13.6%, GEOTHERMAL 3.3%
+   FINAL blockShare = us.cinderstone 49.4%, us.astral_basalt 30.1%, van.basalt 12.3%, van.deepslate 7.9%, van.blackstone 0.2%, van.tuff 0.1%
+   FINAL largestComponentShare = 0.5645 (components=710)
 
-== (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  type=ROCKY  amplitude=13.0190
+== (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  type=ROCKY  amplitude=40.0000
    PRODUCER duneWeight=0.4714  ergWeight(identity-scaled)=0.1886  aridWeight=0.7353  sedimentWeight=0.6218
-   PRODUCER |duneRelief|>3.0 = 894 (0.0894)   duneRelief!=0 = 8143 (0.8143)
-   CONSUMER SANDY = 454 (0.0454)
+   PRODUCER |duneRelief|>3.0 = 720 (0.0720)   duneRelief!=0 = 8143 (0.8143)
+   CONSUMER SANDY = 373 (0.0373)
    CONSUMER SEDIMENT role = 0 (0.0000)
    CONSUMER SEDIMENT branches: duneBody=0  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=0
-   CONSUMER roleShare = PRIMARY_SURFACE 94.7%, MOUNTAIN 5.3%, GEOTHERMAL 0.1%
-   FINAL blockShare = van.basalt 46.3%, van.stone 33.9%, van.andesite 15.7%, van.terracotta 1.7%, us.astral_basalt 1.2%, van.sandstone 1.2%
-   FINAL largestComponentShare = 0.1769 (components=1069)
+   CONSUMER roleShare = PRIMARY_SURFACE 94.6%, MOUNTAIN 4.8%, GEOTHERMAL 0.7%
+   FINAL blockShare = van.stone 54.6%, van.basalt 27.3%, us.astral_basalt 13.4%, van.deepslate 2.5%, van.andesite 1.7%, van.terracotta 0.4%, van.sandstone 0.1%, van.dripstone 0.0%
+   FINAL largestComponentShare = 0.4083 (components=981)
 
-== (seed=0, system_0000_planet_01)  surface=SOLID_ICE  type=ICE  amplitude=7.3139
+== (seed=0, system_0000_planet_01)  surface=SOLID_ICE  type=ICE  amplitude=28.0000
    PRODUCER duneWeight=0.2898  ergWeight(identity-scaled)=0.1014  aridWeight=0.6154  sedimentWeight=0.6382
    PRODUCER |duneRelief|>3.0 = 0 (0.0000)   duneRelief!=0 = 10000 (1.0000)
    CONSUMER SANDY = 0 (0.0000)
    CONSUMER SEDIMENT role = 0 (0.0000)
    CONSUMER SEDIMENT branches: duneBody=0  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=0
-   CONSUMER roleShare = PRIMARY_SURFACE 83.2%, CRYSTAL 16.6%, MOUNTAIN 0.2%
-   FINAL blockShare = us.froststone 35.8%, van.packed_ice 31.0%, us.frost_soil 14.9%, us.crystalstone 14.4%, van.snow 1.7%, us.prismstone 1.2%, van.amethyst 1.1%, us.cryoclast 0.1%
-   FINAL largestComponentShare = 0.0812 (components=953)
+   CONSUMER roleShare = PRIMARY_SURFACE 48.8%, MOUNTAIN 41.4%, CRYSTAL 9.5%, GEOTHERMAL 0.2%
+   FINAL blockShare = van.packed_ice 54.3%, van.deepslate 18.8%, us.frost_soil 12.0%, us.crystalstone 8.4%, us.cryoclast 3.8%, van.snow 1.0%, van.amethyst 0.6%, us.prismstone 0.6%, us.froststone 0.4%, van.blue_ice 0.1%
+   FINAL largestComponentShare = 0.4738 (components=897)
 
-== (seed=0, system_0004_planet_00)  surface=SOLID_VOLCANIC  type=VOLCANIC  amplitude=18.6699
+== (seed=0, system_0004_planet_00)  surface=SOLID_VOLCANIC  type=VOLCANIC  amplitude=40.0000
    PRODUCER duneWeight=0.6068  ergWeight(identity-scaled)=0.0000  aridWeight=0.8698  sedimentWeight=0.2274
-   PRODUCER |duneRelief|>3.0 = 30 (0.0030)   duneRelief!=0 = 5660 (0.5660)
+   PRODUCER |duneRelief|>3.0 = 0 (0.0000)   duneRelief!=0 = 0 (0.0000)
    CONSUMER SANDY = 0 (0.0000)
    CONSUMER SEDIMENT role = 0 (0.0000)
    CONSUMER SEDIMENT branches: duneBody=0  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=0
-   CONSUMER roleShare = PRIMARY_SURFACE 45.1%, GEOTHERMAL 37.3%, MOUNTAIN 17.6%
-   FINAL blockShare = van.basalt 33.2%, us.cinderstone 28.2%, us.ember_basalt 27.9%, us.astral_basalt 4.6%, van.tuff 4.0%, us.sulfurstone 1.8%, van.blackstone 0.3%, van.magma 0.0%
-   FINAL largestComponentShare = 0.0582 (components=1231)
+   CONSUMER roleShare = PRIMARY_SURFACE 45.6%, GEOTHERMAL 38.1%, MOUNTAIN 16.4%
+   FINAL blockShare = us.cinderstone 28.8%, us.ember_basalt 25.8%, van.basalt 23.8%, van.deepslate 11.0%, us.astral_basalt 4.6%, van.tuff 4.1%, us.sulfurstone 1.8%, van.blackstone 0.1%, van.magma 0.0%
+   FINAL largestComponentShare = 0.0494 (components=1383)
 
-== (seed=0, system_0000_planet_00)  surface=SOLID_ROCKY  type=ROCKY  amplitude=24.3439
+== (seed=0, system_0000_planet_00)  surface=SOLID_ROCKY  type=ROCKY  amplitude=40.0000
    PRODUCER duneWeight=0.6031  ergWeight(identity-scaled)=0.2412  aridWeight=0.8804  sedimentWeight=0.3031
-   PRODUCER |duneRelief|>3.0 = 3906 (0.3906)   duneRelief!=0 = 8974 (0.8974)
+   PRODUCER |duneRelief|>3.0 = 2653 (0.2653)   duneRelief!=0 = 8974 (0.8974)
    CONSUMER SANDY = 0 (0.0000)
-   CONSUMER SEDIMENT role = 32 (0.0032)
-   CONSUMER SEDIMENT branches: duneBody=32  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=32
-   CONSUMER roleShare = PRIMARY_SURFACE 76.6%, CRYSTAL 14.8%, MOUNTAIN 8.1%, SEDIMENT 0.3%, GEOTHERMAL 0.2%
-   FINAL blockShare = van.stone 76.8%, us.prismstone 7.2%, us.crystalstone 6.9%, van.andesite 3.2%, us.astral_basalt 2.7%, van.terracotta 1.6%, van.amethyst 0.7%, van.sandstone 0.5%, van.gravel 0.3%
-   FINAL largestComponentShare = 0.8319 (components=584)
+   CONSUMER SEDIMENT role = 0 (0.0000)
+   CONSUMER SEDIMENT branches: duneBody=0  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=0
+   CONSUMER roleShare = MOUNTAIN 64.2%, PRIMARY_SURFACE 30.4%, CRYSTAL 4.9%, GEOTHERMAL 0.4%
+   FINAL blockShare = van.deepslate 46.6%, van.stone 33.8%, van.terracotta 6.3%, van.andesite 3.6%, us.astral_basalt 3.1%, us.crystalstone 2.3%, us.prismstone 2.2%, van.sandstone 1.8%, van.amethyst 0.4%
+   FINAL largestComponentShare = 0.0771 (components=1133)
 
-== (seed=0, system_0000_planet_02)  surface=SOLID_ICE  type=ICE  amplitude=18.9083
+== (seed=0, system_0000_planet_02)  surface=SOLID_ICE  type=ICE  amplitude=28.0000
    PRODUCER duneWeight=0.3111  ergWeight(identity-scaled)=0.1089  aridWeight=0.5771  sedimentWeight=0.3666
    PRODUCER |duneRelief|>3.0 = 0 (0.0000)   duneRelief!=0 = 10000 (1.0000)
    CONSUMER SANDY = 0 (0.0000)
    CONSUMER SEDIMENT role = 0 (0.0000)
    CONSUMER SEDIMENT branches: duneBody=0  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=0
-   CONSUMER roleShare = PRIMARY_SURFACE 88.1%, CRYSTAL 11.2%, MOUNTAIN 0.6%, GEOTHERMAL 0.1%
-   FINAL blockShare = us.frost_soil 45.3%, van.packed_ice 41.9%, us.crystalstone 6.4%, van.amethyst 4.3%, us.froststone 1.5%, us.prismstone 0.5%, us.cryoclast 0.1%, us.astral_basalt 0.0%
-   FINAL largestComponentShare = 0.3483 (components=477)
+   CONSUMER roleShare = PRIMARY_SURFACE 80.8%, CRYSTAL 9.6%, MOUNTAIN 9.4%, GEOTHERMAL 0.2%
+   FINAL blockShare = van.packed_ice 50.7%, van.snow 17.0%, us.frost_soil 16.7%, us.crystalstone 5.4%, van.deepslate 4.3%, van.amethyst 3.8%, us.cryoclast 0.9%, van.blue_ice 0.5%, us.prismstone 0.4%, us.froststone 0.3%
+   FINAL largestComponentShare = 0.4317 (components=972)
 
-== (seed=0, system_0002_planet_01)  surface=SOLID_DESERT  type=DESERT  amplitude=24.5442
+== (seed=0, system_0002_planet_01)  surface=SOLID_DESERT  type=DESERT  amplitude=48.0000
    PRODUCER duneWeight=0.6075  ergWeight(identity-scaled)=0.6075  aridWeight=0.9124  sedimentWeight=0.1504
-   PRODUCER |duneRelief|>3.0 = 3131 (0.3131)   duneRelief!=0 = 9430 (0.9430)
-   CONSUMER SANDY = 9989 (0.9989)
-   CONSUMER SEDIMENT role = 9979 (0.9979)
-   CONSUMER SEDIMENT branches: duneBody=3125  duneWeight+humid=6854  lakeMask=0  riverMask=0  sum=9979
-   CONSUMER roleShare = SEDIMENT 99.8%, GEOTHERMAL 0.2%, MOUNTAIN 0.1%
-   FINAL blockShare = van.sand 92.1%, us.red_dust 4.3%, van.red_sand 3.5%, van.basalt 0.2%, van.sandstone 0.0%, van.andesite 0.0%
-   FINAL largestComponentShare = 0.9190 (components=373)
+   PRODUCER |duneRelief|>3.0 = 5417 (0.5417)   duneRelief!=0 = 9430 (0.9430)
+   CONSUMER SANDY = 9983 (0.9983)
+   CONSUMER SEDIMENT role = 9951 (0.9951)
+   CONSUMER SEDIMENT branches: duneBody=5387  duneWeight+humid=4564  lakeMask=0  riverMask=0  sum=9951
+   CONSUMER roleShare = SEDIMENT 99.5%, GEOTHERMAL 0.4%, MOUNTAIN 0.1%
+   FINAL blockShare = van.sand 91.8%, us.red_dust 4.3%, van.red_sand 3.4%, van.basalt 0.4%, van.terracotta 0.0%, van.deepslate 0.0%, van.sandstone 0.0%, van.stone 0.0%
+   FINAL largestComponentShare = 0.9161 (components=393)
 
-== (seed=0, system_0005_planet_00)  surface=SOLID_DESERT  type=DESERT  amplitude=8.8138
+== (seed=0, system_0005_planet_00)  surface=SOLID_DESERT  type=DESERT  amplitude=48.0000
    PRODUCER duneWeight=0.6786  ergWeight(identity-scaled)=0.6786  aridWeight=0.8729  sedimentWeight=0.6348
-   PRODUCER |duneRelief|>3.0 = 2407 (0.2407)   duneRelief!=0 = 10000 (1.0000)
-   CONSUMER SANDY = 2367 (0.2367)
-   CONSUMER SEDIMENT role = 2401 (0.2401)
-   CONSUMER SEDIMENT branches: duneBody=2401  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=2401
-   CONSUMER roleShare = PRIMARY_SURFACE 75.9%, SEDIMENT 24.0%, MOUNTAIN 0.1%, GEOTHERMAL 0.0%
-   FINAL blockShare = van.sand 66.0%, van.red_sand 16.2%, van.calcite 13.8%, us.red_dust 3.9%, van.basalt 0.0%, van.stone 0.0%, van.terracotta 0.0%
-   FINAL largestComponentShare = 0.0422 (components=1973)
+   PRODUCER |duneRelief|>3.0 = 7919 (0.7919)   duneRelief!=0 = 10000 (1.0000)
+   CONSUMER SANDY = 7785 (0.7785)
+   CONSUMER SEDIMENT role = 7883 (0.7883)
+   CONSUMER SEDIMENT branches: duneBody=7883  duneWeight+humid=0  lakeMask=0  riverMask=0  sum=7883
+   CONSUMER roleShare = SEDIMENT 78.8%, PRIMARY_SURFACE 20.7%, GEOTHERMAL 0.2%, MOUNTAIN 0.2%
+   FINAL blockShare = van.sand 62.7%, van.red_sand 17.4%, us.red_dust 10.2%, van.calcite 9.3%, van.basalt 0.3%, van.deepslate 0.1%, van.stone 0.0%
+   FINAL largestComponentShare = 0.7067 (components=921)

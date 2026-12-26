@@ -1,0 +1,105 @@
+R1 CRYSTAL AUDIT — seed 19234
+
+== system_0001_planet_00 type=CRYSTAL surface=SOLID_ROCKY mode=CRYSTAL ==
+  crystalAbundance=0.896 humidity=0.534 temp=0.477 theme=ALIEN_CRYSTAL_THEME[crystalline]
+  palette: primary=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE] secondary=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE] deep=van.andesite[minecraft:andesite/ROCK] mountain=van.quartz[minecraft:quartz_block/CRYSTALLINE] crystal=van.cyan_glass[minecraft:light_blue_stained_glass/CRYSTALLINE] soil=us.cracked_clay[minecraft:clay/SEDIMENTARY_ROCK] sediment=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE]
+  blanket grid 48x48 step 160 (blocks):
+    zone 0 selenite hue=white/pale-blue   24.7%
+    zone 1 amethyst hue=violet/purple     26.8%
+    zone 2 azure    hue=cyan/blue         22.3%
+    zone 3 rose     hue=pink/white        26.3%
+    material us.crystalstone         15.4%
+    material us.luminite_rock         1.0%
+    material us.prismstone           13.3%
+    material van.amethyst            15.0%
+    material van.budding_amethyst     1.7%
+    material van.cyan_glass           9.2%
+    material van.pink_glass          15.9%
+    material van.purple_glass        10.1%
+    material van.quartz              18.4%
+  per-zone block mix:
+    selenite: us.crystalstone 57% van.cyan_glass 5% van.quartz 38%
+    amethyst: van.amethyst 56% van.budding_amethyst 6% van.purple_glass 38%
+    azure: us.luminite_rock 4% us.prismstone 60% van.cyan_glass 36%
+    rose: us.crystalstone 5% van.pink_glass 60% van.quartz 34%
+  crystalline surface share = 100.0%, non-crystalline blanket share = 0.0% (calcite/sand/red_dust/ice/organic = 0.0%)
+  transects 4x1600: zone changes=23 (avg region 278 blocks), longest per zone: selenite=520 amethyst=266 azure=418 rose=474
+  feature sites / km^2: spire clusters=182 (4..10 shards each, 15..50 bl tall, tilt 10..40 deg), hex column fields=73, terraced pool basins=41 (flatness+cliff gated)
+
+== system_0001_planet_01 type=CRYSTAL surface=SOLID_ROCKY mode=CRYSTAL ==
+  crystalAbundance=0.907 humidity=0.488 temp=0.453 theme=ALIEN_CRYSTAL_THEME[crystalline]
+  palette: primary=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE] secondary=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE] deep=van.deepslate[minecraft:deepslate/DARK_ROCK] mountain=van.stone[minecraft:stone/ROCK] crystal=van.purple_glass[minecraft:purple_stained_glass/CRYSTALLINE] soil=us.salt_crust[unlimitedspace:salt_crust/SEDIMENT] sediment=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE]
+  blanket grid 48x48 step 160 (blocks):
+    zone 0 selenite hue=white/pale-blue   27.7%
+    zone 1 amethyst hue=violet/purple     25.1%
+    zone 2 azure    hue=cyan/blue         24.3%
+    zone 3 rose     hue=pink/white        22.9%
+    material us.crystalstone         17.8%
+    material us.luminite_rock         1.2%
+    material us.prismstone           14.7%
+    material van.amethyst            13.9%
+    material van.budding_amethyst     1.0%
+    material van.cyan_glass          10.5%
+    material van.pink_glass          13.1%
+    material van.purple_glass        10.2%
+    material van.quartz              17.7%
+  per-zone block mix:
+    selenite: us.crystalstone 59% van.cyan_glass 7% van.quartz 33%
+    amethyst: van.amethyst 55% van.budding_amethyst 4% van.purple_glass 40%
+    azure: us.luminite_rock 5% us.prismstone 60% van.cyan_glass 35%
+    rose: us.crystalstone 6% van.pink_glass 57% van.quartz 37%
+  crystalline surface share = 100.0%, non-crystalline blanket share = 0.0% (calcite/sand/red_dust/ice/organic = 0.0%)
+  transects 4x1600: zone changes=22 (avg region 291 blocks), longest per zone: selenite=336 amethyst=522 azure=320 rose=373
+  feature sites / km^2: spire clusters=174 (4..10 shards each, 15..50 bl tall, tilt 10..40 deg), hex column fields=72, terraced pool basins=56 (flatness+cliff gated)
+
+== system_0004_planet_01 type=CRYSTAL surface=SOLID_ROCKY mode=CRYSTAL ==
+  crystalAbundance=0.799 humidity=0.504 temp=0.429 theme=ALIEN_CRYSTAL_THEME[crystalline]
+  palette: primary=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE] secondary=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE] deep=van.andesite[minecraft:andesite/ROCK] mountain=van.andesite[minecraft:andesite/ROCK] crystal=van.budding_amethyst[minecraft:budding_amethyst/CRYSTALLINE] soil=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE] sediment=us.prismstone[unlimitedspace:prismstone/CRYSTALLINE]
+  blanket grid 48x48 step 160 (blocks):
+    zone 0 selenite hue=white/pale-blue   25.2%
+    zone 1 amethyst hue=violet/purple     23.1%
+    zone 2 azure    hue=cyan/blue         25.6%
+    zone 3 rose     hue=pink/white        26.1%
+    material us.crystalstone         15.7%
+    material us.luminite_rock         1.1%
+    material us.prismstone           16.2%
+    material van.amethyst            14.2%
+    material van.budding_amethyst     1.3%
+    material van.cyan_glass           9.2%
+    material van.pink_glass          15.1%
+    material van.purple_glass         7.6%
+    material van.quartz              19.6%
+  per-zone block mix:
+    selenite: us.crystalstone 59% van.cyan_glass 3% van.quartz 37%
+    amethyst: van.amethyst 61% van.budding_amethyst 6% van.purple_glass 33%
+    azure: us.luminite_rock 4% us.prismstone 63% van.cyan_glass 32%
+    rose: us.crystalstone 3% van.pink_glass 58% van.quartz 39%
+  crystalline surface share = 100.0%, non-crystalline blanket share = 0.0% (calcite/sand/red_dust/ice/organic = 0.0%)
+  transects 4x1600: zone changes=23 (avg region 278 blocks), longest per zone: selenite=328 amethyst=407 azure=646 rose=561
+  feature sites / km^2: spire clusters=185 (4..10 shards each, 15..50 bl tall, tilt 10..40 deg), hex column fields=70, terraced pool basins=53 (flatness+cliff gated)
+
+
+Books: planets scanned=24, PlanetType.CRYSTAL found=3 (in systems 0..79)
+
+Zone palettes (hue, catalogue material -> block, semantic family):
+  zone 0 selenite hue=white/pale-blue  blocks:
+      us.crystalstone    block=unlimitedspace:crystalstone        family=CRYSTALLINE
+      van.quartz         block=minecraft:quartz_block             family=CRYSTALLINE
+      van.cyan_glass     block=minecraft:light_blue_stained_glass family=CRYSTALLINE
+      glow accent      block=unlimitedspace:luminite_rock       (us.luminite_rock)
+  zone 1 amethyst hue=violet/purple    blocks:
+      van.amethyst       block=minecraft:amethyst_block           family=CRYSTALLINE
+      van.purple_glass   block=minecraft:purple_stained_glass     family=CRYSTALLINE
+      van.budding_amethyst block=minecraft:budding_amethyst         family=CRYSTALLINE
+      glow accent      block=minecraft:budding_amethyst         (van.budding_amethyst)
+  zone 2 azure    hue=cyan/blue        blocks:
+      us.prismstone      block=unlimitedspace:prismstone          family=CRYSTALLINE
+      van.cyan_glass     block=minecraft:light_blue_stained_glass family=CRYSTALLINE
+      us.luminite_rock   block=unlimitedspace:luminite_rock       family=CRYSTALLINE
+      glow accent      block=unlimitedspace:luminite_rock       (us.luminite_rock)
+  zone 3 rose     hue=pink/white       blocks:
+      van.pink_glass     block=minecraft:pink_stained_glass       family=CRYSTALLINE
+      van.quartz         block=minecraft:quartz_block             family=CRYSTALLINE
+      us.crystalstone    block=unlimitedspace:crystalstone        family=CRYSTALLINE
+      glow accent      block=unlimitedspace:luminite_rock       (us.luminite_rock)
+  distinct zone hues = 4

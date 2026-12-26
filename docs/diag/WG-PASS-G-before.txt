@@ -1,0 +1,19 @@
+WG PASS G ICE AUDIT — seed 19234, 400x400 window @4b, systems 0..79
+
+== system_0000_planet_03 type=ICE surface=SOLID_ICE ==
+  relief400: land=7212/10201 sea=-11 hMin=-10 hP10=-9 hP50=-4 hP90=11 hMax=52 P90P10=20 slopeMean=0.058 slopeP50=0.042 slopeP90=0.125 grad4=0.206 steepPairs=16.4% flat(<0.20)=99.1% flat(<0.10)=82.0% cliff(>=0.24)=0.0%
+  surface400: iceFamily=100.0% snow=43.8% snowLayer=16.8% powder=8.7% ice=10.6% packed=10.6% blue=9.4% rock=0.0% distinct=6
+  local400: patches16=421 mono16=33.5% patches32=97 distinct32Mean=3.35 distinct32Min=1 entropy32Mean=1.17 bits powderPatches=43.3%
+
+== system_0000_planet_04 type=ICE surface=SOLID_ICE ==
+  relief400: land=10201/10201 sea=-9 hMin=64 hP10=77 hP50=99 hP90=141 hMax=189 P90P10=64 slopeMean=0.085 slopeP50=0.063 slopeP90=0.167 grad4=0.308 steepPairs=28.9% flat(<0.20)=95.3% flat(<0.10)=66.7% cliff(>=0.24)=1.2%
+  surface400: iceFamily=100.0% snow=29.0% snowLayer=23.4% powder=3.3% ice=14.0% packed=17.5% blue=12.6% rock=0.0% distinct=7
+  local400: patches16=625 mono16=29.1% patches32=144 distinct32Mean=3.50 distinct32Min=1 entropy32Mean=1.27 bits powderPatches=18.8%
+
+== system_0001_planet_02 type=ICE surface=SOLID_ICE ==
+  relief400: land=10201/10201 sea=-82 hMin=-66 hP10=-49 hP50=-36 hP90=-13 hMax=-4 P90P10=36 slopeMean=0.060 slopeP50=0.063 slopeP90=0.104 grad4=0.211 steepPairs=16.7% flat(<0.20)=99.3% flat(<0.10)=85.7% cliff(>=0.24)=0.1%
+  surface400: iceFamily=100.0% snow=30.6% snowLayer=15.4% powder=3.8% ice=17.5% packed=18.3% blue=14.4% rock=0.0% distinct=6
+  local400: patches16=625 mono16=19.8% patches32=144 distinct32Mean=3.56 distinct32Min=1 entropy32Mean=1.39 bits powderPatches=19.4%
+
+
+Audited iced worlds: 3

@@ -41,13 +41,23 @@ class Act2SemanticContractTest {
     void calciteCanNeverBeTheBlanketOfForestBarrenRockyVolcanicOrIce() {
         MaterialSemanticFamily calcite = MaterialSemantics.familyOf(spec("van.calcite"));
         for (PlanetSurface surface : new PlanetSurface[]{
-                PlanetSurface.SOLID_FOREST, PlanetSurface.SOLID_BARREN, PlanetSurface.SOLID_ROCKY,
+                PlanetSurface.SOLID_FOREST, PlanetSurface.SOLID_ROCKY,
                 PlanetSurface.SOLID_VOLCANIC, PlanetSurface.SOLID_ICE}) {
             assertFalse(MaterialSemantics.mayLeadSurface(calcite, surface),
                     "calcite must not be the blanket of " + surface);
             assertFalse(MaterialSemantics.mayLead(calcite, MaterialRole.CRATER, surface),
                     "calcite must not be the crater rock of " + surface);
         }
+        // R2 BARREN BADLANDS: Barren now leads with SEDIMENTARY_ROCK (terracotta / sandstone), so
+        // the calcite ban is enforced at the MATERIAL level (coherentForSurface by id) instead of
+        // by family; the crater role still refuses the SEDIMENTARY_ROCK family outright.
+        assertFalse(MaterialRules.coherentForSurface(spec("van.calcite"),
+                MaterialRole.PRIMARY_SURFACE, PlanetSurface.SOLID_BARREN),
+                "calcite must not be the blanket of SOLID_BARREN");
+        assertTrue(MaterialRules.coherentForSurface(spec("van.terracotta"),
+                MaterialRole.PRIMARY_SURFACE, PlanetSurface.SOLID_BARREN));
+        assertFalse(MaterialSemantics.mayLead(calcite, MaterialRole.CRATER,
+                PlanetSurface.SOLID_BARREN));
         // A desert badland bench is exactly where a cemented bed belongs.
         assertTrue(MaterialSemantics.mayLeadSurface(calcite, PlanetSurface.SOLID_DESERT));
     }
@@ -66,16 +76,23 @@ class Act2SemanticContractTest {
     }
 
     @Test
-    void aBarrenWorldHasNoLifeNoErgAndNoSand() {
+    void aBarrenWorldHasNoLifeAndIsBadlandsNotStone() {
+        // R2 BARREN BADLANDS REWORK: the reference asks for a vegetation-free badlands (cracked
+        // clay, scree/gravel, sand dunes, terracotta beds) - so ORGANIC still never leads, while
+        // SAND / RED_DUST / SEDIMENTARY_ROCK / SEDIMENT / MARINE_DEPOSIT do, and plain ROCK /
+        // DARK_ROCK (grey stone, astral basalt) no longer lead the surface.
         assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.ORGANIC,
                 PlanetSurface.SOLID_BARREN));
-        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.SAND,
+        assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.SAND,
                 PlanetSurface.SOLID_BARREN));
-        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.RED_DUST,
+        assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.RED_DUST,
                 PlanetSurface.SOLID_BARREN));
-        assertFalse(MaterialSemantics.canHostErg(PlanetSurface.SOLID_BARREN));
-        // Grey regolith is the language.
-        assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.ROCK,
+        assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.SEDIMENTARY_ROCK,
+                PlanetSurface.SOLID_BARREN));
+        assertTrue(MaterialSemantics.canHostErg(PlanetSurface.SOLID_BARREN));
+        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.ROCK,
+                PlanetSurface.SOLID_BARREN));
+        assertFalse(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.DARK_ROCK,
                 PlanetSurface.SOLID_BARREN));
         assertTrue(MaterialSemantics.mayLeadSurface(MaterialSemanticFamily.SEDIMENT,
                 PlanetSurface.SOLID_BARREN));

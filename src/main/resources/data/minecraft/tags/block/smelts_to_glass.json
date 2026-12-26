@@ -1,0 +1,9 @@
+﻿{
+    "replace":  false,
+    "values":  [
+                   "unlimitedspace:pale_sand",
+                   "unlimitedspace:amber_sand",
+                   "unlimitedspace:rust_sand",
+                   "unlimitedspace:dark_sand"
+               ]
+}

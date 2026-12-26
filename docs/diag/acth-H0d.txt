@@ -2,12 +2,12 @@
 SATURATED threshold = 0.999
 
 == world=rocky-2  seed=0x3902ef
-   low=0.5488  high=0.5097  min=0.5097
+   low=0.0000  high=0.7500  min=0.0000
    saturated (low >= 0.999)? false
-   headroom left in the LOW half = 0.4512
-   OUTSIDE family LOW  = van.sand[SAND] 27.7%, van.dirt[ORGANIC] 17.4%
-   OUTSIDE family HIGH = van.dirt[ORGANIC] 27.5%, van.sand[SAND] 21.6%
-   materials OUTSIDE the family that GROW toward the high half: van.dirt[ORGANIC] 17.43%->27.48% (+10.05 pp)
+   headroom left in the LOW half = 1.0000
+   OUTSIDE family LOW  = 
+   OUTSIDE family HIGH = van.sand[SAND] 25.0%, van.dirt[ORGANIC] 0.0%
+   materials OUTSIDE the family that GROW toward the high half: none
 
 == world=rocky-3  seed=0x3921de
    low=1.0000  high=1.0000  min=1.0000

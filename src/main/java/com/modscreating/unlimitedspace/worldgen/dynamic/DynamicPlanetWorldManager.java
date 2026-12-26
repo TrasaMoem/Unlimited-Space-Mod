@@ -143,6 +143,18 @@ public final class DynamicPlanetWorldManager {
         }
         try {
             Planet planet = planetOf(server, planetId);
+            // WORLDGEN V3.1: a gas giant has NO solid surface, so there is nothing to land on
+            // and nothing to measure. Landing on a gas giant is disabled: never create a gas
+            // giant "surface" world at all (the orbit world from ensurePlanetOrbit is the only
+            // playable world for a gas giant). This is the structural gate behind the
+            // AdminNav/WorldWatchdog/Materializer refusals and must stay BEFORE any generator
+            // creation, level loading or surface registration.
+            if (planet.properties().surface()
+                    == com.modscreating.unlimitedspace.core.planets.PlanetSurface.GASEOUS) {
+                LOGGER.info("[unlimitedspace][V3.1] gas giant has no solid surface: refusing to "
+                        + "create a landing world planet={}", planetId);
+                return Optional.empty();
+            }
             ChunkGenerator generator = buildSurfaceGenerator(server, planetId);
             DimensionType dimType = cloneSpecType(server, SHARED_SURFACE_DIM_TYPE, "PLANET_SURFACE");
             if (generator == null || dimType == null) {
@@ -151,17 +163,6 @@ public final class DynamicPlanetWorldManager {
             ServerLevel level = loadDynamic(server, rl, generator, dimType, planetId, "planet surface");
             if (level == null) {
                 return Optional.empty();
-            }
-            // WORLDGEN V3.1: a gas giant has NO solid surface, so there is nothing to land on
-            // and nothing to measure. The arrival altitude is the orbit one and no
-            // terrain-dependent surface sampling happens at all.
-            if (planet.properties().surface()
-                    == com.modscreating.unlimitedspace.core.planets.PlanetSurface.GASEOUS) {
-                LOGGER.info("[unlimitedspace][V3.1] gas giant has no solid surface: orbit arrival, "
-                        + "no surface measurement planet={}", planetId);
-                putTravelEntry(rl, CS_ORBIT_ARRIVAL_HEIGHT, CS_ORBIT_GRAVITY,
-                        PlanetWorldBinding.location(planetId, WorldKind.ORBIT).toString());
-                return registerOrbit(rl, level, PlanetWorldBinding.location(planetId, WorldKind.ORBIT).toString());
             }
                         double gravityMs = Gravity.toMetersPerSecondSq(
                     Gravity.playableEarthG(planet.properties().gravity()));
@@ -191,7 +192,14 @@ public final class DynamicPlanetWorldManager {
             if (level == null) {
                 return Optional.empty();
             }
-            return registerOrbit(rl, level, PlanetWorldBinding.location(planetId, WorldKind.SURFACE).toString());
+            // A gas giant has no surface world to fall to, so its orbit's orbitedBody is the
+            // real, always-loaded overworld (mirrors the CS metadata built by
+            // ProceduralRocketAccessibleDimensionFactory.planetOrbit for gaseous planets).
+            Planet planet = planetOf(server, planetId);
+            String orbitedBody = planet.properties().isGasGiant()
+                    ? "minecraft:overworld"
+                    : PlanetWorldBinding.location(planetId, WorldKind.SURFACE).toString();
+            return registerOrbit(rl, level, orbitedBody);
         } catch (Throwable t) {
             LOGGER.error("[unlimitedspace][RDS4.4] ensurePlanetOrbit threw rl={} planet={}: {}", rl, planetId, t.toString());
             return Optional.empty();

@@ -16,6 +16,7 @@ import com.modscreating.unlimitedspace.core.stars.StarSystemId;
 import com.modscreating.unlimitedspace.cs.ProceduralCsRuntime;
 import com.modscreating.unlimitedspace.worldgen.asteroid.AsteroidWorldBinding;
 import com.modscreating.unlimitedspace.worldgen.planet.MoonWorldBinding;
+import com.modscreating.unlimitedspace.worldgen.planet.PlanetCensus;
 import com.modscreating.unlimitedspace.worldgen.planet.PlanetWorldBinding;
 import com.modscreating.unlimitedspace.worldgen.star.StarWorldBinding;
 import com.rae.creatingspace.content.planets.CSDimensionUtil;
@@ -39,6 +40,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,6 +51,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.text.DecimalFormat;
+import java.util.Locale;
 
 /**
  * Server-side debug commands for inspecting the procedural galaxy. They only read
@@ -106,7 +109,55 @@ public final class GalaxyCommands {
                 .then(Commands.literal("costroute")
                         .then(Commands.argument("route", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                 .executes(ctx -> runCostRoute(ctx.getSource(),
-                                        com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "route"))))));
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "route")))))
+                // PROG RUN 4: the IN-GAME census - the only measurement that reads the blocks the
+                // player actually sees. See PlanetCensus for why column-level replay cannot answer
+                // "is there water / ore / lava in this world".
+                .then(Commands.literal("census")
+                        .executes(ctx -> runCensus(ctx.getSource(), 96, 2))
+                        .then(Commands.argument("radius", IntegerArgumentType.integer(4, 256))
+                                .executes(ctx -> runCensus(ctx.getSource(),
+                                        IntegerArgumentType.getInteger(ctx, "radius"), 2))
+                                .then(Commands.argument("step", IntegerArgumentType.integer(1, 32))
+                                        .executes(ctx -> runCensus(ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "radius"),
+                                                IntegerArgumentType.getInteger(ctx, "step")))))));
+    }
+
+    /**
+     * {@code /unlimitedspace census [radius] [step]} - measure the REAL blocks of the current
+     * dimension around the command source. Read-only; never writes a block.
+     */
+    private static int runCensus(CommandSourceStack src, int radius, int step) {
+        ServerLevel level = src.getLevel();
+        BlockPos at = BlockPos.containing(src.getPosition());
+        long t0 = System.currentTimeMillis();
+        PlanetCensus.Result r = PlanetCensus.measure(level, at, radius, step);
+        long ms = System.currentTimeMillis() - t0;
+        send(src, "CENSUS " + level.dimension().location() + " @ " + at.getX() + "," + at.getZ()
+                + " r=" + r.radius() + " step=" + r.step() + " columns=" + r.columns()
+                + " (" + ms + " ms)");
+        send(src, "CENSUS sea=" + r.seaLevel() + " groundY=" + r.minGroundY() + ".." + r.maxGroundY()
+                + " waterColumns=" + r.waterColumns() + " (" + r.shareFluid("minecraft:water") + ")"
+                + " lavaColumns=" + r.lavaColumns()
+                + " lavaInColumn=" + r.lavaInColumnColumns()
+                + " oreInTop" + PlanetCensus.ORE_SURFACE_BAND + "=" + r.oreSurfaceColumns());
+        send(src, "CENSUS zones=" + r.zones() + " zones/km2="
+                + String.format(Locale.ROOT, "%.1f", r.zonesPerKm2())
+                + " waterDepth[" + PlanetCensus.depthSummary(r.depths()) + "]");
+        for (String line : r.groundLines()) {
+            send(src, "CENSUS ground " + line);
+        }
+        if (!r.oreBlocks().isEmpty()) {
+            send(src, "CENSUS ORE BLOCKS: " + r.oreBlocks());
+            for (String s : r.oreSamples()) {
+                send(src, "CENSUS ore sample " + s);
+            }
+        } else {
+            send(src, "CENSUS ORE BLOCKS: none in the top " + PlanetCensus.ORE_SURFACE_BAND
+                    + " blocks of any sampled column");
+        }
+        return 1;
     }
 
     private static Galaxy galaxyFor(CommandSourceStack src) {
@@ -248,6 +299,10 @@ public final class GalaxyCommands {
                     : "Destination ready: system " + system + ", object " + object + ", destination " + destination
                             + ". Launch your rocket.");
             return 1;
+        }
+        if (nav.status() == NavStatus.GAS_GIANT_SURFACE) {
+            send(src, nav.message());
+            return 0;
         }
         send(src, "Error: " + nav.message());
         return 0;

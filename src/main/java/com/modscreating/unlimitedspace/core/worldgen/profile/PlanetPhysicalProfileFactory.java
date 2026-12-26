@@ -51,6 +51,14 @@ public final class PlanetPhysicalProfileFactory {
         // --- deterministic geological fine structure, correlated with the primary constraints ---
         double volcanic = clamp01(0.72 * tectonic + 0.28 * draw(planetSeed, "volcanic"));
         double geothermal = clamp01(0.55 * volcanic + 0.30 * tectonic + 0.15 * draw(planetSeed, "geothermal"));
+        // R2: a VOLCANIC archetype is volcanically driven by identity (like R1's CRYSTAL forcing).
+        // FluidFamily.select needs isHotWorld() && isVolcanicallyDriven() to resolve MOLTEN; without
+        // the floor a lower-tectonic volcanic world could fall below 0.55 and get a water/brine
+        // sea instead of the magma sea its type promises.
+        if (p.type() == com.modscreating.unlimitedspace.core.planets.PlanetType.VOLCANIC) {
+            volcanic = Math.max(volcanic, 0.72);
+            geothermal = Math.max(geothermal, 0.62);
+        }
 
         // Hot volcanic worlds concentrate metal; cold ancient worlds concentrate crystals.
         double metallicity = clamp01(0.40 * volcanic + 0.35 * draw(planetSeed, "metallicity")
@@ -76,6 +84,13 @@ public final class PlanetPhysicalProfileFactory {
                         + 0.30 * (1.0 - erosion) * (0.30 + 0.70 * crystalColdFactor)
                         + 0.20 * crystalStability * (0.25 + 0.75 * crystalColdFactor)
                         + 0.15 * draw(planetSeed, "crystal"));
+        // R1: a CRYSTAL archetype is a crystalline world by identity, not by climate chance.
+        // It carries SOLID_ROCKY as its substrate class but is guaranteed a crystal abundance in
+        // [0.72, 0.92], well above the 0.60 promotion threshold of PlanetSurfaceMode and the
+        // 0.30 crystal-admissibility gate, so every crystal-dependent producer is reachable.
+        if (p.type() == com.modscreating.unlimitedspace.core.planets.PlanetType.CRYSTAL) {
+            crystal = Math.max(crystal, 0.72 + 0.20 * draw(planetSeed, "crystal"));
+        }
 
         double relativeAge = clamp01(draw(planetSeed, "age"));
         // Older worlds have been weathered longer, younger worlds are fresh and cratered.

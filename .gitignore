@@ -51,3 +51,9 @@ repo/
 
 # visual screenshot session (dev client, own game dir)
 run_visual/
+
+### Dev-only helpers and heavy visual dumps (not part of the mod) ###
+devmods/
+docs/visual/shots/it4/
+docs/visual/shots/it5/
+_play_utf8.txt

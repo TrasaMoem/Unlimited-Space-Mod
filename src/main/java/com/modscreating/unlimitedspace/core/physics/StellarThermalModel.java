@@ -259,6 +259,8 @@ public final class StellarThermalModel {
             case BARREN -> 0.15;
             case DESERT -> 0.32;
             case VOLCANIC -> 0.08;
+            // R1: a glassy crystal crust is a high-albedo surface.
+            case CRYSTAL -> 0.30;
             case GAS_GIANT -> 0.35;
         };
     }
@@ -305,13 +307,13 @@ public final class StellarThermalModel {
         double t = clamp(temperatureK, T_MIN, T_MAX);
         if (t < 170.0) return new PlanetType[]{PlanetType.ICE};
         if (t < 230.0) return new PlanetType[]{PlanetType.ICE, PlanetType.BARREN, PlanetType.ROCKY};
-        if (t < 275.0) return new PlanetType[]{PlanetType.ROCKY, PlanetType.OCEAN, PlanetType.BARREN};
+        if (t < 275.0) return new PlanetType[]{PlanetType.ROCKY, PlanetType.OCEAN, PlanetType.BARREN, PlanetType.CRYSTAL};
         // 275..277 K is the mixed ice/water band: still not a forest.
         if (t < com.modscreating.unlimitedspace.core.worldgen.fluids.WaterPhaseModel.MIXED_TOP_K) {
-            return new PlanetType[]{PlanetType.ROCKY, PlanetType.OCEAN, PlanetType.BARREN};
+            return new PlanetType[]{PlanetType.ROCKY, PlanetType.OCEAN, PlanetType.BARREN, PlanetType.CRYSTAL};
         }
-        if (t < 315.0) return new PlanetType[]{PlanetType.ROCKY, PlanetType.FOREST, PlanetType.OCEAN, PlanetType.DESERT};
-        if (t < 365.0) return new PlanetType[]{PlanetType.DESERT, PlanetType.ROCKY, PlanetType.BARREN};
+        if (t < 315.0) return new PlanetType[]{PlanetType.ROCKY, PlanetType.FOREST, PlanetType.OCEAN, PlanetType.DESERT, PlanetType.CRYSTAL};
+        if (t < 365.0) return new PlanetType[]{PlanetType.DESERT, PlanetType.ROCKY, PlanetType.BARREN, PlanetType.CRYSTAL};
         if (t < 430.0) return new PlanetType[]{PlanetType.BARREN, PlanetType.DESERT, PlanetType.VOLCANIC};
         return new PlanetType[]{PlanetType.VOLCANIC, PlanetType.BARREN};
     }

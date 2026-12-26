@@ -55,7 +55,7 @@ final class CustomMaterials {
             MaterialFamily.ROCK_FROZEN, "unlimitedspace:froststone")
             .tags(MaterialTag.COLD, MaterialTag.CRYOGENIC, MaterialTag.COHESIVE,
                     MaterialTag.SURFACE_FORMING, MaterialTag.SUBSURFACE_FORMING)
-            .rarity(0.25).temperature(0.0, 0.30).humidity(0.0, 1.0)
+            .rarity(0.25).temperature(0.0, VanillaMaterials.FROZEN_CEILING).humidity(0.0, 1.0)
             .roles(PRIMARY_SURFACE, SECONDARY_SURFACE, MOUNTAIN, CAVE)
             .visualRole(MaterialVisualRole.FROZEN).build();
 
@@ -89,7 +89,9 @@ final class CustomMaterials {
                     MaterialTag.SUBSURFACE_FORMING, MaterialTag.ACCENT)
             .rarity(0.55).temperature(0.0, 0.90).humidity(0.0, 1.0)
             .requiresCrystals()
-            .roles(SECONDARY_SURFACE, ACCENT, CRYSTAL, CAVE)
+            // R1: prismstone is the cyan/blue crystal of a CRYSTAL world, so it must be able to
+            // lead the blanket and build the glassy ridges, not only sit in an accent slot.
+            .roles(PRIMARY_SURFACE, SECONDARY_SURFACE, MOUNTAIN, ACCENT, CRYSTAL, CAVE)
             .visualRole(MaterialVisualRole.CRYSTALLINE).build();
 
     static final MaterialSpec SULFURSTONE = MaterialCatalog.spec("us.sulfurstone",
@@ -105,7 +107,22 @@ final class CustomMaterials {
             .roles(SECONDARY_SURFACE, GEOTHERMAL, ACCENT, CRATER)
             .visualRole(MaterialVisualRole.CHEMICAL).build();
 
+    /**
+     * R2 BARREN BADLANDS: cracked clay flats. Vanilla has no cracked-clay block, so this spec
+     * reuses {@code minecraft:clay} as a DRY cohesive sedimentary bed (no water requirement, low
+     * humidity window) for the dried mud-crack flats of a barren badlands world. Its own spec id
+     * keeps it separate from the wet river-bed {@code van.clay} (MARINE_DEPOSIT, humidity 0.35+).
+     */
+    static final MaterialSpec CRACKED_CLAY = MaterialCatalog.spec("us.cracked_clay",
+            MaterialFamily.ROCK_SEDIMENTARY, "minecraft:clay")
+            .tags(MaterialTag.DRY, MaterialTag.SEDIMENTARY, MaterialTag.LAYERED,
+                    MaterialTag.COHESIVE, MaterialTag.SILICEOUS)
+            .rarity(0.30).temperature(0.20, 0.95).humidity(0.0, 0.55)
+            .roles(PRIMARY_SURFACE, SECONDARY_SURFACE, DEEP_STONE, MOUNTAIN, SEDIMENT, SOIL)
+            .visualRole(MaterialVisualRole.GRANULAR).build();
+
     /** The custom rock/soil set in stable catalogue order. */
     static final List<MaterialSpec> ROCK_SET = List.of(
-            ASTRAL_BASALT, EMBER_BASALT, FROSTSTONE, RUSTROCK, CINDERSTONE, PRISMSTONE, SULFURSTONE);
+            ASTRAL_BASALT, EMBER_BASALT, FROSTSTONE, RUSTROCK, CINDERSTONE, PRISMSTONE, SULFURSTONE,
+            CRACKED_CLAY);
 }

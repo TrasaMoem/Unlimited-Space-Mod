@@ -113,21 +113,41 @@ class ProvinceCoherenceTest {
      */
     @Test
     void spireEligibilityIsAContinuousGeologyDrivenIntensity() {
-        double minSeen = Double.MAX_VALUE;
-        double maxSeen = -Double.MAX_VALUE;
-        for (int x = -1200; x <= 1200; x += 37) {
-            for (int z = -1200; z <= 1200; z += 41) {
-                GeologicalProvinceContext ctx = contextAt(WORLD_SEED, 0, 0, x, z, 0.5);
-                double intensity = ctx.crystalIntensity();
-                assertTrue(intensity >= 0.0 && intensity <= 1.0 + 1.0e-9,
-                        "crystal intensity must be normalised at " + x + "," + z);
-                assertTrue(intensity >= ctx.share(GeologicalProvince.CRYSTAL) - 1.0e-9,
-                        "crystal intensity must include the crystal share");
-                minSeen = Math.min(minSeen, intensity);
-                maxSeen = Math.max(maxSeen, intensity);
+        // R1: the first planet of a seed can now be a full CRYSTAL world (PlanetType.CRYSTAL),
+        // where the crystal intensity is legitimately 1.0 everywhere and cannot vary. The
+        // invariant is therefore checked over a small set of planets: every scanned planet must
+        // satisfy the normalisation / share invariants, and at least one non-crystal planet must
+        // show a genuinely varying intensity.
+        boolean anyVariation = false;
+        int scanned = 0;
+        for (int system = 0; system <= 3 && !anyVariation; system++) {
+            for (int orbit = 0; orbit <= 1 && !anyVariation; orbit++) {
+                double minSeen = Double.MAX_VALUE;
+                double maxSeen = -Double.MAX_VALUE;
+                try {
+                    for (int x = -1200; x <= 1200; x += 37) {
+                        for (int z = -1200; z <= 1200; z += 41) {
+                            GeologicalProvinceContext ctx = contextAt(WORLD_SEED, system, orbit, x, z, 0.5);
+                            double intensity = ctx.crystalIntensity();
+                            assertTrue(intensity >= 0.0 && intensity <= 1.0 + 1.0e-9,
+                                    "crystal intensity must be normalised at " + x + "," + z);
+                            assertTrue(intensity >= ctx.share(GeologicalProvince.CRYSTAL) - 1.0e-9,
+                                    "crystal intensity must include the crystal share");
+                            minSeen = Math.min(minSeen, intensity);
+                            maxSeen = Math.max(maxSeen, intensity);
+                        }
+                    }
+                } catch (RuntimeException noSuchPlanet) {
+                    continue; // this system/orbit has no planet for the seed
+                }
+                scanned++;
+                if (maxSeen > minSeen) {
+                    anyVariation = true;
+                }
             }
         }
-        assertTrue(maxSeen > minSeen,
+        assertTrue(scanned > 0, "no planet was scanned");
+        assertTrue(anyVariation,
                 "the crystal intensity must actually vary across a scan, otherwise the "
                         + "geology is not reaching the feature layer");
     }

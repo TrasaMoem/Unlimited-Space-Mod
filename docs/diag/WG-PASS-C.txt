@@ -1,0 +1,208 @@
+WG PASS B AUDIT — seed 19234, systems 0..79
+
+== system_0000_planet_01 type=ROCKY surface=SOLID_ROCKY ==
+  params: temp=0.469 hum=0.305 waterCov=0.068 waterAbund=0.127 base=73.1 amp=40.0 sea=39.0 hasWater=true theme=TEMPERATE_THEME[stone]
+  fluids: phase=NONE family=NONE ocean=NO_SURFACE_LIQUID canHold=false
+  palette: surf=us.astral_basalt sec=us.astral_basalt sed=us.red_dust mtn=van.light_gray_terracotta deep=van.stone
+  terrain: H p10=0 p50=32 p90=66 min=-54 max=137 P90P10=66 std=26.4 meanSlope=0.117 cliffEdge=67.3%
+  water: belowSea=59.6% land=40.4%
+  ice: flatIce=0.0% ruggedCells=100.0% frozenFam=0.0% rockOutcrop=4.0% blueIce=0.0% sandFam=1.4%
+  biomes: vanilla_sand_dunes 49.7% vanilla_sand_plain 49.2% rocky_highland 1.1% 
+  landforms: NONE 70.2% VALLEY 22.8% CANYON 3.6% GULLY 3.4% 
+  roles: PRIMARY_SURFACE 96.3% MOUNTAIN 2.2% GEOTHERMAL 1.4% 
+  families: SEDIMENTARY_ROCK 88.0% VOLCANIC_ASH 5.4% VOLCANIC_DARK 3.3% RED_DUST 1.4% MINERAL_ROCK 1.2% ROCK 0.7% DARK_ROCK 0.0% 
+  blocks: van.yellow_terracotta 25.2% van.sandstone 18.5% van.brown_terracotta 14.5% van.red_terracotta 12.5% van.orange_terracotta 9.3% van.light_gray_terracotta 7.4% van.tuff 5.4% van.basalt 3.1% us.rustrock 1.2% us.rust_sand 0.8% van.andesite 0.7% van.red_sand 0.6% van.white_terracotta 0.3% van.terracotta 0.2% us.astral_basalt 0.2% van.deepslate 0.0% 
+  ROCKY provinces: rust/red=39.0% ochre=51.6% grey-brown=6.1% basalt=3.2% distinctBlocks=17 plainStone=0.0%
+  ROCKY features(1600x1600 step16): boulders=0.13% basaltPatch=0.88%
+
+== system_0000_planet_02 type=ROCKY surface=SOLID_ROCKY ==
+  params: temp=0.381 hum=0.157 waterCov=0.381 waterAbund=0.325 base=64.9 amp=40.0 sea=55.0 hasWater=true theme=ALIEN_CRYSTAL_THEME[crystalline]
+  fluids: phase=SOLID family=NONE ocean=NO_SURFACE_LIQUID canHold=false
+  palette: surf=van.yellow_terracotta sec=van.yellow_terracotta sed=van.yellow_terracotta mtn=us.astral_basalt deep=us.astral_basalt
+  terrain: H p10=-29 p50=27 p90=132 min=-46 max=258 P90P10=161 std=60.4 meanSlope=0.133 cliffEdge=70.0%
+  water: belowSea=66.3% land=33.7%
+  ice: flatIce=0.0% ruggedCells=99.8% frozenFam=0.0% rockOutcrop=25.3% blueIce=0.0% sandFam=0.0%
+  biomes: crystal_field 68.6% tundra 18.2% rocky_highland 12.9% alpine_snow 0.2% ice_sheet 0.1% 
+  landforms: CRYSTAL_RIDGE 64.0% NONE 15.3% MOUNTAIN 11.3% VALLEY 5.8% GULLY 2.0% CANYON 1.6% 
+  roles: MOUNTAIN 56.7% PRIMARY_SURFACE 42.5% GEOTHERMAL 0.8% 
+  families: SEDIMENTARY_ROCK 74.5% ROCK 16.6% DARK_ROCK 4.6% VOLCANIC_DARK 4.1% VOLCANIC_ASH 0.2% 
+  blocks: van.sandstone 21.4% van.andesite 15.5% van.yellow_terracotta 10.6% van.light_gray_terracotta 9.9% van.orange_terracotta 6.8% van.brown_terracotta 6.1% van.red_terracotta 6.0% van.terracotta 5.7% van.white_terracotta 4.9% van.deepslate 4.6% us.astral_basalt 4.1% us.cracked_clay 2.3% van.stone 1.1% van.calcite 1.1% van.tuff 0.2% 
+  ROCKY provinces: rust/red=18.8% ochre=52.4% grey-brown=24.7% basalt=4.1% distinctBlocks=15 plainStone=1.1%
+  ROCKY features(1600x1600 step16): boulders=0.11% basaltPatch=0.98%
+
+== system_0000_planet_03 type=ICE surface=SOLID_ICE ==
+  params: temp=0.320 hum=0.227 waterCov=0.733 waterAbund=0.607 base=43.3 amp=28.0 sea=-11.0 hasWater=true theme=ICE_THEME[frozen]
+  fluids: phase=SOLID family=CRYOGENIC ocean=LARGE_OCEANS canHold=true
+  palette: surf=us.frost_soil sec=us.frost_soil sed=van.gravel mtn=us.froststone deep=us.frost_soil
+  terrain: H p10=-7 p50=28 p90=104 min=-46 max=203 P90P10=111 std=43.2 meanSlope=0.095 cliffEdge=55.1%
+  water: belowSea=7.1% land=92.9%
+  ice: flatIce=0.0% ruggedCells=97.7% frozenFam=99.8% rockOutcrop=0.2% blueIce=11.0% sandFam=0.0%
+  biomes: tundra 27.6% rocky_highland 27.0% vanilla_sand_dunes 22.0% vanilla_sand_plain 21.4% ice_sheet 1.9% alpine_snow 0.0% 
+  landforms: CRYSTAL_RIDGE 58.7% NONE 20.9% MOUNTAIN 13.8% VALLEY 5.1% CANYON 1.2% GULLY 0.3% 
+  roles: PRIMARY_SURFACE 99.2% GEOTHERMAL 0.4% MOUNTAIN 0.4% 
+  families: FROZEN_SNOW 67.7% FROZEN_ICE 31.5% FROZEN_ROCK 0.6% DARK_ROCK 0.2% 
+  blocks: van.snow 38.1% van.snow_layer 26.4% van.blue_ice 11.0% van.packed_ice 10.6% van.ice 9.8% van.powder_snow 3.3% us.cryoclast 0.4% us.froststone 0.2% van.deepslate 0.2% 
+
+== system_0000_planet_04 type=ICE surface=SOLID_ICE ==
+  params: temp=0.287 hum=0.325 waterCov=0.329 waterAbund=0.328 base=78.0 amp=28.0 sea=-9.0 hasWater=true theme=ICE_THEME[frozen]
+  fluids: phase=SOLID family=CRYOGENIC ocean=MOSTLY_DRY canHold=true
+  palette: surf=us.frost_soil sec=us.frost_soil sed=van.snow mtn=us.froststone deep=us.frost_soil
+  terrain: H p10=1 p50=77 p90=170 min=-37 max=296 P90P10=169 std=64.8 meanSlope=0.110 cliffEdge=67.6%
+  water: belowSea=6.9% land=93.1%
+  ice: flatIce=0.0% ruggedCells=100.0% frozenFam=99.9% rockOutcrop=0.1% blueIce=11.7% sandFam=0.0%
+  biomes: tundra 70.6% alpine_snow 21.5% rocky_highland 7.6% ice_sheet 0.3% 
+  landforms: CRYSTAL_RIDGE 62.5% VALLEY 16.2% MOUNTAIN 10.3% NONE 6.7% GULLY 3.3% CANYON 0.9% 
+  roles: PRIMARY_SURFACE 99.5% GEOTHERMAL 0.2% MOUNTAIN 0.2% 
+  families: FROZEN_SNOW 66.8% FROZEN_ICE 32.8% FROZEN_ROCK 0.4% DARK_ROCK 0.1% 
+  blocks: van.snow 38.6% van.snow_layer 25.0% van.blue_ice 11.7% van.packed_ice 11.4% van.ice 9.6% van.powder_snow 3.2% us.froststone 0.3% us.cryoclast 0.2% van.deepslate 0.1% 
+
+== system_0001_planet_02 type=ICE surface=SOLID_ICE ==
+  params: temp=0.361 hum=0.258 waterCov=0.782 waterAbund=0.651 base=42.1 amp=33.6 sea=-82.0 hasWater=true theme=ICE_THEME[frozen]
+  fluids: phase=SOLID family=CRYOGENIC ocean=LARGE_OCEANS canHold=true
+  palette: surf=us.froststone sec=us.froststone sed=van.gravel mtn=us.froststone deep=van.deepslate
+  terrain: H p10=-77 p50=-31 p90=14 min=-95 max=104 P90P10=91 std=34.0 meanSlope=0.105 cliffEdge=62.8%
+  water: belowSea=6.4% land=93.6%
+  ice: flatIce=0.0% ruggedCells=100.0% frozenFam=99.8% rockOutcrop=0.2% blueIce=11.1% sandFam=0.0%
+  biomes: tundra 99.7% ice_sheet 0.3% alpine_snow 0.0% 
+  landforms: CRYSTAL_RIDGE 52.1% NONE 20.9% VALLEY 15.1% GULLY 10.4% CANYON 1.5% 
+  roles: PRIMARY_SURFACE 98.6% MOUNTAIN 0.9% GEOTHERMAL 0.5% 
+  families: FROZEN_SNOW 66.8% FROZEN_ICE 31.8% FROZEN_ROCK 1.2% DARK_ROCK 0.2% 
+  blocks: van.snow 38.2% van.snow_layer 25.8% van.blue_ice 11.1% van.packed_ice 10.8% van.ice 9.9% van.powder_snow 2.8% us.cryoclast 0.7% us.froststone 0.5% van.deepslate 0.2% 
+
+== system_0002_planet_00 type=ROCKY surface=SOLID_ROCKY ==
+  params: temp=0.477 hum=0.329 waterCov=0.045 waterAbund=0.116 base=75.4 amp=40.0 sea=39.0 hasWater=true theme=TEMPERATE_THEME[stone]
+  fluids: phase=NONE family=NONE ocean=NO_SURFACE_LIQUID canHold=false
+  palette: surf=van.andesite sec=van.brown_terracotta sed=van.sandstone mtn=van.stone deep=van.terracotta
+  terrain: H p10=14 p50=43 p90=80 min=-29 max=227 P90P10=66 std=28.5 meanSlope=0.110 cliffEdge=64.0%
+  water: belowSea=41.9% land=58.1%
+  ice: flatIce=0.0% ruggedCells=99.8% frozenFam=0.0% rockOutcrop=13.9% blueIce=0.0% sandFam=0.0%
+  biomes: vanilla_sand_dunes 48.1% vanilla_sand_plain 46.5% rocky_highland 5.4% 
+  landforms: NONE 55.3% GULLY 21.3% VALLEY 11.0% MOUNTAIN 8.5% CANYON 3.9% 
+  roles: PRIMARY_SURFACE 97.9% MOUNTAIN 1.9% GEOTHERMAL 0.2% 
+  families: SEDIMENTARY_ROCK 85.1% VOLCANIC_DARK 13.3% VOLCANIC_ASH 1.1% ROCK 0.6% DARK_ROCK 0.0% 
+  blocks: van.brown_terracotta 25.6% van.yellow_terracotta 18.5% van.sandstone 16.8% van.red_terracotta 12.7% van.basalt 7.6% van.orange_terracotta 5.9% van.light_gray_terracotta 4.3% us.astral_basalt 4.1% van.smooth_basalt 1.6% van.tuff 1.1% us.cracked_clay 0.7% van.andesite 0.6% van.white_terracotta 0.3% van.terracotta 0.3% van.deepslate 0.0% van.stone 0.0% 
+  ROCKY provinces: rust/red=44.1% ochre=41.8% grey-brown=2.4% basalt=11.7% distinctBlocks=16 plainStone=0.0%
+  ROCKY features(1600x1600 step16): boulders=0.09% basaltPatch=1.08%
+
+== system_0010_planet_01 type=DESERT surface=SOLID_DESERT ==
+  params: temp=0.476 hum=0.220 waterCov=0.060 waterAbund=0.100 base=83.6 amp=48.0 sea=41.0 hasWater=true theme=DESERT_THEME[granular]
+  fluids: phase=NONE family=NONE ocean=NO_SURFACE_LIQUID canHold=false
+  palette: surf=van.sand sec=van.sand sed=van.sand mtn=van.sandstone deep=van.sand
+  terrain: H p10=2 p50=27 p90=46 min=-26 max=108 P90P10=44 std=17.3 meanSlope=0.088 cliffEdge=55.8%
+  water: belowSea=81.2% land=18.8%
+  ice: flatIce=0.0% ruggedCells=99.7% frozenFam=0.0% rockOutcrop=0.0% blueIce=0.0% sandFam=99.6%
+  biomes: vanilla_sand_dunes 14.1% amber_dunes 13.1% rust_sand_dunes 11.6% pale_sand_dunes 10.9% dark_sand_dunes 8.2% red_sand_erg 7.6% vanilla_sand_plain 7.6% red_sand_plain 6.1% dark_sand_plain 5.9% pale_sand_plains 5.4% amber_sand_plain 5.2% rust_sand_plain 4.3% 
+  landforms: DUNE 87.1% NONE 5.2% VALLEY 4.2% GULLY 3.0% CANYON 0.5% 
+  roles: SEDIMENT 56.3% PRIMARY_SURFACE 43.5% GEOTHERMAL 0.1% MOUNTAIN 0.0% 
+  families: SAND 70.4% RED_DUST 29.1% SEDIMENTARY_ROCK 0.4% 
+  blocks: van.sand 21.4% us.amber_sand 18.5% us.pale_sand 16.4% us.rust_sand 15.9% us.dark_sand 14.2% van.red_sand 13.3% van.sandstone 0.4% 
+  DESERT fine map (96x96 step 16 = 1536 blocks):
+    blocks: us.dark_sand 24.4% us.amber_sand 21.9% van.sand 17.9% us.pale_sand 17.3% us.rust_sand 15.8% van.red_sand 2.5% van.sandstone 0.3% 
+    biomes: vanilla_sand_dunes 17.4% dark_sand_dunes 13.4% pale_sand_dunes 13.1% amber_sand_plain 11.5% dark_sand_plain 10.9% amber_dunes 10.2% rust_sand_dunes 9.8% rust_sand_plain 5.7% pale_sand_plains 4.0% red_sand_erg 2.7% vanilla_sand_plain 1.0% red_sand_plain 0.2% 
+    shadeBiome vanilla_sand: area=18.4% dune=17.4% plain=1.0% dom=96.6% sandFam=100.0%
+    shadeBiome red_sand: area=2.9% dune=2.7% plain=0.2% dom=81.8% sandFam=100.0%
+    shadeBiome pale_sand: area=17.1% dune=13.1% plain=4.0% dom=99.9% sandFam=100.0%
+    shadeBiome amber_sand: area=21.7% dune=10.2% plain=11.5% dom=99.6% sandFam=100.0%
+    shadeBiome rust_sand: area=15.5% dune=9.8% plain=5.7% dom=100.0% sandFam=100.0%
+    shadeBiome dark_sand: area=24.3% dune=13.4% plain=10.9% dom=99.5% sandFam=100.0%
+    regionStats(4096x4096 step16): vanilla_sand[share=25.4% regions=9 avgAcross=652blk avgArea=474396blk2] red_sand[share=6.7% regions=9 avgAcross=280blk avgArea=125355blk2] pale_sand[share=23.2% regions=9 avgAcross=587blk avgArea=432896blk2] amber_sand[share=20.7% regions=10 avgAcross=557blk avgArea=348083blk2] rust_sand[share=8.3% regions=7 avgAcross=403blk avgArea=197998blk2] dark_sand[share=15.6% regions=12 avgAcross=429blk avgArea=218027blk2]
+    nonSandShare=0.00%
+    flatShare=33.4%
+    quicksandInVanillaBiome(2048x2048 step8): share=4.62% (vanillaCols=14904 on=688 outside=2432)
+    lowReliefCells(local range<=4 over 96blk)=17.4%
+
+== system_0013_planet_01 type=FOREST surface=SOLID_FOREST ==
+  params: temp=0.444 hum=0.794 waterCov=0.485 waterAbund=0.562 base=42.2 amp=26.0 sea=39.0 hasWater=true theme=TEMPERATE_THEME[stone]
+  fluids: phase=LIQUID family=WATER_LIKE ocean=SEAS_AND_LAKES canHold=true
+  palette: surf=van.gravel sec=van.gravel sed=van.gravel mtn=van.deepslate deep=van.deepslate
+  terrain: H p10=14 p50=44 p90=80 min=-3 max=116 P90P10=66 std=24.5 meanSlope=0.033 cliffEdge=27.0%
+  water: belowSea=43.1% land=56.9%
+  ice: flatIce=0.0% ruggedCells=95.5% frozenFam=0.0% rockOutcrop=0.1% blueIce=0.0% sandFam=0.0%
+  biomes: forest 57.8% temperate_lowlands 29.9% steppe 12.3% wetland 0.0% 
+  landforms: NONE 52.3% MOUNTAIN 38.7% VALLEY 6.5% CANYON 1.6% GULLY 0.9% 
+  roles: SOIL 99.8% GEOTHERMAL 0.1% SEDIMENT 0.1% MOUNTAIN 0.0% 
+  families: ORGANIC 99.9% VOLCANIC_DARK 0.1% SEDIMENT 0.0% ROCK 0.0% 
+  blocks: van.grass 57.3% van.podzol 42.6% van.basalt 0.1% van.gravel 0.0% van.dirt 0.0% van.stone 0.0% 
+
+== system_0018_planet_01 type=FOREST surface=SOLID_FOREST ==
+  params: temp=0.450 hum=0.768 waterCov=0.461 waterAbund=0.537 base=40.7 amp=26.0 sea=21.0 hasWater=true theme=TEMPERATE_THEME[stone]
+  fluids: phase=LIQUID family=WATER_LIKE ocean=SEAS_AND_LAKES canHold=true
+  palette: surf=van.grass sec=van.grass sed=van.gravel mtn=van.smooth_basalt deep=van.smooth_basalt
+  terrain: H p10=7 p50=26 p90=80 min=-14 max=163 P90P10=73 std=30.5 meanSlope=0.049 cliffEdge=37.7%
+  water: belowSea=37.1% land=62.9%
+  ice: flatIce=0.0% ruggedCells=93.4% frozenFam=0.0% rockOutcrop=0.4% blueIce=0.0% sandFam=0.0%
+  biomes: steppe 39.6% temperate_lowlands 35.6% forest 24.5% arid_rock 0.4% 
+  landforms: NONE 48.3% MOUNTAIN 19.3% VALLEY 16.3% GULLY 12.8% CANYON 3.2% 
+  roles: SOIL 98.9% SEDIMENT 0.7% GEOTHERMAL 0.3% MOUNTAIN 0.1% 
+  families: ORGANIC 99.5% VOLCANIC_DARK 0.3% SEDIMENT 0.1% DARK_ROCK 0.0% ROCK 0.0% 
+  blocks: van.podzol 66.0% van.grass 32.9% van.dirt 0.6% van.basalt 0.3% van.gravel 0.1% van.deepslate 0.0% van.stone 0.0% 
+
+== system_0029_planet_00 type=DESERT surface=SOLID_DESERT ==
+  params: temp=0.463 hum=0.167 waterCov=0.369 waterAbund=0.318 base=49.6 amp=48.0 sea=37.0 hasWater=true theme=DESERT_THEME[granular]
+  fluids: phase=LIQUID family=WATER_LIKE ocean=MOSTLY_DRY canHold=true
+  palette: surf=us.rust_sand sec=us.rust_sand sed=us.rust_sand mtn=van.sandstone deep=us.rust_sand
+  terrain: H p10=12 p50=30 p90=49 min=-20 max=105 P90P10=37 std=15.3 meanSlope=0.072 cliffEdge=34.6%
+  water: belowSea=66.4% land=33.6%
+  ice: flatIce=0.0% ruggedCells=98.3% frozenFam=0.0% rockOutcrop=0.0% blueIce=0.0% sandFam=99.6%
+  biomes: vanilla_sand_dunes 12.2% red_sand_erg 11.7% vanilla_sand_plain 10.0% pale_sand_dunes 8.7% pale_sand_plains 8.6% amber_dunes 8.1% rust_sand_dunes 7.9% dark_sand_plain 7.9% amber_sand_plain 7.5% red_sand_plain 7.2% rust_sand_plain 5.4% dark_sand_dunes 5.0% 
+  landforms: DUNE 86.9% NONE 8.4% VALLEY 4.1% CANYON 0.6% 
+  roles: SOIL 42.1% PRIMARY_SURFACE 36.9% SEDIMENT 20.7% GEOTHERMAL 0.3% 
+  families: SAND 67.9% RED_DUST 31.7% SEDIMENTARY_ROCK 0.4% 
+  blocks: van.sand 21.9% van.red_sand 18.5% us.pale_sand 17.3% us.amber_sand 15.8% us.rust_sand 13.2% us.dark_sand 12.9% van.sandstone 0.4% 
+  DESERT fine map (96x96 step 16 = 1536 blocks):
+    blocks: us.pale_sand 24.6% van.sand 21.8% us.amber_sand 19.1% us.rust_sand 13.6% us.dark_sand 13.0% van.red_sand 7.4% van.sandstone 0.4% 
+    biomes: vanilla_sand_dunes 19.5% amber_sand_plain 14.7% rust_sand_dunes 12.8% pale_sand_dunes 12.4% pale_sand_plains 12.1% dark_sand_dunes 8.1% red_sand_plain 7.3% dark_sand_plain 4.8% amber_dunes 4.2% vanilla_sand_plain 2.6% rust_sand_plain 0.9% red_sand_erg 0.5% 
+    shadeBiome vanilla_sand: area=22.1% dune=19.5% plain=2.6% dom=98.0% sandFam=100.0%
+    shadeBiome red_sand: area=7.8% dune=0.5% plain=7.3% dom=94.2% sandFam=100.0%
+    shadeBiome pale_sand: area=24.5% dune=12.4% plain=12.1% dom=99.5% sandFam=100.0%
+    shadeBiome amber_sand: area=18.9% dune=4.2% plain=14.7% dom=99.9% sandFam=100.0%
+    shadeBiome rust_sand: area=13.7% dune=12.8% plain=0.9% dom=98.6% sandFam=100.0%
+    shadeBiome dark_sand: area=12.9% dune=8.1% plain=4.8% dom=100.0% sandFam=100.0%
+    regionStats(4096x4096 step16): vanilla_sand[share=17.5% regions=12 avgAcross=423blk avgArea=244395blk2] red_sand[share=21.0% regions=8 avgAcross=605blk avgArea=441312blk2] pale_sand[share=11.2% regions=8 avgAcross=451blk avgArea=235520blk2] amber_sand[share=9.8% regions=10 avgAcross=354blk avgArea=164301blk2] rust_sand[share=24.3% regions=10 avgAcross=595blk avgArea=407782blk2] dark_sand[share=16.1% regions=11 avgAcross=437blk avgArea=246272blk2]
+    nonSandShare=0.00%
+    flatShare=42.4%
+    quicksandInVanillaBiome(2048x2048 step8): share=4.89% (vanillaCols=18836 on=922 outside=2026)
+    lowReliefCells(local range<=4 over 96blk)=40.5%
+
+== system_0043_planet_01 type=DESERT surface=SOLID_DESERT ==
+  params: temp=0.462 hum=0.213 waterCov=0.052 waterAbund=0.092 base=82.7 amp=48.0 sea=40.0 hasWater=true theme=DESERT_THEME[granular]
+  fluids: phase=NONE family=NONE ocean=NO_SURFACE_LIQUID canHold=false
+  palette: surf=van.sandstone sec=van.sandstone sed=us.pale_sand mtn=van.sandstone deep=van.sandstone
+  terrain: H p10=45 p50=66 p90=90 min=14 max=143 P90P10=45 std=17.7 meanSlope=0.070 cliffEdge=46.0%
+  water: belowSea=4.3% land=95.7%
+  ice: flatIce=0.0% ruggedCells=100.0% frozenFam=0.0% rockOutcrop=0.0% blueIce=0.0% sandFam=99.2%
+  biomes: vanilla_sand_dunes 23.2% red_sand_erg 16.5% pale_sand_dunes 11.7% amber_dunes 11.2% dark_sand_dunes 10.8% rust_sand_dunes 9.6% pale_sand_plains 3.8% vanilla_sand_plain 3.5% red_sand_plain 3.3% rust_sand_plain 2.8% amber_sand_plain 2.4% dark_sand_plain 1.2% 
+  landforms: DUNE 85.2% NONE 7.3% VALLEY 3.3% MOUNTAIN 3.1% GULLY 0.7% CANYON 0.4% 
+  roles: SEDIMENT 56.1% PRIMARY_SURFACE 43.5% GEOTHERMAL 0.5% 
+  families: SAND 67.5% RED_DUST 31.7% SEDIMENTARY_ROCK 0.8% 
+  blocks: van.sand 26.2% van.red_sand 19.3% us.pale_sand 15.5% us.amber_sand 13.8% us.rust_sand 12.4% us.dark_sand 12.0% van.sandstone 0.8% 
+  DESERT fine map (96x96 step 16 = 1536 blocks):
+    blocks: us.rust_sand 39.0% us.amber_sand 32.2% van.red_sand 23.0% van.sand 4.0% us.pale_sand 1.4% van.sandstone 0.3% us.dark_sand 0.0% 
+    biomes: rust_sand_dunes 34.6% amber_dunes 23.0% red_sand_erg 22.9% amber_sand_plain 8.9% rust_sand_plain 4.3% vanilla_sand_dunes 4.2% pale_sand_dunes 1.3% red_sand_plain 0.6% pale_sand_plains 0.1% dark_sand_dunes 0.0% vanilla_sand_plain 0.0% 
+    shadeBiome vanilla_sand: area=4.2% dune=4.2% plain=0.0% dom=92.1% sandFam=100.0%
+    shadeBiome red_sand: area=23.5% dune=22.9% plain=0.6% dom=97.6% sandFam=100.0%
+    shadeBiome pale_sand: area=1.4% dune=1.3% plain=0.1% dom=100.0% sandFam=100.0%
+    shadeBiome amber_sand: area=32.0% dune=23.0% plain=8.9% dom=99.8% sandFam=100.0%
+    shadeBiome rust_sand: area=38.9% dune=34.6% plain=4.3% dom=99.4% sandFam=100.0%
+    shadeBiome dark_sand: area=0.0% dune=0.0% plain=0.0% dom=100.0% sandFam=100.0%
+    regionStats(4096x4096 step16): vanilla_sand[share=26.7% regions=10 avgAcross=508blk avgArea=448333blk2] red_sand[share=14.7% regions=11 avgAcross=433blk avgArea=223767blk2] pale_sand[share=19.8% regions=10 avgAcross=456blk avgArea=331520blk2] amber_sand[share=16.5% regions=7 avgAcross=608blk avgArea=395995blk2] rust_sand[share=16.4% regions=8 avgAcross=555blk avgArea=343104blk2] dark_sand[share=6.0% regions=4 avgAcross=358blk avgArea=250112blk2]
+    nonSandShare=0.00%
+    flatShare=14.0%
+    quicksandInVanillaBiome(2048x2048 step8): share=4.40% (vanillaCols=18062 on=795 outside=2224)
+    lowReliefCells(local range<=4 over 96blk)=38.0%
+
+== system_0046_planet_01 type=FOREST surface=SOLID_FOREST ==
+  params: temp=0.463 hum=0.743 waterCov=0.439 waterAbund=0.515 base=59.5 amp=27.2 sea=44.0 hasWater=true theme=TEMPERATE_THEME[stone]
+  fluids: phase=LIQUID family=WATER_LIKE ocean=SEAS_AND_LAKES canHold=true
+  palette: surf=van.grass sec=van.grass sed=van.gravel mtn=van.andesite deep=van.andesite
+  terrain: H p10=30 p50=47 p90=63 min=6 max=123 P90P10=33 std=13.6 meanSlope=0.048 cliffEdge=23.1%
+  water: belowSea=39.7% land=60.3%
+  ice: flatIce=0.0% ruggedCells=100.0% frozenFam=0.0% rockOutcrop=0.5% blueIce=0.0% sandFam=0.0%
+  biomes: forest 69.7% temperate_lowlands 30.2% steppe 0.0% 
+  landforms: NONE 69.5% VALLEY 26.2% CANYON 4.0% GULLY 0.3% 
+  roles: SOIL 97.7% SEDIMENT 1.9% GEOTHERMAL 0.5% MOUNTAIN 0.0% 
+  families: ORGANIC 98.6% SEDIMENT 0.9% VOLCANIC_DARK 0.5% 
+  blocks: van.grass 55.2% van.podzol 42.6% van.gravel 0.9% van.dirt 0.8% van.basalt 0.5% 
+
+
+Audited: {ROCKY=3, ICE=3, DESERT=3, FOREST=3}

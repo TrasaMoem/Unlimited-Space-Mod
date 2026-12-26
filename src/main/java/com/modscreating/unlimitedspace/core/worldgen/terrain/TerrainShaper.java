@@ -193,13 +193,14 @@ public final class TerrainShaper {
      */
     private final MacroGeography geography;
     /**
-     * A REUSED per-column scratch {@link MacroSample}. The terrain path runs on one shaper per
-     * world, so a single instance keeps the hot path allocation-free; {@link MacroSample} is
-     * explicitly designed to be overwritten in place.
+     * A REUSED per-column scratch {@link MacroSample}, one per worker thread. One shaper is shared
+     * by every chunk-generation worker of a world, so plain fields would race: ThreadLocal keeps
+     * the hot path allocation-free while giving each worker its own overwrite-in-place buffer.
      */
-    private final MacroSample macroSample = new MacroSample();
-    /** A REUSED weight scratch for the continuous province weights. */
-    private double[] provinceWeights;
+    private final ThreadLocal<MacroSample> macroSample =
+            ThreadLocal.withInitial(MacroSample::new);
+    /** A REUSED per-thread weight scratch for the continuous province weights. */
+    private final ThreadLocal<double[]> provinceWeights = new ThreadLocal<>();
     // PHASE 6/7: budgeted local landforms (gullies / ravines / fissures / sinkholes /
     // crevasses), evaluated BETWEEN the macro relief and the regional hills layer.
     private final LandformField landforms;
@@ -227,13 +228,16 @@ public final class TerrainShaper {
      * troughs, river carving). Built once per planet, evaluated per column into a reused scratch.
      */
     private final ElevationField elevation;
-    /** REUSED per-column scratch — the V3 hot path allocates nothing. */
-    private final ElevationScratch elevationScratch = new ElevationScratch();
-    /** ACT V3.1: the reusable composer output, so {@link #sample} no longer allocates per column. */
-    private final TerrainShaperScratch sampleScratch = new TerrainShaperScratch();
+    /** REUSED per-thread scratch — the V3 hot path allocates nothing. */
+    private final ThreadLocal<ElevationScratch> elevationScratch =
+            ThreadLocal.withInitial(ElevationScratch::new);
+    /** ACT V3.1: the per-thread composer output, so {@link #sample} no longer allocates per column. */
+    private final ThreadLocal<TerrainShaperScratch> sampleScratch =
+            ThreadLocal.withInitial(TerrainShaperScratch::new);
 
-    /** ACT V3.1: shared mountain-envelope scratch (see MountainRangeField#envelopes). */
-    private final double[] envelopeScratch = new double[2];
+    /** ACT V3.1: per-thread mountain-envelope scratch (see MountainRangeField#envelopes). */
+    private final ThreadLocal<double[]> envelopeScratch =
+            ThreadLocal.withInitial(() -> new double[2]);
     private TerrainShaper(TerrainGenerator base, GeologicalProvinceMap provinces,
                           ProvinceTerrainModifier provinceModifiers, TerrainSignature signature,
                           PlanetPhysicalProfile profile,
@@ -420,16 +424,18 @@ public final class TerrainShaper {
      */
     public GeologicalProvinceContext provinceContext(int x, int z) {
         if (provinces == null) return GeologicalProvinceContext.neutral(profile);
-        if (provinceWeights == null || provinceWeights.length != provinces.weights().size()) {
-            provinceWeights = provinces.newScratch();
+        double[] weights = provinceWeights.get();
+        if (weights == null || weights.length != provinces.weights().size()) {
+            weights = provinces.newScratch();
+            provinceWeights.set(weights);
         }
-        provinces.weightsAt(x, z, provinceWeights);
+        provinces.weightsAt(x, z, weights);
         int best = 0;
-        for (int i = 1; i < provinceWeights.length; i++) {
-            if (provinceWeights[i] > provinceWeights[best]) best = i;
+        for (int i = 1; i < weights.length; i++) {
+            if (weights[i] > weights[best]) best = i;
         }
         return new GeologicalProvinceContext(provinces.weights().get(best).province(),
-                provinceWeights, provinces.weights(), profile);
+                weights, provinces.weights(), profile);
     }
 
     /** PHASE 6: the planet's budgeted landform field (diagnostics / surface strata). */
@@ -484,7 +490,7 @@ public final class TerrainShaper {
 
     /** V3: the reused per-column elevation scratch (hot path / diagnostics). */
     public ElevationScratch elevationScratch() {
-        return elevationScratch;
+        return elevationScratch.get();
     }
 
     /**
@@ -528,6 +534,17 @@ public final class TerrainShaper {
     /** The amplitude scale of the hierarchical composer (diagnostics). */
     public double amplitudeBound() { return amplitude; }
 
+    /**
+     * PROG RUN 5 - the edifice term the composer publishes on the family relief channel.
+     *
+     * <p>See {@link ElevationField#edificeAt}: on a desert the published {@code duneRelief} is the
+     * dune field PLUS this term, and any caller that mirrors the composer's arithmetic must read it
+     * from here rather than re-deriving it.
+     */
+    public double edificeRelief(int x, int z) {
+        return elevation == null ? 0.0 : elevation.edificeAt(x, z);
+    }
+
     /** ACT 4: bounded gravity relief multiplier (centered on 1.0, reuses ACT 1 verticalScale). */
     private double gravityReliefMul() {
         double vs = PlanetaryEnvironment.verticalScale(profile == null ? null : profile.gravityClass());
@@ -552,8 +569,9 @@ public final class TerrainShaper {
      * continuous. Hot path stays allocation-free and scalar.
      */
     public TerrainSample sample(int x, int z) {
-        sampleInto(x, z, sampleScratch);
-        return sampleScratch.toSample();
+        TerrainShaperScratch out = sampleScratch.get();
+        sampleInto(x, z, out);
+        return out.toSample();
     }
 
     /**
@@ -601,8 +619,9 @@ public final class TerrainShaper {
         // CONTINUOUS macro-geography attributes. The macro sample carries the primary archetype
         // (a LABEL, used for display and discrete decisions) AND the continuous attribute blend
         // (used for EVERY amplitude). There is no region filter and no second map.
-        geography.sample(x, z, macroSample);
-        double localCoverage = macroSample.localMountainCoverage(relief.mountainCoverage());
+        MacroSample macroGeo = macroSample.get();
+        geography.sample(x, z, macroGeo);
+        double localCoverage = macroGeo.localMountainCoverage(relief.mountainCoverage());
         double widthMul = relief.archetype().rangeWidthMul();
         double sigRidge = signature == null ? 0.5 : signature.effectiveRidgeStrength();
         double tectGate = 0.95 + 0.05 * (profile == null ? 0.5 : profile.tectonicActivity());
@@ -610,9 +629,10 @@ public final class TerrainShaper {
                 * (0.95 + 0.05 * sigRidge) * tectGate);
 
         // ACT V3.1: both envelopes from ONE smoothed cell field (bit-identical, half the work).
-        MountainRangeField.envelopes(fieldSeed, coverage, x, z, envelopeScratch);
-        double core = envelopeScratch[0];
-        double wide = envelopeScratch[1];
+        double[] envelopes = envelopeScratch.get();
+        MountainRangeField.envelopes(fieldSeed, coverage, x, z, envelopes);
+        double core = envelopes[0];
+        double wide = envelopes[1];
         double band = GlobalTerrainFields.clamp01(wide - core);          // foothills zone
         double ridge = MountainRangeField.crest(fieldSeed, widthMul, x, z);
 
@@ -655,6 +675,12 @@ public final class TerrainShaper {
         // planet-global so spatially smooth, and subordinate to the macro terrain.
         double upliftBias = signature == null ? 0.5 : signature.upliftBias();
 
+        // R2: a volcanic world is a broad lava plain between volcanoes. The legacy mountain
+        // system on top of the ElevationField belts gave 15..49 prominent peaks per km2; damping
+        // it leaves the stratified volcano as the landform the family is read by.
+        if (profile != null && profile.surface() == PlanetSurface.SOLID_VOLCANIC) {
+            macro *= 0.20;
+        }
         // ACT-D: the provincial vertical BIAS was the last absolute block term on this stage — a
         // fixed `s.bias() * 0.5` in BLOCKS, so a province that wanted to sit 7 blocks high sat 7
         // blocks high on a world whose entire legal band was 41 blocks and was a rounding error on a
@@ -662,8 +688,13 @@ public final class TerrainShaper {
         // makes the whole macro line scale-invariant. The bias itself is already dimensionless
         // (a weighted blend of per-province weights in [-maxBias, maxBias]), so the share converts
         // it to blocks at exactly the rate the rest of the relief uses.
-        double y = baseHeight + global + s.bias() * BIAS_AMPLITUDE_SHARE * A + macro * up * gravityMul
-                + (upliftBias - 0.40) * A * 0.8;
+        // R2: the volcanic plain is broad and flat between its volcanoes (the references show
+        // flat ash/lava fields with rare large cones). Every non-edifice term below is damped on
+        // this surface class only; the edifice is added later, in absolute blocks.
+        boolean volcFlat = profile != null && profile.surface() == PlanetSurface.SOLID_VOLCANIC;
+        double volcBias = volcFlat ? 0.20 : 1.0;
+        double y = baseHeight + global + s.bias() * BIAS_AMPLITUDE_SHARE * A * volcBias
+                + macro * up * gravityMul + (upliftBias - 0.40) * A * 0.8 * volcBias;
 
         // The unified per-column geology: the DISCRETE province (for block/feature decisions)
         // plus the CONTINUOUS weights every intensity below is derived from.
@@ -698,7 +729,13 @@ public final class TerrainShaper {
         double volcStrength = clamp01((signature == null ? 0.0 : signature.effectiveVolcanicStrength())
                 * grammar.volcanicStrengthMul());
         volcStrength = clamp01(volcStrength + (0.5 - 0.5 * volcStrength) * ctx.volcanicIntensity());
-        if (volcStrength > 0.0) {
+        // R2: on SOLID_VOLCANIC the ACT-P stratified edifice field is the ONLY cone authority
+        // (one 40..120-block stratovolcano per km2). This legacy 512-block grid produced a second
+        // population of calderas on top of it - measured PEAKS_KM2 17..45 per km2 - so it is
+        // skipped on the volcanic surface class and kept for every other world.
+        boolean volcanicSurface = character != null && character.profile() != null
+                && character.profile().surface() == PlanetSurface.SOLID_VOLCANIC;
+        if (volcStrength > 0.0 && !volcanicSurface) {
             y += TerrainFields.volcanicCalderaDeform(fieldSeed + 0x3B, x, z, CONE_CELL,
                     volcStrength, A * 1.6, rim);
         }
@@ -807,7 +844,7 @@ public final class TerrainShaper {
         // hills: gullies/ravines/fissures/sinkholes/crevasses/depressions. Continuous,
         // bounded to ~55% of the amplitude budget, gravity-damped (7.4).
         if (landforms != null) {
-            y += landforms.deltaAt(x, z, A);
+            y += landforms.deltaAt(x, z, A) * (volcFlat ? 0.20 : 1.0);
         }
 
         // ---------------------------------------------------------------- 4.7 WORLDGEN V3 LAYERS
@@ -820,16 +857,17 @@ public final class TerrainShaper {
         // province ID touching the height, and the whole stage is bounded by construction
         // (each level has its own budget, see ElevationField). Zero allocation: one reused
         // scratch per shaper.
-        elevation.sampleInto(x, z, elevationScratch);
-        y += elevationScratch.delta();
+        ElevationScratch el = elevationScratch.get();
+        elevation.sampleInto(x, z, el);
+        y += el.delta();
         // ACT V3.6: publish the per-term decomposition, not just its sum. `delta()` alone already
         // folded these terms into the height, but the material layer had no way to read them, so
         // the glacial / dune / geothermal surface branches were dead everywhere.
-        out.duneRelief = elevationScratch.duneRelief;
-        out.glacialRelief = elevationScratch.glacialRelief;
-        out.volcanicRelief = elevationScratch.volcanicRelief;
-        out.valleyEnvelope = elevationScratch.valleyEnvelope;
-        out.basinEnvelope = elevationScratch.basinEnvelope;
+        out.duneRelief = el.duneRelief;
+        out.glacialRelief = el.glacialRelief;
+        out.volcanicRelief = el.volcanicRelief;
+        out.valleyEnvelope = el.valleyEnvelope;
+        out.basinEnvelope = el.basinEnvelope;
 
         // ---------------------------------------------------------------- 5. REGIONAL relief
         // R21: ROLLING HILLS as a proper mid-frequency FIELD (wavelength ~220 blocks), never
@@ -839,7 +877,7 @@ public final class TerrainShaper {
         // ACT-D (a): the hills amplitude is a SHARE of the macro budget `A`, not an absolute
         // 2..40-block band. The region multiplier stays a multiplier (it is a dimensionless local
         // modulation of the share, not a second absolute budget).
-        double hillShare = relief.hillAmplitudeShare(ero) * macroSample.hillMultiplier;
+        double hillShare = relief.hillAmplitudeShare(ero) * macroGeo.hillMultiplier;
         if (hillShare < PlanetReliefProfile.HILL_SHARE_MIN) {
             hillShare = PlanetReliefProfile.HILL_SHARE_MIN;
         } else if (hillShare > PlanetReliefProfile.HILL_SHARE_MAX) {
@@ -852,14 +890,14 @@ public final class TerrainShaper {
         double hills01 = GlobalTerrainFields.clamp01(
                 (hillShare - PlanetReliefProfile.HILL_SHARE_MIN)
                         / (PlanetReliefProfile.HILL_SHARE_MAX - PlanetReliefProfile.HILL_SHARE_MIN));
-        y += 2.0 * hillAmp * (0.15 + 0.85 * hills01) * hills;
+        y += 2.0 * hillAmp * (0.15 + 0.85 * hills01) * hills * (volcFlat ? 0.30 : 1.0);
 
         double medium = GlobalTerrainFields.fbm2(fieldSeed + 0x88L, x, z, 1.0 / 150.0) - 0.5;
-        y += rough * A * 0.35 * medium;
+        y += rough * A * 0.35 * medium * (volcFlat ? 0.30 : 1.0);
 
         // ---------------------------------------------------------------- 6. LOCAL detail
         // TINY by design: bounded to ~5-12% of the macro amplitude budget.
-        double localAmp = A * 0.9 * rough * grammar.localDetailFactor();
+        double localAmp = A * 0.9 * rough * grammar.localDetailFactor() * (volcFlat ? 0.60 : 1.0);
         double local = GlobalTerrainFields.fbm2(fieldSeed + 0x99L, x, z, 1.0 / 26.0) - 0.5;
         y += 2.0 * localAmp * local;
 
@@ -871,12 +909,12 @@ public final class TerrainShaper {
         // worlds, including every ROCKY world with six cones per km^2). The rise is capped well
         // under the world ceiling so a cone can never push the surface out of the build height.
         int surface = clamp(y);
-        if (elevationScratch.edifice > 0.0) {
+        if (el.edifice > 0.0) {
             surface = Math.min(MAX_EDIFICE_SURFACE_Y,
-                    surface + (int) Math.round(elevationScratch.edifice));
-        } else if (elevationScratch.edifice < 0.0) {
+                    surface + (int) Math.round(el.edifice));
+        } else if (el.edifice < 0.0) {
             // Same rule for a negative edifice member: ordinary ground stays inside the band.
-            surface = (int) clamp(surface + elevationScratch.edifice);
+            surface = (int) clamp(surface + el.edifice);
         }
         out.height = surface;
         out.continentalness = cont;
@@ -905,6 +943,10 @@ public final class TerrainShaper {
      */
     private boolean plateauBenchesAllowed() {
         if (character == null || character.profile() == null) return true;
+        // WG POLISH: a CRYSTAL world (crystalAbundance >= 0.60, the PlanetSurfaceMode.CRYSTAL
+        // threshold) is faceted/sloped crystal terrain, not a mesa. The quantised bench read as
+        // staircase terracing across a crystal plain, so benches are gated off for it.
+        if (character.profile().crystalAbundance() >= 0.60) return false;
         return switch (character.profile().surface()) {
             case SOLID_VOLCANIC, SOLID_ICE, OCEANIC, GASEOUS -> false;
             case SOLID_DESERT, SOLID_ROCKY -> true;
@@ -926,8 +968,9 @@ public final class TerrainShaper {
      * {@link #surfaceHeightInto(int, int, TerrainShaperScratch)} and avoid the shared scratch.
      */
     public int surfaceHeight(int x, int z) {
-        sampleInto(x, z, sampleScratch);
-        return sampleScratch.height;
+        TerrainShaperScratch out = sampleScratch.get();
+        sampleInto(x, z, out);
+        return out.height;
     }
 
     /**
@@ -944,9 +987,9 @@ public final class TerrainShaper {
      * untouched — and it reuses this shaper's own {@code macroSample} scratch, exactly as
      * {@code sample} already does.
      *
-     * <p>Thread-safety: the shared {@code macroSample} scratch is per-shaper, so callers that
-     * evaluate columns concurrently must give each thread its own {@code TerrainShaper} — which
-     * is already the case for the chunk generator (one shaper per world).
+     * <p>Thread-safety: every scratch buffer on this shaper is {@link ThreadLocal}, so a single
+     * shaper shared by concurrent chunk-generation workers is safe; each thread owns its own
+     * scratch and the composed height is a pure function of the column.
      */
     public int surfaceHeightInto(int x, int z, TerrainShaperScratch out) {
         sampleInto(x, z, out);

@@ -47,7 +47,7 @@ public final class ProvinceTerrainModifier {
     private final double maxBias;
     private final Grammar[] grammar;
     /** Caller-supplied scratch for the continuous weight vector (reused, never reallocated). */
-    private final double[] scratch;
+    private final ThreadLocal<double[]> scratch;
 
     private ProvinceTerrainModifier(GeologicalProvinceMap map, double maxUplift, double maxBias) {
         this.map = map;
@@ -57,7 +57,7 @@ public final class ProvinceTerrainModifier {
         for (int i = 0; i < grammar.length; i++) {
             grammar[i] = staticFor(map.weights().get(i).province());
         }
-        this.scratch = new double[map.weights().size()];
+        this.scratch = ThreadLocal.withInitial(() -> new double[map.weights().size()]);
     }
 
     /** Canonical factory: planet seed + province map + signature &rarr; modifier field. */
@@ -76,10 +76,11 @@ public final class ProvinceTerrainModifier {
      */
     public Sample sample(int x, int z) {
         List<GeologicalProvinceSelector.Weight> table = map.weights();
-        ProvinceField.weightsAt(map.mediumSeed(), table, x, z, scratch);
+        double[] weights = scratch.get();
+        ProvinceField.weightsAt(map.mediumSeed(), table, x, z, weights);
         double up = 0.0, bias = 0.0, rough = 0.0, carve = 0.0, dune = 0.0;
         for (int i = 0; i < table.size() && i < grammar.length; i++) {
-            double w = scratch[i];
+            double w = weights[i];
             if (w <= 0.0) continue;
             Grammar g = grammar[i];
             up += w * g.uplift();

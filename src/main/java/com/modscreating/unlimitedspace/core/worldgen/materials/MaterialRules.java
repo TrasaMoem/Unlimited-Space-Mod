@@ -259,12 +259,10 @@ public final class MaterialRules {
             // win the 70-85% primary draw, otherwise the whole sand planet reads as a generic
             // vanilla sandstone/stone mix with dark substrate slabs. Same for frozen, lush
             // organic, crystal and luminous primaries. SECONDARY/ACCENT/DEEP roles stay free.
-            case SOLID_DESERT -> visual != MaterialVisualRole.CRYSTALLINE
-                    && visual != MaterialVisualRole.LUMINOUS
-                    && visual != MaterialVisualRole.FROZEN
-                    && visual != MaterialVisualRole.ORGANIC
-                    && visual != MaterialVisualRole.STONE
-                    && visual != MaterialVisualRole.DARK_STONE;
+            // WG PASS C (R1 DESERT): the blanket is SAND ONLY - sand shades and the sandstone
+            // family. Gravel, terracotta, stone, andesite, tuff, dripstone and basalt are removed
+            // from the desert surface language entirely.
+            case SOLID_DESERT -> MaterialSemantics.isDesertSurfaceMaterial(spec.id());
             // V3.3: an ice-shell primary is snow/ice/frost or pale frozen stone. Generic grey
             // STONE and dark basaltic DARK_STONE are legal rock outcrops (mountains, cuts,
             // geothermal pockets) but must never become the 70-85% blanket: the frozen plain
@@ -292,10 +290,16 @@ public final class MaterialRules {
             // ACT-2: a BARREN world (Moon / Mercury) is grey regolith and impact rock: no organics,
             // no erg, no ferruginous dust blanket and no ice sheet as a primary. Ice is real there,
             // but only in permanently shadowed crater floors (a feature, not the blanket).
-            case SOLID_BARREN -> visual == MaterialVisualRole.STONE
-                    || visual == MaterialVisualRole.DARK_STONE
-                    || visual == MaterialVisualRole.PALE_STONE
-                    || visual == MaterialVisualRole.GLASSY;
+            // R2 BARREN BADLANDS REWORK: the primary surface is terracotta / coloured terracotta
+            // (RED_ROCK), sandstone / sand / red sand / gravel (GRANULAR) and pale salt crust
+            // (PALE_STONE). Grey STONE and DARK_STONE (stone, andesite, astral_basalt) are vetoed
+            // from the 70-85% primary draw: they were the whole reported problem.
+            // White limestone (calcite) stays excluded by id: it is not a badlands bed.
+            // WG PASS C (R2 BARREN): muted hardpan palette (cracked clay, salt crust, rustrock,
+            // impactite, muted terracotta hardpan shades, sandstone, packed mud...); plain stone,
+            // astral basalt and calcite are excluded by id.
+            case SOLID_BARREN -> MaterialSemantics.isBarrenHardpanMaterial(spec.id())
+                    && !spec.id().equals("van.calcite");
         };
     }
 

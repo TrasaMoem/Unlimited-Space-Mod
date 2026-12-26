@@ -1,0 +1,25 @@
+WG PASS F AUDIT — seed 19234, window 384x384 blocks (24x24 chunks)
+
+untouchedCheck: GASEOUS enabled=false
+untouchedCheck: OCEANIC enabled=false
+cave: ROCKY system_0004_planet_00 surface=SOLID_ROCKY dryCols=146747 undergroundVol=18727446 carved=602487 carvedShare=3.22% entrances=7 entrancesPerKm2=47.5 openingCols=1264 openingShare=0.86% topTouchedShare=0.86% surfaceUntouched=99.14% maxRun=97 maxCarvedCol=105
+cave: ROCKY system_0010_planet_00 surface=SOLID_ROCKY dryCols=147456 undergroundVol=21799955 carved=1294042 carvedShare=5.94% entrances=6 entrancesPerKm2=40.7 openingCols=918 openingShare=0.62% topTouchedShare=0.62% surfaceUntouched=99.38% maxRun=116 maxCarvedCol=124
+cave: DESERT system_0043_planet_01 surface=SOLID_DESERT dryCols=147456 undergroundVol=23139530 carved=1122096 carvedShare=4.85% entrances=6 entrancesPerKm2=40.7 openingCols=1111 openingShare=0.75% topTouchedShare=0.75% surfaceUntouched=99.25% maxRun=116 maxCarvedCol=116
+cave: DESERT system_0048_planet_03 surface=SOLID_DESERT dryCols=145527 undergroundVol=19583669 carved=1057606 carvedShare=5.40% entrances=4 entrancesPerKm2=27.1 openingCols=697 openingShare=0.48% topTouchedShare=0.48% surfaceUntouched=99.53% maxRun=124 maxCarvedCol=124
+cave: BARREN system_0003_planet_00 surface=SOLID_BARREN dryCols=147456 undergroundVol=25772278 carved=1213035 carvedShare=4.71% entrances=7 entrancesPerKm2=47.5 openingCols=1081 openingShare=0.73% topTouchedShare=0.73% surfaceUntouched=99.27% maxRun=118 maxCarvedCol=118
+cave: BARREN system_0006_planet_00 surface=SOLID_BARREN dryCols=147456 undergroundVol=19878923 carved=1315174 carvedShare=6.62% entrances=7 entrancesPerKm2=47.5 openingCols=1081 openingShare=0.73% topTouchedShare=0.73% surfaceUntouched=99.27% maxRun=119 maxCarvedCol=119
+cave: VOLCANIC system_0000_planet_00 surface=SOLID_VOLCANIC dryCols=147456 undergroundVol=22606390 carved=969003 carvedShare=4.29% entrances=3 entrancesPerKm2=20.3 openingCols=471 openingShare=0.32% topTouchedShare=0.32% surfaceUntouched=99.68% maxRun=117 maxCarvedCol=117
+cave: VOLCANIC system_0014_planet_00 surface=SOLID_VOLCANIC dryCols=147414 undergroundVol=13715825 carved=713377 carvedShare=5.20% entrances=6 entrancesPerKm2=40.7 openingCols=805 openingShare=0.55% topTouchedShare=0.55% surfaceUntouched=99.45% maxRun=95 maxCarvedCol=95
+cave: ICE system_0000_planet_03 surface=SOLID_ICE dryCols=99438 undergroundVol=7840891 carved=376622 carvedShare=4.80% entrances=4 entrancesPerKm2=27.1 openingCols=700 openingShare=0.70% topTouchedShare=0.70% surfaceUntouched=99.53% maxRun=84 maxCarvedCol=84
+cave: ICE system_0000_planet_04 surface=SOLID_ICE dryCols=147456 undergroundVol=39133873 carved=2044577 carvedShare=5.22% entrances=8 entrancesPerKm2=54.3 openingCols=1295 openingShare=0.88% topTouchedShare=0.88% surfaceUntouched=99.12% maxRun=121 maxCarvedCol=135
+cave: FOREST system_0013_planet_01 surface=SOLID_FOREST dryCols=147456 undergroundVol=18888640 carved=1106448 carvedShare=5.86% entrances=5 entrancesPerKm2=33.9 openingCols=915 openingShare=0.62% topTouchedShare=0.62% surfaceUntouched=99.38% maxRun=96 maxCarvedCol=96
+
+== chunk-gen column-path timing (ms/chunk, 256 columns; 64 chunks after warm-up) ==
+timing: ROCKY system_0004_planet_00 surface=SOLID_ROCKY surfaceHeight=2.719 v3Column=23.742 landformExposure=0.174 bandOld=1.229 bandNew=0.323 cave=0.376 beforeColumnPath=54.325 afterColumnPath=24.615 (sink=71425)
+timing: DESERT system_0043_planet_01 surface=SOLID_DESERT surfaceHeight=2.494 v3Column=22.750 landformExposure=0.057 bandOld=0.000 bandNew=0.000 cave=0.301 beforeColumnPath=50.543 afterColumnPath=23.107 (sink=100708)
+timing: BARREN system_0003_planet_00 surface=SOLID_BARREN surfaceHeight=3.143 v3Column=26.403 landformExposure=0.171 bandOld=0.000 bandNew=0.000 cave=0.449 beforeColumnPath=59.264 afterColumnPath=27.024 (sink=147743)
+timing: VOLCANIC system_0000_planet_00 surface=SOLID_VOLCANIC surfaceHeight=2.594 v3Column=22.283 landformExposure=0.148 bandOld=0.000 bandNew=0.000 cave=0.273 beforeColumnPath=49.902 afterColumnPath=22.703 (sink=218582)
+timing: ICE system_0000_planet_03 surface=SOLID_ICE surfaceHeight=2.828 v3Column=25.184 landformExposure=0.284 bandOld=0.000 bandNew=0.000 cave=0.294 beforeColumnPath=56.310 afterColumnPath=25.762 (sink=144932)
+timing: FOREST system_0013_planet_01 surface=SOLID_FOREST surfaceHeight=2.358 v3Column=20.146 landformExposure=0.056 bandOld=0.000 bandNew=0.000 cave=0.265 beforeColumnPath=45.063 afterColumnPath=20.467 (sink=116192)
+
+Audited: {ROCKY=2, DESERT=2, BARREN=2, VOLCANIC=2, ICE=2, FOREST=1}

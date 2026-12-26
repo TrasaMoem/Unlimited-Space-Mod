@@ -1,5 +1,8 @@
 package com.modscreating.unlimitedspace.core.worldgen.biome;
 
+import com.modscreating.unlimitedspace.core.worldgen.terrain.DesertPlainField;
+import com.modscreating.unlimitedspace.core.worldgen.terrain.DesertShadeField;
+
 import com.modscreating.unlimitedspace.core.planets.PlanetSurface;
 import com.modscreating.unlimitedspace.core.worldgen.admissibility.PlanetAdmissibility;
 import com.modscreating.unlimitedspace.core.worldgen.character.PlanetCharacter;
@@ -117,6 +120,34 @@ public final class BiomeMaskField {
                         0.38, 0.30, 0.86, 0.18, 0.3, 1.0, -0.4, -0.2, 0.1, 0.9, 0.5, 0.2)),
                 new BiomeCandidate("dune_sea", GeologicalProvince.CANYON, w(
                         0.68, 0.12, 0.28, 0.04, 0.0, -0.5, 1.0, -0.8, -0.2, 0.3, 0.4, 0.1)),
+                // WG PASS C (R1 DESERT): the sand-shade biome family. Each shade has a dune
+                // variety and a flat-ripple variety (the merged dune_plain); DesertShadeField
+                // elects the shade cell and DesertPlainField the flat/dune split. They are only
+                // admissible on SOLID_DESERT (see admissible()).
+                new BiomeCandidate("vanilla_sand_dunes", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("vanilla_sand_plain", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("red_sand_erg", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("red_sand_plain", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("pale_sand_dunes", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("pale_sand_plains", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("amber_dunes", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("amber_sand_plain", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("rust_sand_dunes", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("rust_sand_plain", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("dark_sand_dunes", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
+                new BiomeCandidate("dark_sand_plain", GeologicalProvince.CANYON, w(
+                        0.68, 0.12, 0.36, 0.04, 0.0, -0.5, 0.35, -0.8, -0.2, 0.12, 0.85, 0.1)),
                 new BiomeCandidate("arid_rock", GeologicalProvince.CANYON, w(
                         0.76, 0.14, 0.45, 0.05, 0.2, 0.2, 0.5, -0.8, -0.1, 0.7, 0.5, 0.0)),
                 new BiomeCandidate("volcanic_plateau", GeologicalProvince.VOLCANIC, w(
@@ -195,6 +226,8 @@ public final class BiomeMaskField {
     /** The single per-candidate admissibility table. */
     private static boolean admissible(PlanetAdmissibility adm, PlanetSurface surface, String id) {
         if (adm.isGaseous()) return false;
+        // WG PASS C (R1 DESERT): a desert world's visible biomes ARE its sand-shade biomes.
+        if (surface == PlanetSurface.SOLID_DESERT) return DesertShadeField.isShadeBiome(id);
         // ACT-3 C2 - A FOREST WORLD'S AMBIENCE MUST BE GREEN.
         //
         // Measured in game and in the audit (docs/diag/ACT3-FOREST.md): 2 of the 3 FOREST worlds in
@@ -222,7 +255,12 @@ public final class BiomeMaskField {
             case "crystal_field" -> adm.crystalFieldsPossible();
             case "volcanic_plateau" -> adm.volcanicTerrainPossible();
             case "ice_sheet", "alpine_snow", "tundra" -> adm.glacialTerrainPossible();
-            case "dune_sea", "arid_rock" -> adm.dunesPossible();
+            // WG PASS B: a desert surface IS an arid dune/rock world by definition; the
+            // admissibility flag is about atmosphere-driven grain transport elsewhere (and the
+            // desert's near-vacuum pressure profile had filtered dune_sea out entirely, so every
+            // desert classified as rocky_highland before).
+            case "dune_sea", "arid_rock" -> adm.dunesPossible()
+                    || surface == PlanetSurface.SOLID_DESERT;
             // Soil / forest ecologies need real liquid water inside the life-support window.
             case "wetland", "forest", "temperate_lowlands", "steppe" -> adm.organicPossible();
             case "salt_flat" -> adm.saltPossible();
@@ -303,6 +341,14 @@ public final class BiomeMaskField {
         // This is what gives BioticWeights a production consumer instead of leaving it dead.
         double biotic = com.modscreating.unlimitedspace.core.worldgen.biome.BioticWeights
                 .evaluate(ch, temp, localWetness).overallViability();
+        // WG PASS C (R1 DESERT): one shade sample + one plain mask per column, shared by all
+        // candidate scores (never recomputed per candidate).
+        boolean desertSurface = ch != null && ch.profile() != null
+                && ch.profile().surface() == PlanetSurface.SOLID_DESERT;
+        int desertPacked = desertSurface
+                ? DesertShadeField.samplePacked(DesertShadeField.seedOf(ch), sample.x, sample.z)
+                : 0;
+        double desertPlainMask = desertSurface ? DesertPlainField.mask(ch, sample.x, sample.z) : 0.0;
 
         BiomeCandidate best = null;
         double bestScore = Double.NEGATIVE_INFINITY;
@@ -316,7 +362,8 @@ public final class BiomeMaskField {
             // candidate and the allocation contract is unchanged.
             double score = scoreOf(i, candidate, sample, temp, hum, precip, elev, slope,
                     localWetness, water, organic, volcanic, mountain, dune, glacial,
-                    rock, sediment, crystal, biotic);
+                    rock, sediment, crystal, biotic,
+                    desertSurface, desertPacked, desertPlainMask);
             if (!(score > 0.0) || Double.isNaN(score) || Double.isInfinite(score)) {
                 // A non-finite candidate simply does not compete; it is never allowed to win.
                 continue;
@@ -436,9 +483,16 @@ public final class BiomeMaskField {
         double localWetness = clamp01(0.45 * wet + 0.55 * water);
         double biotic = com.modscreating.unlimitedspace.core.worldgen.biome.BioticWeights
                 .evaluate(ch, temp, localWetness).overallViability();
+        boolean desertSurface = ch != null && ch.profile() != null
+                && ch.profile().surface() == PlanetSurface.SOLID_DESERT;
+        int desertPacked = desertSurface
+                ? DesertShadeField.samplePacked(DesertShadeField.seedOf(ch), sample.x, sample.z)
+                : 0;
+        double desertPlainMask = desertSurface ? DesertPlainField.mask(ch, sample.x, sample.z) : 0.0;
         return scoreOf(index, candidate, sample, temp, hum, precip, elev, slope,
                 localWetness, water, organic, volcanic, mountain, dune, glacial,
-                rock, sediment, crystal, biotic);
+                rock, sediment, crystal, biotic,
+                desertSurface, desertPacked, desertPlainMask);
     }
 
     /** Position of a candidate in the registered list, or -1. Linear: the list is tiny. */
@@ -461,7 +515,8 @@ public final class BiomeMaskField {
                            double temp, double hum, double precip, double elev, double slope,
                            double localWetness, double water, double organic, double volcanic,
                            double mountain, double dune, double glacial, double rock,
-                           double sediment, double crystal, double biotic) {
+                           double sediment, double crystal, double biotic,
+                           boolean desertSurface, int desertPacked, double desertPlainMask) {
         BiomeScoreWeights cw = candidate.weights();
 
         // ---- climateFit: how well the local temperature / moisture envelope matches ----
@@ -541,8 +596,31 @@ public final class BiomeMaskField {
         // dominant and the biome map IS the province map.
         double softMacroAffinity = 1.0 + continuousMacroAffinity(candidate, sample);
 
+        // WG PASS C (R1 DESERT): the shade-biome authority. Inside a shade cell the matching
+        // shade wins strongly; the flat / dune variety split reads the SAME DesertPlainField mask
+        // the terrain composer uses. edge is 0 on the cell border, so the candidate score stays
+        // continuous across the border (no step) and the boundary layer keeps the contact organic.
+        double desertPlainBias = 1.0;
+        int shadeId = DesertShadeField.shadeOfBiome(candidate.id());
+        if (desertSurface && shadeId >= 0) {
+            int shade = DesertShadeField.shadeOf(desertPacked);
+            double edge = DesertShadeField.edgeConfidence(desertPacked);
+            boolean plain = DesertShadeField.isPlainBiome(candidate.id());
+            double variety = plain
+                    ? (0.88 + 1.00 * desertPlainMask)
+                    : (1.26 - 1.00 * desertPlainMask);
+            // At a cell border edge == 0, so BOTH the matching and the non-matching candidate
+            // evaluate to `variety`: the candidate score is continuous across the border (no
+            // step), and only the interior gain separates the matching shade.
+            if (shadeId == shade) {
+                desertPlainBias = (1.0 + 8.0 * edge) * variety;
+            } else {
+                desertPlainBias = (1.0 - 0.99 * edge) * variety;
+            }
+        }
+
         return climateFit * landformFit * hydrologyFit
-                * planetFit * materialFit * boundaryLayer * softMacroAffinity;
+                * planetFit * materialFit * boundaryLayer * softMacroAffinity * desertPlainBias;
     }
 
     /**
@@ -573,6 +651,9 @@ public final class BiomeMaskField {
             case "dune_sea", "arid_rock" -> {
                 if (form == com.modscreating.unlimitedspace.core.worldgen.terrain.LandformIdentity.DUNE) f = 1.6;
                 else if (form == com.modscreating.unlimitedspace.core.worldgen.terrain.LandformIdentity.CANYON) f = 1.3;
+            }
+            case "dune_plain" -> {
+                if (form == com.modscreating.unlimitedspace.core.worldgen.terrain.LandformIdentity.NONE) f = 1.25;
             }
             case "rocky_highland", "alpine_snow" -> {
                 if (form == com.modscreating.unlimitedspace.core.worldgen.terrain.LandformIdentity.MOUNTAIN) f = 1.6;

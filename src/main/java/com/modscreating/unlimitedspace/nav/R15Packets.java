@@ -695,6 +695,12 @@ public final class R15Packets {
             if (dest != null && dest.equals(origin)) {
                 cost = -1;
                 message = "YOU ARE HERE";
+                // No trip cost, but the rocket's own fuel/thrust must still reach the UI: after
+                // a teleport the saved selection IS the arrival body, and skipping the
+                // requirements left FUEL AVAILABLE / THRUST AVAILABLE at 0 kg.
+                if (hasRocket) {
+                    sendRequirements(player, rocket, dest);
+                }
             } else if (dest != null) {
                 try {
                     boolean ready = com.modscreating.unlimitedspace.cs.ProceduralCsRuntime

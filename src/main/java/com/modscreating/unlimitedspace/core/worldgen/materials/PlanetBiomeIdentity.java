@@ -63,6 +63,13 @@ public record PlanetBiomeIdentity(String path, PlanetColorTheme theme, int varia
         m.put("wetland", PlanetColorTheme.OCEANIC_THEME);
         m.put("dune_sea", PlanetColorTheme.DESERT_THEME);
         m.put("arid_rock", PlanetColorTheme.DESERT_THEME);
+        // WG PASS C (R1 DESERT): the sand-shade biome family (same DESERT ambience).
+        for (String shadeBiome : new String[]{
+                "vanilla_sand_dunes", "vanilla_sand_plain", "red_sand_erg", "red_sand_plain",
+                "pale_sand_dunes", "pale_sand_plains", "amber_dunes", "amber_sand_plain",
+                "rust_sand_dunes", "rust_sand_plain", "dark_sand_dunes", "dark_sand_plain"}) {
+            m.put(shadeBiome, PlanetColorTheme.DESERT_THEME);
+        }
         m.put("rocky_highland", PlanetColorTheme.ASHEN_THEME);
         m.put("volcanic_plateau", PlanetColorTheme.ASHEN_THEME);
         m.put("steppe", PlanetColorTheme.TEMPERATE_THEME);

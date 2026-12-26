@@ -7,6 +7,7 @@ import com.modscreating.unlimitedspace.core.planets.MoonId;
 import com.modscreating.unlimitedspace.core.planets.PlanetId;
 import com.modscreating.unlimitedspace.core.stars.StarId;
 import com.modscreating.unlimitedspace.core.stars.StarSystemId;
+import com.modscreating.unlimitedspace.nav.AdminNav;
 import com.modscreating.unlimitedspace.worldgen.dynamic.DynamicPlanetWorldManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -58,6 +59,14 @@ public final class ProceduralWorldMaterializer {
         ServerLevel already = server.getLevel(key);
         if (already != null) {
             return Optional.of(already);
+        }
+
+        // Gas giant surfaces are never created: landing on a gas giant is refused everywhere.
+        if (dim.kind() == ProceduralDimension.Kind.PLANET_SURFACE
+                && AdminNav.isGasGiantPlanet(server,
+                        PlanetId.of(StarSystemId.of(dim.systemIndex()), dim.planetIndex()))) {
+            LOGGER.warn("[unlimitedspace] refusing to materialise gas giant surface: rl={}", rl);
+            return Optional.empty();
         }
 
         // Guarantee the seed-aware CS travel metadata for the owning system (idempotent, lazy,

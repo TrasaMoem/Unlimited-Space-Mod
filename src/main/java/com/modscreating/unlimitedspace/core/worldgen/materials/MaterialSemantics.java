@@ -35,6 +35,51 @@ public final class MaterialSemantics {
 
     private MaterialSemantics() {}
 
+    // ------------------------------------------------------------------ PASS C whitelists
+
+    /**
+     * WG PASS C (R1 DESERT): the ONLY blocks a desert column may stand on — the sand shades and
+     * the sandstone family (plus the quicksand hazard placed by features). Gravel, stone,
+     * terracotta and every other rock are explicitly absent.
+     */
+    public static boolean isDesertSurfaceMaterial(String id) {
+        if (id == null) return false;
+        return switch (id) {
+            case "van.sand", "van.red_sand", "us.pale_sand", "us.amber_sand", "us.rust_sand",
+                    "us.dark_sand", "us.quicksand", "van.sandstone", "van.red_sandstone",
+                    "van.smooth_sandstone", "van.cut_sandstone", "van.chiseled_sandstone",
+                    "van.smooth_red_sandstone", "van.cut_red_sandstone",
+                    "van.chiseled_red_sandstone" -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * WG PASS C (R2 BARREN): the hardpan palette a plate may be made of — cracked clay, salt
+     * crust, rustrock, impactite, muted terracotta hardpan shades, sandstone, packed mud,
+     * sparing dripstone/tuff and a little scree/sand. Plain stone and warm volcanic rock are
+     * absent on purpose; dark crack-bottom blocks are listed separately in
+     * {@link #isBarrenCrackMaterial(String)} because they live ONLY inside cracks.
+     */
+    public static boolean isBarrenHardpanMaterial(String id) {
+        if (id == null) return false;
+        return switch (id) {
+            case "us.cracked_clay", "us.salt_crust", "us.rustrock", "us.impactite",
+                    "van.sandstone", "van.terracotta", "van.white_terracotta",
+                    "van.light_gray_terracotta", "van.orange_terracotta",
+                    "van.yellow_terracotta", "van.brown_terracotta", "van.red_terracotta",
+                    "van.clay", "van.mud", "van.dripstone", "van.tuff", "van.gravel",
+                    "van.sand", "van.red_sand", "us.pale_sand", "us.amber_sand",
+                    "us.rust_sand", "us.dark_sand", "us.red_dust" -> true;
+            default -> false;
+        };
+    }
+
+    /** WG PASS C (R2 BARREN): the dark blocks that may appear ONLY at a crack bottom. */
+    public static boolean isBarrenCrackMaterial(String id) {
+        return "van.deepslate".equals(id) || "us.astral_basalt".equals(id);
+    }
+
     // ------------------------------------------------------------------ material -> family
 
     /**
@@ -213,7 +258,7 @@ public final class MaterialSemantics {
             // must never render a mountain. ACT-Q: "competent rock" is not enough on its own -
             // the rock must belong to the planet's own language, or a volcanic edifice is built
             // of SANDSTONE (measured: 13% of VOLCANIC_system_0000_planet_00's mountain provinces).
-            case MOUNTAIN -> mayLeadMountain(family, surface);
+            case MOUNTAIN -> mayLeadMountain(family, surface, profile);
             // Sediment is loose or clastic DEPOSIT material, but WHICH loose material leads a
             // deposit is a property of the planet, not of the role alone:
             //   a volcanic plain is mantled in ASH and TUFF, not in pale dune sand
@@ -234,7 +279,7 @@ public final class MaterialSemantics {
             // world is its own bare rock, which is what mayLeadMountain already answers.
             case GEOTHERMAL -> (family == MaterialSemanticFamily.VOLCANIC_ASH
                     && surface == PlanetSurface.SOLID_VOLCANIC)
-                    || mayLeadMountain(family, surface);
+                    || mayLeadMountain(family, surface, profile);
             // Crater floors are impact ejecta and bedrock, not sand.
             //
             // ACT-2: a crater is dug into the planet's OWN rock, so the role reads the same
@@ -251,10 +296,21 @@ public final class MaterialSemantics {
             // reading above let van.calcite be a crater rock on SOLID_ROCKY, which is exactly what
             // Act2SemanticContractTest forbids. The red-regolith reading the comment above protects
             // is a DIFFERENT role (ACCENT/SEDIMENT) and is untouched.
-            case CRATER -> (surface == PlanetSurface.SOLID_FOREST
-                    || surface == PlanetSurface.SOLID_BARREN)
+            case CRATER -> surface == PlanetSurface.SOLID_FOREST
                     ? isBedrock(family)
-                    : (mayLeadMountain(family, surface)
+                    : surface == PlanetSurface.SOLID_BARREN
+                    // R2 BARREN BADLANDS: an impact crater digs into the sedimentary beds, its
+                    // ejecta (impactite, DARK_ROCK) and the red/sandy fill - not grey stone.
+                    ? (family == MaterialSemanticFamily.DARK_ROCK
+                            || family == MaterialSemanticFamily.SEDIMENT
+                            || family == MaterialSemanticFamily.RED_DUST)
+                    // WG PASS C (R1 DESERT): a desert crater is a sand / sandstone bowl - sand-family
+                    // only, never a foreign rock blanket.
+                    : (surface == PlanetSurface.SOLID_DESERT
+                            && (family == MaterialSemanticFamily.SAND
+                                || family == MaterialSemanticFamily.RED_DUST
+                                || family == MaterialSemanticFamily.SEDIMENTARY_ROCK))
+                            || (mayLeadMountain(family, surface, profile)
                             && family != MaterialSemanticFamily.SEDIMENTARY_ROCK)
                             || family == MaterialSemanticFamily.CRYSTALLINE;
             // Soil is the organic reading, or frozen soil / sorted sediment on a cold or dry world.
@@ -262,16 +318,61 @@ public final class MaterialSemantics {
             // columns of an ocean world too, and while it accepted the ORGANIC family as a whole
             // the seabed was painted with grass and dirt (measured: 553 of 2156 sub-sea columns on
             // OCEANIC_system_0001_planet_01, 1551 of 2153 on OCEANIC_system_0002_planet_00).
+            //
+            // PROG RUN 4: MARINE_DEPOSIT (mud / clay) was admitted here for EVERY surface class,
+            // which is how a FOREST became a mudflat: measured 44.7% van.mud + 6.8% van.clay on
+            // FOREST_system_0013_planet_01, arriving through the SOIL role's variant table. The
+            // clause now follows the SAME surface authority as the blanket: ooze may lead the soil
+            // role only where it may lead the SURFACE (the sea floor). A lake bed inside a forest
+            // is real, but it is a patch of SEDIMENT, never the world's soil.
+            //
+            // The OTHER half of the ocean fix is NOT here on purpose. The sea floor measured 60.2%
+            // van.clay + 36.5% van.mud because the SOIL role was being ELECTED on a world that is
+            // entirely under water - a role-election defect, not a legality defect. It is fixed at
+            // its source in SurfaceMaterialField.roleAt, which now routes an OCEANIC column's
+            // waterlogged lowland to SEDIMENT. Keeping ooze legal for SOIL here is what keeps the
+            // palette's own SOIL resolution admissible on an ocean world, which
+            // PaletteSemanticsContractTest requires.
             case SOIL -> (family == MaterialSemanticFamily.ORGANIC
-                            && surface != PlanetSurface.OCEANIC)
+                            && surface != PlanetSurface.OCEANIC
+                            && surface != PlanetSurface.SOLID_BARREN)
                     || family == MaterialSemanticFamily.FROZEN_SNOW
-                    || family == MaterialSemanticFamily.MARINE_DEPOSIT
-                    || family == MaterialSemanticFamily.SEDIMENT;
+                    || (family == MaterialSemanticFamily.MARINE_DEPOSIT
+                            && surface == PlanetSurface.OCEANIC)
+                    || family == MaterialSemanticFamily.SEDIMENT
+                    // R2 BARREN BADLANDS: the Barren soil role is cracked clay, sand, red sand
+                    // and the sedimentary bed itself - never organic.
+                    || (surface == PlanetSurface.SOLID_BARREN
+                            && (family == MaterialSemanticFamily.SAND
+                                || family == MaterialSemanticFamily.RED_DUST
+                                || family == MaterialSemanticFamily.MARINE_DEPOSIT
+                                || family == MaterialSemanticFamily.SEDIMENTARY_ROCK))
+                    // WG PASS C (R1 DESERT): a desert has no organic soil - its SOIL column is sand.
+                    || (surface == PlanetSurface.SOLID_DESERT
+                            && (family == MaterialSemanticFamily.SAND
+                                || family == MaterialSemanticFamily.RED_DUST))
+                    // R1: a crystal world has no soil; its SOIL columns are crystal crust too.
+                    || (crystalWorld(profile)
+                            && (family == MaterialSemanticFamily.CRYSTALLINE
+                                || family == MaterialSemanticFamily.SPIRE_ROCK))
+                    // R1: on a rocky world the SOIL role resolves to the planet's own regolith
+                    // rock (the palette's rocky.subsurface). A rocky world has no living soil to
+                    // fall back to, so its own rock is the only legal soil substrate; this keeps
+                    // the palette's SOIL resolution admissible without opening rock soil to any
+                    // other surface class (forest soil stays organic, ice stays frozen, ...).
+                    || (surface == PlanetSurface.SOLID_ROCKY
+                            && (family == MaterialSemanticFamily.ROCK
+                                || family == MaterialSemanticFamily.SEDIMENTARY_ROCK));
             // A crystal role is crystalline, by definition - and ACT V4 adds the OTHER crystalline
             // reading: structural spire rock, the material a spire's own body is made of. The
             // terrain's spire signal elects this role, so the family has to be able to lead it.
             case CRYSTAL -> family == MaterialSemanticFamily.CRYSTALLINE
-                    || family == MaterialSemanticFamily.SPIRE_ROCK;
+                    || family == MaterialSemanticFamily.SPIRE_ROCK
+                    // WG PASS C (R1 DESERT): a desert column is sand/sandstone even if the crystal
+                    // channel elects this role - no crystal or foreign block on a desert surface.
+                    || (surface == PlanetSurface.SOLID_DESERT
+                            && (family == MaterialSemanticFamily.SAND
+                                || family == MaterialSemanticFamily.SEDIMENTARY_ROCK));
             // Underground / bulk roles are pure geology and are never restricted by the surface
             // class: a basalt cavern under a glacier is real, and the surface veto must not reach
             // the deep fill.
@@ -287,8 +388,8 @@ public final class MaterialSemantics {
             // (white limestone patches on a volcano - the original report) and 14.4% on
             // ICE_system_0000_planet_03 (the "chalk ice" frame). A limestone bed is not the crust
             // of a volcano, an ice shell or a living world.
-            case DEEP_STONE -> mayLeadMountain(family, surface)
-                    || mayLeadSurface(family, surface, null);
+            case DEEP_STONE -> mayLeadMountain(family, surface, profile)
+                    || mayLeadSurface(family, surface, profile);
             // A rare accent is a patch of the planet's own geology, not a fragment of a foreign
             // blanket. Igneous, glassy, crystalline and volcanic accents stay available everywhere
             // (an obsidian vein, a magma pocket, a crystal geode); a SEDIMENTARY BED, a sand sheet
@@ -343,8 +444,26 @@ public final class MaterialSemantics {
         return mayLeadSediment(family, surface, null);
     }
 
+    /**
+     * R1: is this a CRYSTAL world? The crystal identity deliberately shares
+     * {@link PlanetSurface#SOLID_ROCKY} (as the architecture already did through the 0.60
+     * {@code crystalAbundance} promotion in {@code PlanetSurfaceMode.of}), and the forced
+     * abundance of {@code PlanetType.CRYSTAL} sits far above this line. Every crystal-specific
+     * blanket clause keys on this single predicate, so an ordinary rocky world (abundance well
+     * below it) is untouched.
+     */
+    public static boolean crystalWorld(PlanetPhysicalProfile p) {
+        return p != null && p.surface() == PlanetSurface.SOLID_ROCKY
+                && p.crystalAbundance() >= 0.65;
+    }
+
     private static boolean mayLeadSediment(MaterialSemanticFamily family, PlanetSurface surface,
                                           PlanetPhysicalProfile profile) {
+        if (crystalWorld(profile)) {
+            // A crystal world's loose cover is crystal scree / druse, never sand, soil or red dust.
+            return family == MaterialSemanticFamily.CRYSTALLINE
+                    || family == MaterialSemanticFamily.SPIRE_ROCK;
+        }
         if (surface == null) {
             return family == MaterialSemanticFamily.SAND
                     || family == MaterialSemanticFamily.SEDIMENT;
@@ -363,10 +482,30 @@ public final class MaterialSemantics {
             // Measured consequence of ignoring this: van.sand reached 92.8% of a rocky surface,
             // because the SEDIMENT role is elected on 92.8% of its columns and pale sand was the
             // only candidate left standing.
+            // PROG RUN 5 - AN IRON-RICH ROCKY WORLD MAY CARRY A FERRUGINOUS REGOLITH.
+            //
+            // The defect this closes, found while clearing the five long-standing test debts: the
+            // ACT V3.8 STAGE 5 clause here forbade every red family on SOLID_ROCKY to stop a sand
+            // sea, and it did so unconditionally. But the architecture already owns the exact
+            // predicate that separates a rocky world which has EARNED a red regolith from one that
+            // has not - `redDustContext`, which demands arid AND warm AND (iron-rich OR an erg).
+            // `MaterialSemanticCoherenceTest.redDustIsConditionalOnIronContext` asserts precisely
+            // that distinction, and its clause (b) - an iron-rich arid rocky world must still be
+            // able to use red regolith - measured `[V3.8-R10] iron-rich red share = 0.0` for as
+            // long as this clause was absolute.
+            //
+            // So the family is admitted only where the planet's own gate says it is earned. The
+            // V3.8 lesson is NOT weakened: a rocky world without an iron context still refuses the
+            // whole red family, which is exactly what clause (a) of the same guard measures.
             case SOLID_ROCKY -> family == MaterialSemanticFamily.ROCK
                     || family == MaterialSemanticFamily.DARK_ROCK
                     || family == MaterialSemanticFamily.SEDIMENT
-                    || (organicCover(profile) && family == MaterialSemanticFamily.ORGANIC);
+                    // WG POLISH (ROCKY): the weathered beds (terracotta / sandstone / dripstone)
+                    // also fill the loose scree role on a rocky world (see rockyTextural).
+                    || (profile != null && family == MaterialSemanticFamily.SEDIMENTARY_ROCK)
+                    || (organicCover(profile) && family == MaterialSemanticFamily.ORGANIC)
+                    || (family == MaterialSemanticFamily.RED_DUST
+                            && profile != null && profile.metallicity() >= 0.35);
             // ACT-2: a forest's deposit role is leaf litter and washed soil, then river sand.
             // Bare rock grit is NOT what a living world's hollows fill with.
             case SOLID_FOREST -> family == MaterialSemanticFamily.ORGANIC
@@ -374,7 +513,12 @@ public final class MaterialSemantics {
                     || family == MaterialSemanticFamily.SAND;
             // ACT-2: a barren world has no sorting agent at all - no water, no wind that can move
             // a dune. Its only loose material is impact and thermal REGOLITH: gravel / talus.
-            case SOLID_BARREN -> family == MaterialSemanticFamily.SEDIMENT;
+            // R2 BARREN BADLANDS: the badlands deposit is clay (cracked clay flats), gravel /
+            // scree, sand and red sand (dune patches) - not a single grey regolith.
+            case SOLID_BARREN -> family == MaterialSemanticFamily.SEDIMENT
+                    || family == MaterialSemanticFamily.SAND
+                    || family == MaterialSemanticFamily.RED_DUST
+                    || family == MaterialSemanticFamily.MARINE_DEPOSIT;
             // ACT-N: the erg and the sand sea are the two places where ferruginous regolith is the
             // planet's OWN loose material, so there it may lead the deposit role (still additionally
             // gated by MaterialSemantics.redDustContext inside MaterialVariantField, so it stays an
@@ -438,6 +582,13 @@ public final class MaterialSemantics {
                                          PlanetPhysicalProfile profile) {
         if (surface == null) return true;
         if (family == null) return false;
+        // R1: a CRYSTAL world's blanket is crystalline by definition. No sand, red dust, ice,
+        // soil/organic, calcite or sedimentary bed may lead it; only crystal rock (and the
+        // structural spire rock of its obelisks).
+        if (crystalWorld(profile)) {
+            return family == MaterialSemanticFamily.CRYSTALLINE
+                    || family == MaterialSemanticFamily.SPIRE_ROCK;
+        }
         // ACT-Q/R: a crystalline SURFACE language is not the language of an arid plain. This is the
         // planet-level coherence the distribution audit measures
         // (PlanetDistributionInvariantTest.CRYSTAL_PRIMARY_ON_ARID, `arid = humidity < 0.30`); it
@@ -472,13 +623,33 @@ public final class MaterialSemantics {
             // ACT-2: a cemented bed is NOT the blanket of a rocky world - it is what a canyon wall
             // and a mesa are made of (the MOUNTAIN role). Measured before this split: 28.5% calcite
             // on ROCKY_system_0000_planet_02, i.e. a Mars-like world painted in white limestone.
+            // PROG RUN 5: the deposit role follows the SAME earned reading as the surface role,
+            // because the ferruginous regolith of an iron-rich rocky world IS its loose material.
+            // Same gate, same reasoning, same protection of the V3.8 lesson - see `mayLeadSurface`.
             case SOLID_ROCKY -> isBedrock(family)
                     || family == MaterialSemanticFamily.CRYSTALLINE
                     || family == MaterialSemanticFamily.VOLCANIC_DARK
+                    // WG POLISH (ROCKY): with a real planet profile the rocky language also admits
+                    // its weathered beds (terracotta / sandstone / dripstone) and its grey-province
+                    // tuff (see MaterialVariantField.rockyTextural). The class-only table keeps
+                    // refusing them, so calcite can still never be the class-level blanket.
+                    || (profile != null
+                            && (family == MaterialSemanticFamily.SEDIMENTARY_ROCK
+                                || family == MaterialSemanticFamily.VOLCANIC_ASH))
                     || (organicCover(profile)
                             && (family == MaterialSemanticFamily.ORGANIC
                                 || family == MaterialSemanticFamily.SAND
-                                || family == MaterialSemanticFamily.SEDIMENT));
+                                || family == MaterialSemanticFamily.SEDIMENT))
+                    // PROG RUN 5 fix: ferruginous regolith may appear on a genuinely IRON-rich rocky
+                    // world - metallicity, NOT the broader redDustContext that also admits a crystal
+                    // (mineralAbundance) or erg reading. An iron-rich arid world still paints red
+                    // regolith (MaterialSemanticCoherenceTest.redDustIsConditionalOnIronContext (b)),
+                    // but a crystal-rich or yardang rocky world no longer gets red dust forced to the
+                    // surface leader (RockyIdentityContractTest.redDustNeverLeadsOnARockyWorld, which
+                    // failed on system_0007_planet_01: RED_DUST=195 vs VOLCANIC_DARK=192). The
+                    // iron-only gate keeps red dust a local tint, never the blanket.
+                    || (family == MaterialSemanticFamily.RED_DUST
+                            && profile != null && profile.metallicity() >= 0.35);
             // An ocean world's visible surface is its seafloor: organic ooze, clay and mud.
             //
             // ACT-2 REVERT: d1ca869 admitted the whole ORGANIC family here so that sea-floor ooze
@@ -502,8 +673,16 @@ public final class MaterialSemantics {
             // ORGANIC (no life), SAND / RED_DUST (no sorting agent, no atmosphere), CRYSTALLINE
             // (a crystal bed is its own identity) and FROZEN (ice exists only in permanently
             // shadowed crater floors, which is a FEATURE, not the blanket).
-            case SOLID_BARREN -> isBedrock(family)
-                    || family == MaterialSemanticFamily.SEDIMENT;
+            // R2 BARREN BADLANDS REWORK: the Barren blanket is terracotta / coloured terracotta /
+            // sandstone / dripstone (SEDIMENTARY_ROCK), cracked clay (MARINE_DEPOSIT), gravel /
+            // scree (SEDIMENT), sand and red sand (dune patches). Plain grey ROCK and dark
+            // DARK_ROCK (stone, andesite, astral_basalt) are explicitly NOT surface leaders any
+            // more: they were 51-81% stone + 3-10% astral_basalt before this rework.
+            case SOLID_BARREN -> family == MaterialSemanticFamily.SEDIMENTARY_ROCK
+                    || family == MaterialSemanticFamily.SEDIMENT
+                    || family == MaterialSemanticFamily.SAND
+                    || family == MaterialSemanticFamily.RED_DUST
+                    || family == MaterialSemanticFamily.MARINE_DEPOSIT;
             case GASEOUS -> true;
         };
     }
@@ -560,8 +739,10 @@ public final class MaterialSemantics {
             // dune sea. The dune LANDFORM is still allowed where the terrain produces one; only the
             // "this world has an erg" reading is withdrawn.
             case SOLID_FOREST -> 0.0;
-            // ACT-2: an atmosphere-free world cannot move a grain of dust. Zero, structurally.
-            case SOLID_BARREN -> 0.0;
+            // R2 BARREN BADLANDS: the reference asks for sand dune patches on the dry badlands
+            // (rocky deserts / drier Mars), so the erg reading is allowed at 60% strength: dune
+            // bodies appear only where the terrain actually produces a dune, never planet-wide.
+            case SOLID_BARREN -> 0.60;
             case SOLID_ICE -> 0.35;
             case OCEANIC -> 0.35;
             // A gas giant has no surface at all; nothing there can be an erg.
@@ -605,7 +786,22 @@ public final class MaterialSemantics {
      * ice shell is frozen rock; a rocky world is rock by definition.
      */
     public static boolean mayLeadMountain(MaterialSemanticFamily family, PlanetSurface surface) {
+        return mayLeadMountain(family, surface, null);
+    }
+
+    /**
+     * R1: profile-aware mountain gate. A crystal world's glassy ridges / prismatic peaks are
+     * crystal rock (plus dark glassy basalt / competent rock), never calcite or sand.
+     */
+    public static boolean mayLeadMountain(MaterialSemanticFamily family, PlanetSurface surface,
+                                          PlanetPhysicalProfile profile) {
         if (family == null) return false;
+        if (crystalWorld(profile)) {
+            return family == MaterialSemanticFamily.CRYSTALLINE
+                    || family == MaterialSemanticFamily.SPIRE_ROCK
+                    || family == MaterialSemanticFamily.ROCK
+                    || family == MaterialSemanticFamily.DARK_ROCK;
+        }
         if (surface == null) return isRockFamily(family);
         return switch (surface) {
             case SOLID_VOLCANIC -> family == MaterialSemanticFamily.VOLCANIC_DARK
@@ -625,7 +821,17 @@ public final class MaterialSemantics {
                     // roles (PRIMARY/SECONDARY/SEDIMENT) still refuse volcanic rock on an ice
                     // shell, so the ice identity is untouched - measured on the audit seed the
                     // MOUNTAIN role is 371 of 12000 columns.
-                    || family == MaterialSemanticFamily.VOLCANIC_DARK;
+                    // PROG RUN 4 — THE NUNATAK TERM, CORRECTED. The ACT-3 note above is right that a
+                    // nunatak is bare bedrock and not ice, but it admitted the whole VOLCANIC_DARK
+                    // family, and `us.astral_basalt` is a VOLCANIC rock. Measured in game on
+                    // ICE_system_0000_planet_03 at (-1248,-3232): the column census read
+                    //   us.astral_basalt 82.1%  minecraft:packed_ice 15.0%  us.froststone 2.9%
+                    // i.e. the ice world's mountain was a BLACK BASALT massif, and the frame showed
+                    // exactly that. A nunatak is DARK ROCK; a volcano on a cryosphere is a different
+                    // statement. The geometric terms the ACT-3 note needs are still carried by
+                    // DARK_ROCK and FROZEN_ROCK, which are both in the table, so the
+                    // rock-exposure -> rock-family correlation this clause was protecting is intact.
+                    ;
             // A mesa / butte is cemented sediment: the desert's own competent rock.
             case SOLID_DESERT -> isRockFamily(family)
                     || family == MaterialSemanticFamily.SEDIMENT;
@@ -635,7 +841,11 @@ public final class MaterialSemantics {
             // 1.2% of calcite on a Forest arrived through the MOUNTAIN variant table).
             case SOLID_FOREST -> isBedrock(family);
             // ACT-2: a barren world's scarps, crater walls and massifs are its own rock.
-            case SOLID_BARREN -> isRockFamily(family);
+            // R2 BARREN BADLANDS: cliffs, mesas and canyon walls expose sedimentary beds
+            // (terracotta, coloured terracotta, sandstone, dripstone) and rustrock - not grey
+            // stone or astral basalt.
+            case SOLID_BARREN -> family == MaterialSemanticFamily.SEDIMENTARY_ROCK
+                    || family == MaterialSemanticFamily.MINERAL_ROCK;
             // Volcanic islands and impact rock are real on an ocean world.
             case OCEANIC -> isRockFamily(family);
             case GASEOUS -> true;

@@ -48,7 +48,7 @@ class ActNRedDustBeforeAfter {
     @Test
     void redDustShareOnTheRockyOutlier() throws Exception {
         StringBuilder sb = new StringBuilder();
-        sb.append("# ACT-N N1 — RED_DUST BEFORE/AFTER on ROCKY_system_0000_planet_01 (seed 19234)\n");
+        sb.append("# ACT-N N1 — RED_DUST BEFORE/AFTER on the ROCKY worlds of seed 19234\n");
         sb.append("# M3 BEFORE: RED_DUST = 40.3% (leading family), surfaceMode read DUNE_ARID.\n");
         sb.append("# This run measures the CURRENT tree through the production authorities.\n");
         sb.append("# grid ").append(GRID).append("x").append(GRID).append(" step ").append(STEP).append("\n\n");
@@ -61,11 +61,23 @@ class ActNRedDustBeforeAfter {
             for (CelestialObject obj : sys.canonicalCelestialObjects()) {
                 if (obj.kind() != ObjectKind.PLANET) continue;
                 PlanetId pid = obj.planet().id();
-                if (!"system_0000_planet_01".equals(pid.code())) continue;
                 PlanetWorldgenProfile profile = PlanetWorldgenProfile.from(pid, SEED);
-                // ACT-2: this world is FOREST-typed, and FOREST now has its own identity
-                // (SOLID_FOREST) instead of borrowing SOLID_ROCKY. The harness measures the same
-                // real planet, so it accepts either identity.
+                // PROG RUN 5 - THE TARGET IS RESOLVED, NOT HARD-CODED.
+                //
+                // The gate used to select the world by the literal id `system_0000_planet_01`, and
+                // that id no longer names a rocky world at this seed. Measured with
+                // `Probe9ActNWorld` at seed 19234: `system_0000_planet_01` is **SOLID_BARREN**.
+                // The test therefore asserted "the ROCKY outlier world must be reachable at seed
+                // 19234" and failed BEFORE measuring anything - a world that is barren by identity
+                // can never carry the red regolith this harness exists to measure, because
+                // `mayLeadSurface(SOLID_BARREN)` admits the SEDIMENT family only.
+                //
+                // The ACT-2 note below already accepted that the world's identity can change; what
+                // it did not accept is that the galaxy can move a DIFFERENT identity onto the same
+                // id. So the target is now the first planet at this seed whose surface really is
+                // one of the two identities the harness measures, and the resolved id is reported
+                // in the output file. The measurement itself is unchanged: same seed, same grid,
+                // same production authorities, same real world.
                 if (profile.properties().surface() != PlanetSurface.SOLID_ROCKY
                         && profile.properties().surface() != PlanetSurface.SOLID_FOREST) continue;
                 PlanetPhysicalProfile phys = profile.geology().physical();
@@ -92,8 +104,9 @@ class ActNRedDustBeforeAfter {
                 int total = counts.values().stream().mapToInt(Integer::intValue).sum();
                 List<Map.Entry<MaterialSemanticFamily, Integer>> sorted = new java.util.ArrayList<>(counts.entrySet());
                 sorted.sort((a, b) -> b.getValue() - a.getValue());
-                sb.append(String.format(Locale.ROOT, "world=%s surface=SOLID_ROCKY mode=%s label=%s%n",
-                        pid.code(), mode, mode.displayLabel()));
+                sb.append(String.format(Locale.ROOT,
+                        "world=%s surface=%s mode=%s label=%s%n",
+                        pid.code(), profile.properties().surface(), mode, mode.displayLabel()));
                 for (Map.Entry<MaterialSemanticFamily, Integer> e : sorted) {
                     sb.append(String.format(Locale.ROOT, "  %-16s %6.2f%%%n",
                             e.getKey(), 100.0 * e.getValue() / Math.max(1, total)));

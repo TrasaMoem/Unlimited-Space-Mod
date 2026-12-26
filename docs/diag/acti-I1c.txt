@@ -2,11 +2,11 @@
 The ceiling for any change confined to DuneMorphologyField / the dune budget.
 
 world                             A    budget max|dune| P90-P10(dune) P90-P10(all)
-system_0002_planet_01       28.0492   24.6833   47.8310      7.1960         37
-system_0005_planet_00       12.8190   11.2808   45.6044      6.1076         15
-system_0009_planet_00       21.7608   19.1495   49.9605      6.0067         48
-system_0017_planet_00       25.8143   22.7166   70.4628      8.5132         29
-system_0017_planet_01        7.7969    6.8613   68.2435      2.7932         20
+system_0002_planet_01       44.1635   38.8639   51.0060     11.2697         58
+system_0005_planet_00       43.5699   38.3415   48.9583     20.2920         55
+system_0009_planet_00       42.5301   37.4265   46.7740     11.6091         91
+system_0017_planet_00       43.8796   38.6140   71.8507     14.3311         49
+system_0017_planet_01       39.3866   34.6602   72.1610     13.8113        105
 
-mean P90-P10 of the DUNE TERM ALONE = 6.1233   (this is the total the dune layer can ever contribute)
-mean P90-P10 of the composed height = 29.8000
+mean P90-P10 of the DUNE TERM ALONE = 14.2626   (this is the total the dune layer can ever contribute)
+mean P90-P10 of the composed height = 71.6000

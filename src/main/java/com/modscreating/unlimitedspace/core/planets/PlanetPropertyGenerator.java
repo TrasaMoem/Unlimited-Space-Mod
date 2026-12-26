@@ -81,7 +81,7 @@ public final class PlanetPropertyGenerator {
                     priorType.temperatureMinK(), priorType.temperatureMaxK());
             double humGuess = humidityOf(p, priorType, legacyT);
             double watGuess = waterOf(p, priorType, humGuess);
-            AtmosphereType atmoGuess = atmosphereFor(priorType, legacyT, watGuess);
+            AtmosphereType atmoGuess = atmospherePriorFor(priorType, legacyT, watGuess);
             double densityDraw = clamp01(Seeds.rangeDouble(p, 4, 0.0, 1.0));
             // ACT 1 (audit item D): the atmosphere prior is only a WEAK bias — random variation
             // dominates (0.35 / 0.65 instead of 0.5 / 0.5), so the greenhouse term can no longer
@@ -132,9 +132,22 @@ public final class PlanetPropertyGenerator {
 
         // humidity, pushed down on very cold worlds
         double humidity = humidityOf(p, type, temperature);
+        // R1: a crystal world needs enough humidity for the MINERAL/crystal language to be
+        // admissible (MaterialSemantics refuses crystalline blankets on arid worlds). It is a
+        // salt-saturated, not a wet world, so it sits just above the arid threshold.
+        if (type == PlanetType.CRYSTAL) {
+            humidity = Math.max(humidity, 0.42);
+        }
 
         // water coverage: from humidity + type base; gas giants keep 0 solid water
         double water = waterOf(p, type, humidity);
+        // R2: a volcanic world has MAGMA/LAVA SEAS, not puddles. The type's own water base is
+        // 0.10, which put sea level near the terrain floor (measured sea 18..36, lava sea almost
+        // absent). A 20..28% fill makes the lowest basins a real lava sea (the fluid ecology on a
+        // hot volcanic world is MOLTEN, so this liquid is lava, not water).
+        if (type == PlanetType.VOLCANIC) {
+            water = Math.max(water, 0.20 + 0.08 * Seeds.fraction(p, 12));
+        }
 
         // atmosphere & density
         AtmosphereType atmosphere = atmosphereFor(type, temperature, water);
@@ -268,6 +281,10 @@ public final class PlanetPropertyGenerator {
             // substrate, not the surface language - see PlanetSurface.SOLID_FOREST / SOLID_BARREN.
             case FOREST -> PlanetSurface.SOLID_FOREST;
             case BARREN -> PlanetSurface.SOLID_BARREN;
+            // R1: CRYSTAL shares the rocky substrate but not its surface language: the forced
+            // crystal abundance (>= 0.65, see generateProperties) promotes it to the CRYSTAL
+            // surface mode and the semantic gates key on that abundance.
+            case CRYSTAL -> PlanetSurface.SOLID_ROCKY;
             case ROCKY -> PlanetSurface.SOLID_ROCKY;
         };
     }
@@ -276,12 +293,38 @@ public final class PlanetPropertyGenerator {
         return type == PlanetType.GAS_GIANT;
     }
 
+    /**
+     * Thermal-pass PRIOR atmosphere (only a weak greenhouse bias, 0.35 weight). Kept at the
+     * historical behaviour so the thermal solution is not moved; the FINAL atmosphere is
+     * reconciled to the solved climate in {@link #atmosphereFor}.
+     */
+    private static AtmosphereType atmospherePriorFor(PlanetType type, double temperature, double water) {
+        if (type == PlanetType.GAS_GIANT) return AtmosphereType.GASEOUS;
+        if (type == PlanetType.OCEAN && water > 0.4) return AtmosphereType.MODERATE;
+        if (water > 0.5) return AtmosphereType.DENSE;
+        if (temperature < 180.0) return AtmosphereType.THIN;
+        if (type == PlanetType.VOLCANIC) return AtmosphereType.CORROSIVE;
+        return AtmosphereType.TRACE;
+    }
+
+    /**
+     * FINAL atmosphere from the solved climate. A temperate solid world with open water
+     * outgasses a real atmosphere: the old rule returned TRACE for every solid world with
+     * water <= 0.5, i.e. oceans under a near-vacuum sky (PressureClass VACUUM/TRACE), which
+     * cannot hold a stable liquid phase (WaterPhaseModel 3.2) and made every temperate
+     * ROCKY/DESERT/OCEAN-with-water world canonically sterile.
+     */
     private static AtmosphereType atmosphereFor(PlanetType type, double temperature, double water) {
         if (type == PlanetType.GAS_GIANT) return AtmosphereType.GASEOUS;
         if (type == PlanetType.OCEAN && water > 0.4) return AtmosphereType.MODERATE;
         if (water > 0.5) return AtmosphereType.DENSE;
         if (temperature < 180.0) return AtmosphereType.THIN;
         if (type == PlanetType.VOLCANIC) return AtmosphereType.CORROSIVE;
+        // Temperate (not frozen) world with meaningful surface water: THIN or MODERATE air,
+        // both above the canonical habitability pressure floor (PressureClass >= THIN).
+        if (temperature >= 250.0 && water >= 0.30) {
+            return water >= 0.35 ? AtmosphereType.MODERATE : AtmosphereType.THIN;
+        }
         return AtmosphereType.TRACE;
     }
 
@@ -292,7 +335,8 @@ public final class PlanetPropertyGenerator {
     }
 
     private static double habitability(double temperature, double water, double humidity, PlanetType type) {
-        if (type == PlanetType.GAS_GIANT || type == PlanetType.VOLCANIC) return 0.0;
+        if (type == PlanetType.GAS_GIANT || type == PlanetType.VOLCANIC
+                || type == PlanetType.CRYSTAL) return 0.0;
         if (water < 0.05 || humidity < 0.05) return 0.0;
         if (temperature < 230.0 || temperature > 350.0) return 0.0;
         // smooth band around a comfortable range

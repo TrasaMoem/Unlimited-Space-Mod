@@ -12,8 +12,9 @@ public final class MountainSystemField {
 
     private final long mountainSeed;
 
-    /** ACT V3.1: shared envelope scratch (see MountainRangeField#envelopes). */
-    private final double[] envelopeScratch = new double[2];
+    /** ACT V3.1: per-thread envelope scratch (see MountainRangeField#envelopes). */
+    private final ThreadLocal<double[]> envelopeScratch =
+            ThreadLocal.withInitial(() -> new double[2]);
     public MountainSystemField(long planetSeed) {
         this.mountainSeed = Seeds.derive(planetSeed, "us.mountain.system");
     }
@@ -42,10 +43,11 @@ public final class MountainSystemField {
 
         // Core range and foothill envelopes. ACT V3.1: both from ONE smoothed cell field
         // (bit-identical, half the lattice reads).
+        double[] envelopes = envelopeScratch.get();
         MountainRangeField.envelopes(mountainSeed, effectiveCoverage, (int) warpX, (int) warpZ,
-                envelopeScratch);
-        double coreEnv = envelopeScratch[0];
-        double footBand = envelopeScratch[1];
+                envelopes);
+        double coreEnv = envelopes[0];
+        double footBand = envelopes[1];
 
         // Ridged crest profile with sharpness inversely proportional to erosion
         double crest = MountainRangeField.crest(mountainSeed, widthMul, (int) warpX, (int) warpZ);

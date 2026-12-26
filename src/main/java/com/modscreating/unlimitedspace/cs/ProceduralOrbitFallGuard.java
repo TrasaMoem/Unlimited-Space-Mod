@@ -2,6 +2,9 @@ package com.modscreating.unlimitedspace.cs;
 
 import com.modscreating.unlimitedspace.UnlimitedSpace;
 import com.modscreating.unlimitedspace.core.destination.ProceduralDimension;
+import com.modscreating.unlimitedspace.core.planets.PlanetId;
+import com.modscreating.unlimitedspace.core.stars.StarSystemId;
+import com.modscreating.unlimitedspace.nav.AdminNav;
 import com.rae.creatingspace.content.planets.CSDimensionUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -64,6 +67,17 @@ public final class ProceduralOrbitFallGuard {
             if (dim.kind() != ProceduralDimension.Kind.PLANET_ORBIT
                     && dim.kind() != ProceduralDimension.Kind.MOON_ORBIT
                     && dim.kind() != ProceduralDimension.Kind.STAR_ORBIT) {
+                DESCENT_LOGGED.remove(p.getUUID());
+                continue;
+            }
+
+            // GAS GIANT: landing is disabled, so there is no surface world to materialise and no
+            // surface descent. The orbit's orbitedBody points at the always-loaded overworld (see
+            // ProceduralRocketAccessibleDimensionFactory.planetOrbit), so a zero-g orbit drop can
+            // never resolve a null ServerLevel.
+            if (dim.kind() == ProceduralDimension.Kind.PLANET_ORBIT
+                    && AdminNav.isGasGiantPlanet(server,
+                            PlanetId.of(StarSystemId.of(dim.systemIndex()), dim.planetIndex()))) {
                 DESCENT_LOGGED.remove(p.getUUID());
                 continue;
             }

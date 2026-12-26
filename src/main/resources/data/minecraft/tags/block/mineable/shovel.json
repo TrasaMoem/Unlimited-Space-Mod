@@ -3,6 +3,11 @@
     "values":  [
                    "unlimitedspace:red_dust",
                    "unlimitedspace:frost_soil",
-                   "unlimitedspace:salt_crust"
+                   "unlimitedspace:salt_crust",
+                   "unlimitedspace:quicksand",
+                   "unlimitedspace:pale_sand",
+                   "unlimitedspace:amber_sand",
+                   "unlimitedspace:rust_sand",
+                   "unlimitedspace:dark_sand"
                ]
 }

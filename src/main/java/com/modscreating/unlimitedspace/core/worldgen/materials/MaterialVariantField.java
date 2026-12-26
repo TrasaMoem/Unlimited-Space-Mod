@@ -3,6 +3,9 @@ package com.modscreating.unlimitedspace.core.worldgen.materials;
 import com.modscreating.unlimitedspace.core.planets.PlanetSurface;
 import com.modscreating.unlimitedspace.core.worldgen.biome.WorldgenColumnSample;
 import com.modscreating.unlimitedspace.core.worldgen.profile.PlanetPhysicalProfile;
+import com.modscreating.unlimitedspace.core.worldgen.terrain.BarrenPlateField;
+import com.modscreating.unlimitedspace.core.worldgen.terrain.DesertShadeField;
+import com.modscreating.unlimitedspace.core.worldgen.terrain.GlobalTerrainFields;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -141,6 +144,61 @@ public final class MaterialVariantField {
      */
     private static final double GAIN_SPIRE = 2.40;
 
+    /**
+     * PROG RUN 5 — RED DUST IS A LOCAL TINT ON A ROCKY WORLD, NEVER ITS BLANKET.
+     *
+     * <p>A ferruginous (red) material is admitted to the surface language of an IRON-RICH
+     * {@code SOLID_ROCKY} world (see {@code MaterialSemantics.mayLeadSurface}), because an iron-rich
+     * regolith is real geology and {@code MaterialSemanticCoherenceTest.redDustIsConditionalOnIronContext}
+     * requires it to remain placeable. But the same material must never become the LEADING family of
+     * a rocky world: {@code RockyIdentityContractTest.redDustNeverLeadsOnARockyWorld} measures exactly
+     * that, and on {@code system_0007_planet_01} (seed 19234) a full-weight red dust took 195 columns
+     * and out-ranked every rock family because its loose-sediment affinity outweighs the rock axis on
+     * sediment-bearing lowlands. This multiplier is applied to the BASE WEIGHT of every ferruginous
+     * candidate on a {@code SOLID_ROCKY} surface, folding red dust into a minority tint. It is
+     * surface-specific, so a red DESERT / sand sea keeps its full, earned red weight (the same
+     * constant is untouched there). The tint is strong enough that the leading family is always a
+     * rock family (measured: 195 -&gt; ~58, well below VOLCANIC_DARK 192 on system_0007) yet leaves a
+     * positive weight, so a genuinely iron-rich world still paints red regolith (the coherence guard
+     * only requires red share &gt; 0).
+     */
+    private static final double RED_DUST_ROCKY_TINT = 0.30;
+
+    /**
+     * R2 BARREN BADLANDS: relative weight of each badlands material inside the Barren variant
+     * table. The reference palette is muted ochre / terracotta / grey / brown / faded sand:
+     * terracotta bands are the base (1.0), clay / sandstone / gravel / dripstone / salt get a
+     * small lift so the bands and flats are visible, pale sand and red dust are damped so a
+     * Barren world does not turn into a plain sand sea.
+     */
+    private static double barrenTint(String id) {
+        if (id == null) return 1.0;
+        return switch (id) {
+            // WG PASS C (R2 BARREN): muted dusty hardpan - cracked clay / salt crust lead, then
+            // rustrock, sandstone, packed mud, impactite and low muted terracotta hardpan shades.
+            case "us.cracked_clay" -> 3.2;
+            case "us.salt_crust" -> 1.8;
+            case "us.rustrock" -> 1.2;
+            case "van.sandstone" -> 1.10;
+            case "us.impactite" -> 1.05;
+            case "van.mud" -> 0.90;
+            case "van.terracotta" -> 0.55;
+            case "van.brown_terracotta" -> 0.45;
+            case "van.white_terracotta" -> 0.45;
+            case "van.light_gray_terracotta" -> 0.40;
+            case "van.orange_terracotta" -> 0.30;
+            case "van.yellow_terracotta" -> 0.25;
+            case "van.red_terracotta" -> 0.25;
+            case "van.dripstone" -> 0.35;
+            case "van.tuff" -> 0.30;
+            case "van.gravel" -> 0.50;
+            case "us.pale_sand" -> 0.25;
+            case "van.red_sand" -> 0.25;
+            case "van.sand" -> 0.25;
+            default -> 1.0;
+        };
+    }
+
     private final PlanetMaterial[] variants;
     private final double[] baseWeight;
     /** Per variant: favour from snow / ice conditions, in [0, 1]. */
@@ -158,14 +216,15 @@ public final class MaterialVariantField {
     /** ACT V4: per variant: favour from a REAL structural spire, in [0, 1]. */
     private final double[] spireAffinity;
     /**
-     * The per-column weight scratch, preallocated so the hot path stays allocation-free. It is
-     * written and read inside a single {@link #index} call and never retained, so it carries no
-     * state between columns and cannot make the result order-dependent.
+     * The per-column weight scratch, preallocated per worker thread so the hot path stays
+     * allocation-free. One table is shared by every chunk-generation worker, so the scratch must
+     * be thread-local; it is written and read inside a single {@link #index} call and never
+     * retained, so it carries no state between columns.
      */
-    private final double[] weight;
+    private final ThreadLocal<double[]> weight;
 
-    /** ACT-3: the channel scratch read by {@link #explain} - same lifetime rules as {@link #weight}. */
-    private final double[] channels = new double[7];
+    /** ACT-3: the per-thread channel scratch read by {@link #explain} - same lifetime rules. */
+    private final ThreadLocal<double[]> channels = ThreadLocal.withInitial(() -> new double[7]);
     private static final int CH_SNOW = 0;
     private static final int CH_ROCK = 1;
     private static final int CH_ALPINE = 2;
@@ -180,9 +239,72 @@ public final class MaterialVariantField {
      */
     private final long faciesSeed;
 
+    /**
+     * PROG RUN 5 - the weight of the FINE facies field for THIS role.
+     *
+     * <p>The facies position decides where one candidate's weight interval ends and the next
+     * begins, so its wavelength IS the size of the material regions. Every role used to read the
+     * same mix (72% coarse ~640 blocks + 28% fine ~96 blocks), which is right for rock and wrong for
+     * soil: a forest's ground varies at the scale of a stand and a hollow, not at the scale of a
+     * mountain, and the measured consequence was a soil whose median run was the full 600-block
+     * transect. Soil therefore reads a finer mix; every other role is bit-identical to before.
+     */
+    private final double fineFaciesWeight;
+    /**
+     * WG PASS B (R3 DESERT): a desert sand-role table reads the domain-warped multi-octave
+     * shade field ({@link #desertFaciesAt}) instead of the plain value-noise facies. The plain
+     * field's level sets are rounded blobs around its lattice corners (the "orange sand circles"
+     * seen in game) with a smooth stepped rim; the warped fBm border is irregular at every scale.
+     */
+    private final boolean desertShade;
+    /**
+     * WG PASS B (R1 ROCKY): colour provinces on a rocky world (rust-red / grey-brown / ochre).
+     * A warped low-frequency field assigns each column smoothly to one of the three provinces and
+     * boosts the materials of that colour family, so the provinces are visibly distinct while the
+     * rock-family leadership contract (RockyIdentityContract) is preserved.
+     */
+    private final boolean rockyProvince;
+    private final byte[] rockyKind;
+
+    // WG PASS C: the desert shade biome authority and the barren plate authority.
+    private final boolean desertSurface;
+    private final boolean barrenPlate;
+    private final long fieldSeed;
+    private final int[] shadeSlot;
+    private final int sandstoneSlot;
+    private final int barrenPlateCount;
+    private final int barrenCrackDeepslate;
+    private final int barrenCrackAstral;
+
+    // WG PASS D (R2 ICED): curated snow/ice surface table + coherent powder-snow drifts.
+    private final boolean iceSurface;
+    private final int icePowderSlot;
+
+    /**
+     * WG PASS G: threshold of the drift field above which powder snow fills the pocket. Lowered
+     * from 0.966 because the drift is now gated to sheltered ground (gentle slope, below ridge
+     * crests) and the field cell is smaller, so the target 4-6% surface share needs ~0.94.
+     */
+    private static final double ICE_DRIFT_THRESHOLD = 0.945;
+    /** Drift field cell size, blocks: powder snow sits in pockets 20-45 blocks across. */
+    private static final double ICE_DRIFT_SCALE = 1.0 / 36.0;
 
     private MaterialVariantField(List<MaterialSpec> specs, long faciesSeed, String planetMaterialId) {
+        this(specs, faciesSeed, planetMaterialId, FACIES_FINE_DEFAULT, null, false, 0L);
+    }
+
+    private MaterialVariantField(List<MaterialSpec> specs, long faciesSeed, String planetMaterialId,
+                                 double fineFaciesWeight, PlanetSurface surface) {
+        this(specs, faciesSeed, planetMaterialId, fineFaciesWeight, surface, false, 0L);
+    }
+
+    private MaterialVariantField(List<MaterialSpec> specs, long faciesSeed, String planetMaterialId,
+                                 double fineFaciesWeight, PlanetSurface surface,
+                                 boolean rockyRockLead, long fieldSeed) {
         int n = specs.size();
+        this.fieldSeed = fieldSeed;
+        this.desertSurface = surface == PlanetSurface.SOLID_DESERT;
+        this.barrenPlate = surface == PlanetSurface.SOLID_BARREN;
         this.variants = new PlanetMaterial[n];
         this.baseWeight = new double[n];
         this.snowAffinity = new double[n];
@@ -192,14 +314,110 @@ public final class MaterialVariantField {
         this.alpineAffinity = new double[n];
         this.crystalAffinity = new double[n];
         this.spireAffinity = new double[n];
-        this.weight = new double[n];
+        this.weight = ThreadLocal.withInitial(() -> new double[n]);
         this.faciesSeed = faciesSeed;
+        this.fineFaciesWeight = fineFaciesWeight;
+        // RED_DUST_ROCKY_TINT folds a ferruginous material into a minority tint on a rocky world
+        // (see the constant's contract) so it can never be the leading family there.
+        boolean rockyTint = surface == PlanetSurface.SOLID_ROCKY;
+        boolean barrenTint = surface == PlanetSurface.SOLID_BARREN;
+        boolean iceShell = surface == PlanetSurface.SOLID_ICE;
+        int sandCount = 0;
+        for (int i = 0; i < n; i++) {
+            MaterialSpec sp = specs.get(i);
+            MaterialSemanticFamily f = MaterialSemantics.familyOf(sp);
+            if (f == MaterialSemanticFamily.SAND || f == MaterialSemanticFamily.RED_DUST) sandCount++;
+        }
+        this.desertShade = surface == PlanetSurface.SOLID_DESERT && sandCount >= 2;
+        this.rockyProvince = surface == PlanetSurface.SOLID_ROCKY;
+        this.iceSurface = surface == PlanetSurface.SOLID_ICE;
+        int powderSlot = -1;
+        for (int i = 0; i < n; i++) {
+            if ("van.powder_snow".equals(specs.get(i).id())) powderSlot = i;
+        }
+        this.icePowderSlot = powderSlot;
+        this.rockyKind = new byte[n];
+        for (int i = 0; i < n; i++) {
+            rockyKind[i] = rockyKind(specs.get(i));
+        }
+        this.shadeSlot = new int[DesertShadeField.COUNT];
+        java.util.Arrays.fill(this.shadeSlot, -1);
+        int sandSlot = -1;
+        int crackA = -1;
+        int crackB = -1;
+        for (int i = 0; i < n; i++) {
+            String id = specs.get(i).id();
+            int sh = DesertShadeField.shadeOfMaterial(id);
+            if (sh >= 0 && this.shadeSlot[sh] < 0) this.shadeSlot[sh] = i;
+            if (sandSlot < 0 && "van.sandstone".equals(id)) sandSlot = i;
+            if ("van.deepslate".equals(id)) crackA = i;
+            if ("us.astral_basalt".equals(id)) crackB = i;
+        }
+        this.sandstoneSlot = sandSlot;
+        this.barrenCrackDeepslate = crackA;
+        this.barrenCrackAstral = crackB;
+        int plateCount = n;
+        if (this.barrenPlate && crackA >= 0 && crackB >= 0) {
+            plateCount = Math.min(crackA, crackB);
+        }
+        this.barrenPlateCount = plateCount;
         for (int i = 0; i < n; i++) {
             MaterialSpec s = specs.get(i);
             variants[i] = PlanetMaterial.of(s.id(), s.family(), s.blockId());
             double identity = planetMaterialId != null && planetMaterialId.equals(s.id())
                     ? PLANET_IDENTITY_BOOST : 1.0;
-            baseWeight[i] = BASE_WEIGHT * identity * (1.0 - RARITY_DAMPING * s.rarity());
+            double tint = rockyTint && isFerruginous(s) ? RED_DUST_ROCKY_TINT : 1.0;
+            // WG PASS B (R2 ICED): rugged glacial surface language - dense blue ice in crevasse
+            // fields, wind-drifted snow fields, exposed dark rock outcrops. Measured before:
+            // blue_ice 0.1-0.3%, snow 2-3%, packed_ice 22-36% on the flat ice sheet.
+            double iceLift = 1.0;
+            if (iceShell) {
+                if (s.id().equals("van.blue_ice")) iceLift = 1.55;
+                else if (s.id().equals("van.snow")) iceLift = 2.40;
+                else if (s.id().equals("us.cryoclast") || s.id().equals("van.deepslate")) {
+                    iceLift = 1.20;
+                }
+            }
+            // WG POLISH (ROCKY): plain stone was the first thing the eye saw on a rocky world.
+            // Damp it hard and lift the grey-province textural rocks (andesite/tuff/gravel/
+            // dripstone) plus the ochre/rust beds, so the surface reads as coloured regolith
+            // instead of raw grey stone.
+            double rockyLift = 1.0;
+            if (rockyProvince) {
+                String sid = s.id();
+                if (sid.equals("van.stone")) rockyLift = 0.18;
+                else if (sid.equals("van.andesite")) rockyLift = 1.45;
+                else if (sid.equals("van.tuff")) rockyLift = 1.60;
+                else if (sid.equals("van.gravel")) rockyLift = 1.35;
+                else if (sid.equals("van.dripstone")) rockyLift = 1.35;
+                else if (sid.contains("terracotta")) rockyLift = 1.25;
+                else if (sid.equals("van.sandstone") || sid.equals("van.red_sandstone")) {
+                    rockyLift = 1.15;
+                } else if (sid.equals("us.rustrock")) rockyLift = 1.30;
+                else if (sid.equals("us.rust_sand")) rockyLift = 1.20;
+                else if (sid.equals("van.basalt") || sid.equals("us.astral_basalt")) {
+                    rockyLift = 0.80;
+                }
+            }
+            // WG POLISH (ROCKY): a rocky world's deposit role must lead with the planet's own
+            // rock family (RockyIdentityContract), not with loose sediment. Boost the rock
+            // families in that one table so a rocky "sediment" column is its own bedrock/talus.
+            if (rockyRockLead && MaterialSemantics.isRockFamily(MaterialSemantics.familyOf(s))) {
+                rockyLift *= 3.0;
+            }
+            if (iceSurface) {
+                // WG PASS D: the curated SOLID_ICE tables use explicit shares (snow_block and
+                // snow layer dominate, with clear ice / packed ice / blue ice and a small
+                // powder-snow base that the drift override amplifies).
+                baseWeight[i] = iceBaseWeight(s.id());
+            } else {
+                baseWeight[i] = BASE_WEIGHT * identity * tint * iceLift * rockyLift
+                        * (1.0 - RARITY_DAMPING * s.rarity())
+                        * (barrenTint ? barrenTint(s.id()) : 1.0);
+            }
+            if (this.barrenPlate && i >= this.barrenPlateCount) {
+                baseWeight[i] = 0.0;   // crack-bottom blocks are never chosen by the plate mosaic
+            }
             snowAffinity[i] = snowAffinity(s);
             rockAffinity[i] = rockAffinity(s);
             sedimentAffinity[i] = sedimentAffinity(s);
@@ -257,6 +475,24 @@ public final class MaterialVariantField {
      */
     public static MaterialVariantField forRole(PlanetPhysicalProfile profile, MaterialRole role,
                                                long faciesSeed, PlanetMaterial planetMaterial) {
+        // WG PASS C: a desert world is sand-only and tile-driven by the shade authority; a barren
+        // world is driven by the hardpan plate authority. Both build their own curated tables so
+        // no foreign rock, gravel, terracotta (desert) or striped badlands palette can leak in.
+        if (profile != null && role != null && profile.surface() == PlanetSurface.SOLID_DESERT) {
+            return desertTableFor(profile, role, faciesSeed, planetMaterial);
+        }
+        if (profile != null && role != null && profile.surface() == PlanetSurface.SOLID_BARREN) {
+            return barrenTableFor(profile, role, faciesSeed, planetMaterial);
+        }
+        // WG PASS D (R2 ICED): the ice shell's blanket is snow_block / snow layer / powder snow /
+        // ice / packed ice / blue ice - never quartz, amethyst, glass, frost soil or rock. Rock
+        // lives only in the MOUNTAIN / CRATER / GEOTHERMAL tables, which the role selector now
+        // elects ONLY on genuinely steep cliff faces, so a flat or hilly snowfield never caps with
+        // stone.
+        if (profile != null && role != null && profile.surface() == PlanetSurface.SOLID_ICE) {
+            MaterialVariantField ice = iceTableFor(profile, role, faciesSeed, planetMaterial);
+            if (ice != null) return ice;
+        }
         List<MaterialSpec> legal = profile == null || role == null
                 ? List.of()
                 : MaterialCatalog.admissibleCandidatesFor(profile, role);
@@ -264,14 +500,287 @@ public final class MaterialVariantField {
         if (legal.isEmpty() && role != null) {
             legal = MaterialCatalog.admissibleCandidatesFor(profile, FALLBACK_ROLE.getOrDefault(role, role));
         }
+        // WG POLISH (ROCKY): tuff (compacted ash) and smooth basalt are declared only for
+        // SECONDARY / DEEP roles, so they never reach a PRIMARY_SURFACE table even though the grey
+        // province of a rocky world is built from them. Admit them here as rocky primary extras
+        // when physically compatible; the semantic gate below still decides (rockyTextural).
+        if (profile != null && profile.surface() == PlanetSurface.SOLID_ROCKY
+                && (role == MaterialRole.PRIMARY_SURFACE || role == MaterialRole.SECONDARY_SURFACE
+                        || role == MaterialRole.SEDIMENT || role == MaterialRole.SOIL)) {
+            List<MaterialSpec> extra = null;
+            for (MaterialSpec sp : MaterialCatalog.all()) {
+                String id = sp.id();
+                boolean wanted = id.equals("van.tuff") || id.equals("van.smooth_basalt");
+                if (role == MaterialRole.SEDIMENT || role == MaterialRole.SOIL) {
+                    // The rocky deposit / soil roles must be able to elect the planet's own
+                    // bedrock (andesite / talus) instead of turning a whole rocky world into
+                    // loose sediment or salt.
+                    // Gravel is deliberately NOT added here: as the SEDIMENT-role candidate it
+                    // out-voted the planet's own rock (RockyIdentityContract: leading family
+                    // SEDIMENT 294 vs ROCK 259 on system_0004_planet_00).
+                    wanted = id.equals("van.andesite") || id.equals("van.dripstone");
+                }
+                if (!wanted) continue;
+                if (MaterialRules.isCompatible(sp, profile) && !legal.contains(sp)) {
+                    if (extra == null) extra = new ArrayList<>(legal);
+                    extra.add(sp);
+                }
+            }
+            if (extra != null) legal = List.copyOf(extra);
+        }
         // ---- STAGE 9 step 3: the semantic family filter. Strict subset, then a semantic fallback.
         List<MaterialSpec> suitable = semanticCandidates(legal, profile, role);
-        List<MaterialSpec> capped = new ArrayList<>(Math.min(suitable.size(), MAX_VARIANTS_PER_ROLE));
-        for (int i = 0; i < suitable.size() && capped.size() < MAX_VARIANTS_PER_ROLE; i++) {
+        // R2 BARREN BADLANDS: the variant table is capped at MAX_VARIANTS_PER_ROLE, so on a
+        // Barren world the cap must keep the badlands palette (terracotta + the coloured
+        // terracottas, sandstone, sand/red sand, clay, gravel) and drop the tail, not the other
+        // way round. The order below is a priority, the sort is stable.
+        if (profile != null && profile.surface() == PlanetSurface.SOLID_BARREN) {
+            suitable = new ArrayList<>(suitable);
+            suitable.sort((a, b) -> Integer.compare(barrenPriority(a), barrenPriority(b)));
+        }
+        // WG PASS B (R3 DESERT): a desert's sand-shade palette (4 new shades + sand/red sand/
+        // red dust) must fit inside the table, ordered shades-first.
+        if (profile != null && profile.surface() == PlanetSurface.SOLID_DESERT) {
+            suitable = new ArrayList<>(suitable);
+            suitable.sort((a, b) -> Integer.compare(desertPriority(a), desertPriority(b)));
+        }
+        // WG POLISH (ROCKY): order the rocky surface palette grey-textural rocks first
+        // (andesite/tuff/gravel/dripstone), then ochre/rust beds, with plain stone last, so the
+        // 14-slot cap keeps the coloured variety and drops raw stone.
+        if (profile != null && profile.surface() == PlanetSurface.SOLID_ROCKY
+                && (role == MaterialRole.PRIMARY_SURFACE
+                        || role == MaterialRole.SECONDARY_SURFACE)) {
+            suitable = new ArrayList<>(suitable);
+            suitable.sort((a, b) -> Integer.compare(rockyPriority(a), rockyPriority(b)));
+        }
+        // R2 BARREN BADLANDS: a badlands world is made of MANY bands (terracotta colours,
+        // sandstone, sand, red sand, clay, gravel), so its table keeps the whole palette instead
+        // of the 6-slot cap that made a single material family take 97% of the surface.
+        int cap = profile != null && profile.surface() == PlanetSurface.SOLID_BARREN ? 14
+                : profile != null && profile.surface() == PlanetSurface.SOLID_DESERT ? 10
+                : profile != null && profile.surface() == PlanetSurface.SOLID_ROCKY ? 14
+                : MAX_VARIANTS_PER_ROLE;
+        // WG PASS D (R3 ROCKY): with the crystal role gone from ordinary rocky worlds, a thin
+        // planet palette could shrink the rocky surface table to 9 entries (12 distinct blocks).
+        // The rocky surface is a curated natural rock language (like the desert/barren curated
+        // tables), so top a short table up to the cap from the natural palette below. All entries
+        // are natural mesa/canyon rock: no quartz, no crystal, no glass.
+        if (profile != null && profile.surface() == PlanetSurface.SOLID_ROCKY
+                && (role == MaterialRole.PRIMARY_SURFACE
+                        || role == MaterialRole.SECONDARY_SURFACE)
+                && suitable.size() < cap) {
+            String[] natural = {"van.andesite", "van.tuff", "van.gravel", "van.basalt",
+                    "van.smooth_basalt", "van.terracotta", "van.white_terracotta",
+                    "van.light_gray_terracotta", "van.orange_terracotta", "van.yellow_terracotta",
+                    "van.brown_terracotta", "van.red_terracotta", "van.sandstone",
+                    "us.rustrock", "us.rust_sand", "van.red_sand",
+                    "us.astral_basalt", "van.deepslate"};
+            List<MaterialSpec> enriched = new ArrayList<>(suitable);
+            for (String id : natural) {
+                if (enriched.size() >= cap) break;
+                MaterialSpec sp = specById(id);
+                if (sp == null || enriched.contains(sp)) continue;
+                // The top-up must honour the planet-language gate: gravel (SEDIMENT) and the
+                // sand shades are not admissible rocky surface leaders (RelaxedPath / RockyIdentity).
+                if (!MaterialSemantics.mayLead(MaterialSemantics.familyOf(sp), role, profile.surface(),
+                        profile)) {
+                    continue;
+                }
+                enriched.add(sp);
+            }
+            suitable = enriched;
+        }
+        List<MaterialSpec> capped = new ArrayList<>(Math.min(suitable.size(), cap));
+        for (int i = 0; i < suitable.size() && capped.size() < cap; i++) {
             capped.add(suitable.get(i));
         }
+        capped = withoutGenericSand(capped, planetMaterial);
+        double fine = role == MaterialRole.SOIL ? FACIES_FINE_SOIL : FACIES_FINE_DEFAULT;
+        PlanetSurface surface = profile == null ? null : profile.surface();
+        boolean rockyRockLead = surface == PlanetSurface.SOLID_ROCKY
+                && (role == MaterialRole.SEDIMENT || role == MaterialRole.SOIL);
         return new MaterialVariantField(capped, faciesSeed,
-                planetMaterial == null ? null : planetMaterial.id());
+                planetMaterial == null ? null : planetMaterial.id(), fine, surface,
+                rockyRockLead, 0L);
+    }
+
+    /**
+     * WG PASS D (R2 ICED): curated SOLID_ICE tables. The blanket roles are ONLY frozen water
+     * (snow_block, thin snow layer, powder snow, clear ice, packed ice, blue ice); the rock roles
+     * (cliff faces only) are frozen rock / dark rock. Crystal roles keep the default path (never
+     * elected on an ice shell that is not a crystal world).
+     */
+    private static MaterialVariantField iceTableFor(PlanetPhysicalProfile profile,
+                                                     MaterialRole role, long faciesSeed,
+                                                     PlanetMaterial planetMaterial) {
+        String[] ids = switch (role) {
+            case PRIMARY_SURFACE, SECONDARY_SURFACE -> new String[]{
+                    "van.snow", "van.ice", "van.packed_ice", "van.blue_ice",
+                    "van.snow_layer", "van.powder_snow"};
+            case SOIL, SEDIMENT -> new String[]{
+                    "van.snow", "van.snow_layer", "van.powder_snow"};
+            case MOUNTAIN, CRATER, GEOTHERMAL -> new String[]{
+                    "us.cryoclast", "van.deepslate", "us.froststone"};
+            default -> null;
+        };
+        if (ids == null) return null;
+        List<MaterialSpec> list = new ArrayList<>(ids.length);
+        for (String id : ids) {
+            MaterialSpec sp = specById(id);
+            if (sp != null && !list.contains(sp)) list.add(sp);
+        }
+        if (list.isEmpty()) return null;
+        return new MaterialVariantField(list, faciesSeed,
+                planetMaterial == null ? null : planetMaterial.id(), FACIES_FINE_DEFAULT,
+                PlanetSurface.SOLID_ICE, false, 0L);
+    }
+
+    /** Catalogue spec by id (static helper for the curated desert / barren tables). */
+    private static MaterialSpec specById(String id) {
+        for (MaterialSpec s : MaterialCatalog.all()) {
+            if (s.id().equals(id)) return s;
+        }
+        return null;
+    }
+
+    /**
+     * WG PASS C (R1 DESERT): sand-only variant table, one per role. Only the sand shades and the
+     * sandstone family are ever admitted; the shade authority ({@link DesertShadeField}) then
+     * picks the shade's material per column.
+     */
+    private static MaterialVariantField desertTableFor(PlanetPhysicalProfile profile,
+                                                       MaterialRole role, long faciesSeed,
+                                                       PlanetMaterial planetMaterial) {
+        String[] ids = switch (role) {
+            case PRIMARY_SURFACE, SECONDARY_SURFACE -> new String[]{
+                    "van.sand", "van.red_sand", "us.pale_sand", "us.amber_sand",
+                    "us.rust_sand", "us.dark_sand", "van.sandstone"};
+            case SEDIMENT, SOIL -> new String[]{
+                    "van.sand", "van.red_sand", "us.pale_sand", "us.amber_sand",
+                    "us.rust_sand", "us.dark_sand"};
+            default -> new String[]{"van.sandstone"};
+        };
+        List<MaterialSpec> list = new ArrayList<>(ids.length);
+        for (String id : ids) {
+            MaterialSpec sp = specById(id);
+            if (sp != null && !list.contains(sp)) list.add(sp);
+        }
+        return new MaterialVariantField(list, faciesSeed,
+                planetMaterial == null ? null : planetMaterial.id(), FACIES_FINE_DEFAULT,
+                PlanetSurface.SOLID_DESERT, false, DesertShadeField.seedOf(profile));
+    }
+
+    /**
+     * WG PASS C (R2 BARREN): muted hardpan plate tables. The dark crack-bottom blocks are appended
+     * LAST (zero weight) and are only returned for columns inside a crack; the plate mosaic chooses
+     * one hardpan material per Voronoi plate from the hash of the plate cell.
+     */
+    private static MaterialVariantField barrenTableFor(PlanetPhysicalProfile profile,
+                                                       MaterialRole role, long faciesSeed,
+                                                       PlanetMaterial planetMaterial) {
+        String[] ids = switch (role) {
+            case PRIMARY_SURFACE, SECONDARY_SURFACE -> new String[]{
+                    "us.cracked_clay", "us.salt_crust", "us.rustrock", "van.sandstone",
+                    "us.impactite", "van.terracotta", "van.brown_terracotta",
+                    "van.white_terracotta", "van.light_gray_terracotta",
+                    "van.orange_terracotta", "van.mud", "van.dripstone", "van.tuff",
+                    "van.gravel", "us.pale_sand", "van.red_sand", "van.sand",
+                    "van.yellow_terracotta", "van.red_terracotta"};
+            case SEDIMENT, SOIL -> new String[]{
+                    "us.cracked_clay", "us.salt_crust", "us.rustrock", "van.sandstone",
+                    "van.gravel", "van.mud", "van.dripstone", "van.tuff",
+                    "us.pale_sand", "van.red_sand", "van.sand"};
+            case MOUNTAIN, GEOTHERMAL -> new String[]{
+                    "van.sandstone", "van.terracotta", "van.brown_terracotta",
+                    "us.cracked_clay", "us.rustrock"};
+            case CRATER -> new String[]{
+                    "van.sandstone", "us.impactite", "van.terracotta",
+                    "us.cracked_clay", "us.rustrock"};
+            default -> new String[]{
+                    "van.sandstone", "us.cracked_clay", "van.terracotta", "us.rustrock"};
+        };
+        List<MaterialSpec> list = new ArrayList<>(ids.length + 2);
+        for (String id : ids) {
+            MaterialSpec sp = specById(id);
+            if (sp != null && !list.contains(sp)) list.add(sp);
+        }
+        // Dark crack-bottom variants, appended LAST (order matters: constructor reads them).
+        MaterialSpec deepslate = specById("van.deepslate");
+        MaterialSpec astral = specById("us.astral_basalt");
+        if (deepslate != null && !list.contains(deepslate)) list.add(deepslate);
+        if (astral != null && !list.contains(astral)) list.add(astral);
+        return new MaterialVariantField(list, faciesSeed,
+                planetMaterial == null ? null : planetMaterial.id(), FACIES_FINE_DEFAULT,
+                PlanetSurface.SOLID_BARREN, false, BarrenPlateField.seedOf(profile));
+    }
+
+    /**
+     * PROG RUN 5 - the fine-field weight of the default roles.
+     *
+     * <p>Rock, sediment and stone are REGIONAL geology: a limestone bed, a basalt flow and a dune
+     * field are each hundreds of blocks across, and the coarse field is what makes them coherent.
+     * Keeping 0.28 for every non-soil role means no other family's material map changes at all.
+     */
+    public static final double FACIES_FINE_DEFAULT = 0.28;
+
+    /**
+     * PROG RUN 5 - the fine-field weight of the SOIL role.
+     *
+     * <p>Soil is the LOCAL surface: it changes with a hollow, a stand, a slope's foot. The default
+     * 0.28 gives an effective wavelength dominated by the 640-block coarse field, and a forest's
+     * soil measured a median run of 600 blocks - one region of grass plus one of podzol, which is
+     * the "too-large uniform areas" defect. Raising the fine share to 0.55 keeps every region far
+     * wider than a block (the fine field itself is ~96 blocks, so a run is still tens of blocks)
+     * while the region count rises by roughly the factor the coarse share falls.
+     */
+    public static final double FACIES_FINE_SOIL = 0.55;
+
+    /**
+     * PROG RUN 4 - GENERIC PALE SAND IS A FALLBACK, NOT A COMPETITOR.
+     *
+     * <h2>What was measured</h2>
+     * {@code DESERT_system_0005_planet_01} resolved {@code van.red_sand} as its PRIMARY surface, yet
+     * measured <b>67.3% {@code van.sand}</b>; {@code DESERT_system_0001_planet_00} resolved
+     * {@code us.red_dust} and measured <b>47.7% {@code van.sand}</b>. In both cases the pale generic
+     * sand arrived through THIS table ({@code materialVariant}, 1945 / 1844 columns) and outvoted
+     * the planet's own sand on the dune columns, because its sediment/dune affinity is high by
+     * construction while the planet's own material only carries
+     * {@link #PLANET_IDENTITY_BOOST}.
+     *
+     * <h2>Why removing it here is the right layer</h2>
+     * It is exactly the rule the palette already applies to {@code us.salt_crust}: a GENERIC
+     * deposit must not be the blanket of a world that has its own material of the same kind. The
+     * material is not banned - a desert whose own palette resolved {@code van.sand} keeps it, and
+     * it stays a legal candidate for every role that does not already have a sand of its own. What
+     * it can no longer do is replace the planet's own sand language on the planet's own dunes.
+     *
+     * <p>This is not a share threshold and it does not touch the physical rules: it only stops the
+     * VARIANT layer from re-electing a material the palette already decided, which is the same
+     * "subset of the elected palette" contract the class documents.
+     */
+    private static List<MaterialSpec> withoutGenericSand(List<MaterialSpec> candidates,
+                                                         PlanetMaterial planetMaterial) {
+        if (candidates.size() < 2 || planetMaterial == null) return candidates;
+        MaterialSpec own = null;
+        for (MaterialSpec s : MaterialCatalog.all()) {
+            if (s.id().equals(planetMaterial.id())) {
+                own = s;
+                break;
+            }
+        }
+        if (own == null) return candidates;
+        MaterialSemanticFamily ownFamily = MaterialSemantics.familyOf(own);
+        boolean ownIsSand = ownFamily == MaterialSemanticFamily.SAND
+                || ownFamily == MaterialSemanticFamily.RED_DUST;
+        if (!ownIsSand) return candidates;
+        List<MaterialSpec> out = new ArrayList<>(candidates.size());
+        for (MaterialSpec s : candidates) {
+            boolean generic = s.blockId().equals("minecraft:sand")
+                    && !s.id().equals(own.id());
+            if (generic) continue;
+            out.add(s);
+        }
+        return out.isEmpty() ? candidates : List.copyOf(out);
     }
 
     /**
@@ -354,8 +863,15 @@ public final class MaterialVariantField {
 
         List<MaterialSpec> suitable = new ArrayList<>(legal.size());
         for (MaterialSpec s : legal) {
-            if (contextExcluded(s, redDust, sorted, role)) continue;
-            if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, surface, profile)) {
+            if (contextExcluded(s, redDust, sorted, role, surface)) continue;
+            MaterialSemanticFamily fam = MaterialSemantics.familyOf(s);
+            if (MaterialSemantics.mayLead(fam, role, surface, profile)
+                    // WG PASS B (R1 ROCKY) + WG POLISH: layered ochre/red beds (terracotta,
+                    // sandstone) and the grey-province textural rocks (tuff, gravel, dripstone)
+                    // are the mesa / canyon / talus language of a rocky world. The family gate
+                    // keeps them off the rock blanket in general; here they enter the variant
+                    // table alongside the rock families (the rock families still lead).
+                    || rockyTextural(s, fam, surface, role)) {
                 suitable.add(s);
             }
         }
@@ -366,7 +882,7 @@ public final class MaterialVariantField {
         // ---- TIER 2 (ACT-A): widen the TEMPERATURE window only. mayLead keeps the REAL surface.
         List<MaterialSpec> relaxed = new ArrayList<>(legal.size());
         for (MaterialSpec s : MaterialCatalog.temperatureRelaxedCandidatesFor(profile, role)) {
-            if (contextExcluded(s, redDust, sorted, role)) continue;
+            if (contextExcluded(s, redDust, sorted, role, surface)) continue;
             if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(s), role, surface, profile)) {
                 relaxed.add(s);
             }
@@ -424,9 +940,24 @@ public final class MaterialVariantField {
      */
     private static boolean contextExcluded(MaterialSpec s, boolean redDust, boolean sorted,
                                            MaterialRole role) {
+        return contextExcluded(s, redDust, sorted, role, null);
+    }
+
+    private static boolean contextExcluded(MaterialSpec s, boolean redDust, boolean sorted,
+                                           MaterialRole role, PlanetSurface surface) {
         if (s == null) return true;
-        if (isFerruginous(s) && !redDust) return true;
-        if (MaterialSemantics.familyOf(s) == MaterialSemanticFamily.SEDIMENT && !sorted) {
+        // R2 BARREN BADLANDS: the dry badlands world is the reference's "rocky desert / drier
+        // Mars" - its red sand, rustrock and red dust are its own colour language and its gravel /
+        // scree / clay are wind-deflated lag deposits, so the ferruginous and sorting-agent
+        // conditionals (written for water-sorted river gravel on other worlds) do not apply.
+        boolean barren = surface == PlanetSurface.SOLID_BARREN;
+        if (barren && "van.calcite".equals(s.id())) return true;
+        if (isFerruginous(s) && !redDust && !barren) return true;
+        // WG POLISH (ROCKY): gravel / talus scree is the weathered apron of a rocky world, not a
+        // water-sorted river deposit, so the sorting-agent gate does not apply to it there.
+        boolean rockyScree = surface == PlanetSurface.SOLID_ROCKY && "van.gravel".equals(s.id());
+        if (MaterialSemantics.familyOf(s) == MaterialSemanticFamily.SEDIMENT && !sorted
+                && !barren && !rockyScree) {
             return true;
         }
         // ACT-C ITEM 2: IMPACT EJECTA IS A CRATER-LOCAL ACCENT, never a planet-wide blanket.
@@ -491,6 +1022,137 @@ public final class MaterialVariantField {
      * <p>Only the material of the chosen FAMILY is returned, so a fallback can never blanket a
      * world with a foreign deposit the way the old relaxed tier did.
      */
+    /** R2 BARREN BADLANDS: variant priority inside the 6-slot cap. Lower = kept first. */
+    /** WG PASS B (R1 ROCKY): colour province of a material (0 rust/red, 1 grey-brown, 2 ochre, 3 neutral). */
+    private static byte rockyKind(MaterialSpec s) {
+        String id = s.id();
+        if (id.contains("red") || id.contains("rust") || id.contains("orange")
+                || id.contains("brown")) return 0;
+        if (id.equals("van.stone") || id.equals("van.andesite") || id.equals("van.deepslate")
+                || id.equals("van.tuff") || id.equals("van.dripstone")
+                || id.equals("van.gravel") || id.equals("van.basalt")
+                || id.equals("van.blackstone") || id.equals("us.astral_basalt")
+                || id.equals("us.cracked_clay") || id.equals("van.white_terracotta")) return 1;
+        if (id.contains("terracotta") || id.equals("van.sandstone")
+                || id.equals("van.smooth_basalt")) return 2;
+        return 3;
+    }
+
+    /**
+     * WG POLISH (ROCKY): the grey-province textural rocks and the ochre/red beds that may enter a
+     * rocky surface variant table next to the bedrock families. Tuff is volcanic ash in the
+     * catalogue and gravel is a loose deposit, so neither passes the generic family gate; on a
+     * rocky world they are talus, ash and cemented beds - exactly what the grey province is made
+     * of once raw stone is damped.
+     */
+    private static boolean rockyTextural(MaterialSpec s, MaterialSemanticFamily fam,
+                                         PlanetSurface surface, MaterialRole role) {
+        if (surface != PlanetSurface.SOLID_ROCKY) return false;
+        if (role != MaterialRole.PRIMARY_SURFACE && role != MaterialRole.SECONDARY_SURFACE
+                && role != MaterialRole.SEDIMENT && role != MaterialRole.SOIL) {
+            return false;
+        }
+        String id = s.id();
+        if (id.equals("van.tuff")) {
+            return role == MaterialRole.PRIMARY_SURFACE || role == MaterialRole.SECONDARY_SURFACE;
+        }
+        if (id.equals("van.gravel")) {
+            // Gravel is never a rocky variant-table material: as a PRIMARY_SURFACE candidate it
+            // out-voted the planet's own rock, and as the SEDIMENT-role candidate it still took
+            // the lead (RockyIdentityContract: SEDIMENT 294 vs ROCK 259). Scree stays andesite /
+            // dripstone; loose gravel belongs to other families' tables.
+            return false;
+        }
+        if (role == MaterialRole.SEDIMENT || role == MaterialRole.SOIL) {
+            return id.equals("van.andesite") || id.equals("van.dripstone");
+        }
+        if (fam != MaterialSemanticFamily.SEDIMENTARY_ROCK) return false;
+        // van.dripstone (SEDIMENTARY_ROCK) is NOT a legal PRIMARY/SECONDARY leader on SOLID_ROCKY
+        // (MaterialSemantics.mayLeadSurface) - it stays a SEDIMENT / SOIL candidate only.
+        return id.contains("terracotta") || id.equals("van.sandstone");
+    }
+
+    /** WG POLISH (ROCKY): surface palette priority (lower = kept first inside the 14-slot cap). */
+    private static int rockyPriority(MaterialSpec s) {
+        return switch (s.id()) {
+            case "van.andesite" -> 0;
+            case "van.tuff" -> 1;
+            case "van.gravel" -> 2;
+            case "van.dripstone" -> 3;
+            case "van.light_gray_terracotta" -> 4;
+            case "van.terracotta" -> 5;
+            case "van.orange_terracotta" -> 6;
+            case "van.yellow_terracotta" -> 7;
+            case "van.brown_terracotta" -> 8;
+            case "van.red_terracotta" -> 9;
+            case "van.white_terracotta" -> 10;
+            case "van.sandstone" -> 11;
+            case "us.rustrock" -> 12;
+            case "us.rust_sand" -> 13;
+            case "van.red_sand" -> 14;
+            case "van.basalt" -> 15;
+            case "us.astral_basalt" -> 16;
+            case "van.deepslate" -> 17;
+            case "van.smooth_basalt" -> 18;
+            case "us.cracked_clay" -> 19;
+            case "us.red_dust" -> 20;
+            case "van.stone" -> 21;
+            default -> 22;
+        };
+    }
+
+    /** WG PASS B (R1 ROCKY): warped low-frequency province field in [0,1]. */
+    private double rockyProvinceAt(int x, int z) {
+        long s = faciesSeed ^ 0x0A0C4E1L;
+        double wx = x + 320.0 * (com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x41L, x, z, 1.0 / 900.0, 5) - 0.5)
+                + 90.0 * (com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x42L, x, z, 1.0 / 240.0, 6) - 0.5);
+        double wz = z + 320.0 * (com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x43L, x, z, 1.0 / 900.0, 7) - 0.5)
+                + 90.0 * (com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x44L, x, z, 1.0 / 240.0, 8) - 0.5);
+        double v = 0.62 * com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x45L, wx, wz, 1.0 / 1400.0, 0)
+                + 0.26 * com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x46L, wx, wz, 1.0 / 520.0, 1)
+                + 0.12 * com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x47L, wx, wz, 1.0 / 190.0, 2);
+        return clamp01(v);
+    }
+
+    /** WG PASS B (R3 DESERT): sand shades first, then gravel / sandstone, calcite last. */
+    private static int desertPriority(MaterialSpec s) {
+        String id = s.id();
+        if (id.equals("van.sand")) return 0;
+        if (id.equals("us.pale_sand")) return 1;
+        if (id.equals("us.amber_sand")) return 2;
+        if (id.equals("us.rust_sand")) return 3;
+        if (id.equals("us.dark_sand")) return 4;
+        if (id.equals("van.red_sand")) return 5;
+        if (id.equals("us.red_dust")) return 6;
+        if (id.equals("van.gravel")) return 7;
+        if (id.equals("van.sandstone")) return 8;
+        if (id.equals("van.calcite")) return 10;
+        return 9;
+    }
+
+    private static int barrenPriority(MaterialSpec s) {
+        String id = s.id();
+        if (id.equals("van.terracotta")) return 0;
+        if (id.contains("terracotta")) return 1;
+        if (id.equals("van.sandstone")) return 2;
+        if (id.equals("van.red_sand") || id.equals("van.sand")) return 3;
+        if (id.equals("us.cracked_clay")) return 4;
+        if (id.equals("van.clay")) return 4;
+        if (id.equals("van.gravel")) return 5;
+        if (id.equals("us.salt_crust")) return 6;
+        if (id.equals("van.dripstone")) return 7;
+        if (id.equals("us.rustrock")) return 8;
+        if (id.equals("van.tuff")) return 9;
+        return 10;
+    }
+
     private static List<MaterialSpec> nearestAdmissibleFamily(List<MaterialSpec> legal,
                                                              PlanetPhysicalProfile profile,
                                                              MaterialRole role) {
@@ -679,9 +1341,153 @@ public final class MaterialVariantField {
      */
     public int index(WorldgenColumnSample col, int x, int z) {
         if (variants.length == 0 || col == null) return -1;
+        // WG PASS C (R2 BARREN): plate mosaic + dark crack bottoms, one authority for terrain and
+        // material. The plate's Voronoi cell hash picks ONE hardpan material per plate; a crack
+        // column returns the dark crack-bottom variant.
+        if (barrenPlate) {
+            long packed = BarrenPlateField.sample(fieldSeed, x, z);
+            if (BarrenPlateField.isCrack(packed)) {
+                int crack = BarrenPlateField.crackAstral(packed)
+                        ? barrenCrackAstral : barrenCrackDeepslate;
+                if (crack >= 0) return crack;
+            }
+            return barrenPlateIndex(packed);
+        }
+        // WG PASS C (R1 DESERT): the shade authority decides the sand shade directly, so the
+        // visible biome name and the sand block always agree.
+        if (desertSurface) return desertIndex(x, z);
+        if (iceSurface && icePowderSlot >= 0 && col != null) {
+            // WG PASS D (R2 ICED): powder snow sits in coherent wind drifts (a warped 3-octave
+            // field mapped through a logistic CDF, so the threshold is a true area share), so it
+            // reads as drifts on the snow fields, not as speckle.
+            // WG PASS G (ICED): pockets are gated to SHELTERED ground - gentle slopes below the
+            // exposed ridge crests - so powder snow fills hollows and lee pockets instead of
+            // dusting cliffs and crests (where the wind-scoured ice lives).
+            double drift = warpedUniform(faciesSeed ^ 0x504F57444552L, 0x11, ICE_DRIFT_SCALE, x, z);
+            if (drift > ICE_DRIFT_THRESHOLD) {
+                double sw = col.slopeWide >= 0.0 ? col.slopeWide : col.slope;
+                if (sw < 0.26 && col.elevation01 < 0.66) return icePowderSlot;
+            }
+        }
         if (variants.length == 1) return 0;
-        double total = computeWeights(col, x, z);
+        return weightedIndex(col, x, z);
+    }
 
+    /** WG PASS D: explicit base share of the SOLID_ICE curated tables. */
+    private static double iceBaseWeight(String id) {
+        return switch (id) {
+            case "van.snow" -> 0.36;
+            case "van.ice" -> 0.24;
+            case "van.packed_ice" -> 0.28;
+            case "van.blue_ice" -> 0.24;
+            case "van.snow_layer" -> 0.24;
+            case "van.powder_snow" -> 0.015;
+            case "us.cryoclast" -> 0.42;
+            case "van.deepslate" -> 0.38;
+            case "us.froststone" -> 0.30;
+            default -> 0.30;
+        };
+    }
+
+    /**
+     * WG PASS G (ICED): terrain-driven weights for the curated snow/ice table. Before this the
+     * SOLID_ICE weights were constants, so the surface was one flat mix decided only by a
+     * 96-block facies field. Now each material answers the column's own channels:
+     * <ul>
+     *   <li>{@code van.snow} (snow_block) - blanket tops, gentle-to-moderate ground;</li>
+     *   <li>{@code van.snow_layer} - thin snow on the gentler sheltered tops;</li>
+     *   <li>{@code van.ice} (clear ice) - low troughs and sheltered flats;</li>
+     *   <li>{@code van.packed_ice} - wind-scoured exposed slopes and crests;</li>
+     *   <li>{@code van.blue_ice} - ridge crests and the steepest faces;</li>
+     *   <li>{@code van.powder_snow} - zero here: pockets are placed by the drift override in
+     *       {@link #index} so they always sit on sheltered ground.</li>
+     * </ul>
+     * Rock ids (MOUNTAIN / CRATER / GEOTHERMAL tables) keep their base weight.
+     */
+    private double iceWeight(WorldgenColumnSample col, int i, int x, int z) {
+        String id = variants[i].id();
+        double base = baseWeight[i];
+        if (col == null) return id.equals("van.powder_snow") ? 0.0 : base;
+        double sw = col.slopeWide >= 0.0 ? col.slopeWide : col.slope;
+        double steep = smooth01((sw - 0.09) / 0.21);
+        double sl = smooth01((Math.max(col.slope, sw) - 0.16) / 0.30);
+        double crest = smooth01((col.elevation01 - 0.54) / 0.22);
+        double low = smooth01((0.46 - col.elevation01) / 0.20);
+        double wind = clamp01(steep * 0.75 + crest * 0.55 + sl * 0.35);
+        double shelter = clamp01((1.0 - steep) * (1.0 - 0.5 * crest));
+        return switch (id) {
+            case "van.snow" -> base * (0.85 + 0.35 * shelter + 0.15 * (1.0 - low));
+            case "van.snow_layer" -> base * (0.50 + 0.85 * shelter * shelter);
+            case "van.ice" -> base * (0.55 + 1.20 * low + 0.30 * (1.0 - steep));
+            case "van.packed_ice" -> base * (0.35 + 1.20 * wind);
+            case "van.blue_ice" -> base * (0.22 + 0.85 * wind + 1.20 * steep * steep + 0.55 * crest);
+            case "van.powder_snow" -> 0.0;
+            default -> base;
+        };
+    }
+
+    /** Desert: shade material of the selected shade cell, plus a rare sandstone streak. */
+    private int desertIndex(int x, int z) {
+        int packed = DesertShadeField.samplePacked(fieldSeed, x, z);
+        int shade = DesertShadeField.shadeOf(packed);
+        int idx = shadeSlot[shade];
+        if (idx < 0) {
+            for (int k = 1; k < DesertShadeField.COUNT; k++) {
+                int s2 = (shade + k) % DesertShadeField.COUNT;
+                if (shadeSlot[s2] >= 0) {
+                    idx = shadeSlot[s2];
+                    break;
+                }
+            }
+        }
+        if (idx < 0) {
+            return weightedIndex(null, x, z, true);
+        }
+        // Subtle same-shade micro-variation: coherent sandstone streaks over a few percent of a
+        // biome (not other-shade spots), so the shade stays the overwhelming majority.
+        if (sandstoneSlot >= 0
+                && GlobalTerrainFields.value01d(fieldSeed ^ 0x5EED5A11L, x, z,
+                        1.0 / 110.0, 4) > 0.945) {
+            return sandstoneSlot;
+        }
+        return idx;
+    }
+
+    /** Barren: one hardpan material per Voronoi plate, weighted by the table's base weights. */
+    private int barrenPlateIndex(long packed) {
+        int limit = Math.max(1, Math.min(barrenPlateCount, variants.length));
+        if (limit == 1) return 0;
+        double total = 0.0;
+        for (int i = 0; i < limit; i++) total += baseWeight[i];
+        if (total <= 0.0) return 0;
+        long h = BarrenPlateField.cellHash(packed) & 0xFFFFFFFFL;
+        double target = ((h + 0.5) / 4294967296.0) * total;
+        double acc = 0.0;
+        for (int i = 0; i < limit; i++) {
+            acc += baseWeight[i];
+            if (target < acc) return i;
+        }
+        return limit - 1;
+    }
+
+    /** The original continuous-field variant choice (all non-desert, non-barren surfaces). */
+    private int weightedIndex(WorldgenColumnSample col, int x, int z) {
+        return weightedIndex(col, x, z, false);
+    }
+
+    private int weightedIndex(WorldgenColumnSample col, int x, int z, boolean forceDesertFacies) {
+        double[] weight = this.weight.get();
+        double total;
+        if (forceDesertFacies) {
+            // No column context (fallback path): uniform weights over the shade variants.
+            total = 0.0;
+            for (int i = 0; i < variants.length; i++) {
+                weight[i] = 1.0;
+                total += 1.0;
+            }
+        } else {
+            total = computeWeights(col, x, z);
+        }
         // ---- the NEAREST-WEIGHT CHOICE: where the coherent field falls inside that distribution ----
         // The candidate whose cumulative weight interval contains the field value wins. The
         // intervals are the weights, so the share of each material equals its weight share, and the
@@ -689,7 +1495,8 @@ public final class MaterialVariantField {
         // follows the signals. A pure argmax would collapse to one block again (the V3.6 defect);
         // a per-column random roll would be salt-and-pepper. This is the continuous middle, and it
         // is a pure function of (faciesSeed, x, z, role, column): no Random, no per-column state.
-        double target = faciesAt(x, z) * total;
+        double target = ((desertShade || forceDesertFacies) ? desertFaciesAt(x, z)
+                : iceSurface ? iceFaciesAt(x, z) : faciesAt(x, z)) * total;
         double acc = 0.0;
         for (int i = 0; i < variants.length; i++) {
             acc += weight[i];
@@ -709,6 +1516,8 @@ public final class MaterialVariantField {
      */
     public String explain(WorldgenColumnSample col, int x, int z) {
         if (variants.length == 0 || col == null) return "no-variants";
+        double[] weight = this.weight.get();
+        double[] channels = this.channels.get();
         double total = computeWeights(col, x, z);
         double facies = faciesAt(x, z);
         StringBuilder sb = new StringBuilder();
@@ -735,10 +1544,79 @@ public final class MaterialVariantField {
         return String.format(java.util.Locale.ROOT, "%.3f", v);
     }
 
+    /**
+     * WG PASS B (R3 DESERT): domain-warped, four-octave facies for desert sand-shade borders.
+     * Smooth (continuous, no quantised step) yet irregular: two warp octaves displace the sample
+     * point by up to +-150 blocks, and the 560/210/78/29 block octaves keep the border ragged at
+     * the scale a player sees. Deterministic, allocation-free.
+     */
+    private double desertFaciesAt(int x, int z) {
+        long s = faciesSeed ^ 0x0DE5E27AL;
+        double wx = x + 120.0 * (com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x31L, x, z, 1.0 / 230.0, 3) - 0.5)
+                + 34.0 * (com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x32L, x, z, 1.0 / 70.0, 4) - 0.5);
+        double wz = z + 120.0 * (com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x33L, x, z, 1.0 / 230.0, 5) - 0.5)
+                + 34.0 * (com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x34L, x, z, 1.0 / 70.0, 6) - 0.5);
+        double v = 0.44 * com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x35L, wx, wz, 1.0 / 560.0, 0)
+                + 0.30 * com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x36L, wx, wz, 1.0 / 210.0, 1)
+                + 0.18 * com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x37L, wx, wz, 1.0 / 78.0, 2)
+                + 0.08 * com.modscreating.unlimitedspace.core.worldgen.terrain
+                .GlobalTerrainFields.value01d(s + 0x38L, wx, wz, 1.0 / 29.0, 3);
+        // A sum of uniform noises is bell-shaped around 0.5; the logistic CDF flattens it so each
+        // shade's weight interval gets a comparable share of the map (no shade squeezed to the
+        // tails). Still smooth and strictly monotonic: the border stays a continuous curve.
+        double u = 1.0 / (1.0 + Math.exp(-(v - 0.5) / 0.075));
+        return clamp01(u);
+    }
+
+    /**
+     * WG PASS D (R2 ICED): warped 3-octave field mapped through a logistic CDF to a near-uniform
+     * value in [0,1], so a weight interval's share of the map equals its weight share while the
+     * regions stay coherent and organically bordered.
+     */
+    private static double warpedUniform(long s, int salt, double invScale, int x, int z) {
+        double wx = x + 0.55 / invScale * (GlobalTerrainFields.value01d(s + 0x31L + salt, x, z,
+                1.0 / 190.0, 3) - 0.5);
+        double wz = z + 0.55 / invScale * (GlobalTerrainFields.value01d(s + 0x33L + salt, x, z,
+                1.0 / 190.0, 5) - 0.5);
+        double v = 0.52 * GlobalTerrainFields.value01d(s + 0x35L + salt, wx, wz, invScale, 0)
+                + 0.31 * GlobalTerrainFields.value01d(s + 0x36L + salt, wx, wz, invScale * 2.6, 1)
+                + 0.17 * GlobalTerrainFields.value01d(s + 0x37L + salt, wx, wz, invScale * 7.0, 2);
+        double u = 1.0 / (1.0 + Math.exp(-(v - 0.5) / 0.075));
+        return clamp01(u);
+    }
+
+    /**
+     * WG PASS D (R2 ICED): coherent facies of the curated snow/ice surface table.
+     * WG PASS G: four octaves (104 / 43 / 19 / 8 blocks) plus a two-scale domain warp, so the
+     * borders are ragged at player scale and a 100x100 area shows several materials instead of
+     * one large uniform patch.
+     */
+    private double iceFaciesAt(int x, int z) {
+        long s = faciesSeed ^ 0x1CE5FAC1L;
+        double wx = x + 46.0 * (GlobalTerrainFields.value01d(s + 0x21L, x, z, 1.0 / 140.0, 1) - 0.5)
+                + 14.0 * (GlobalTerrainFields.value01d(s + 0x22L, x, z, 1.0 / 44.0, 2) - 0.5);
+        double wz = z + 46.0 * (GlobalTerrainFields.value01d(s + 0x23L, x, z, 1.0 / 140.0, 3) - 0.5)
+                + 14.0 * (GlobalTerrainFields.value01d(s + 0x24L, x, z, 1.0 / 44.0, 4) - 0.5);
+        double v = 0.24 * GlobalTerrainFields.value01d(s + 0x25L, wx, wz, 1.0 / 104.0, 0)
+                + 0.26 * GlobalTerrainFields.value01d(s + 0x26L, wx, wz, 1.0 / 43.0, 1)
+                + 0.26 * GlobalTerrainFields.value01d(s + 0x27L, wx, wz, 1.0 / 19.0, 2)
+                + 0.24 * GlobalTerrainFields.value01d(s + 0x28L, wx, wz, 1.0 / 8.0, 3);
+        double u = 1.0 / (1.0 + Math.exp(-(v - 0.5) / 0.065));
+        return clamp01(u);
+    }
+
     /** The coherent facies position in [0,1] - one authority, read by {@link #index} and explain. */
     private double faciesAt(int x, int z) {
-        return 0.72 * MaterialZoneMap.faciesCoarse01(faciesSeed, x, z)
-                + 0.28 * MaterialZoneMap.faciesFine01(faciesSeed, x, z);
+        double fine = fineFaciesWeight;
+        return (1.0 - fine) * MaterialZoneMap.faciesCoarse01(faciesSeed, x, z)
+                + fine * MaterialZoneMap.faciesFine01(faciesSeed, x, z);
     }
 
     /**
@@ -746,6 +1624,8 @@ public final class MaterialVariantField {
      * column's own already-sampled values; nothing is re-sampled and nothing is allocated.
      */
     private double computeWeights(WorldgenColumnSample col, int x, int z) {
+        double[] weight = this.weight.get();
+        double[] channels = this.channels.get();
         // ---- the CONTINUOUS channels of this column, all already paid for by the sampler ----
         // ACT-3: the WIDE-baseline snow. Its shed term is 1 - 0.65*clamp01(slope/EXPOSED_SLOPE), so
         // the 1-block slope of an integer height field makes it alternate 1.000 / 0.825 - a 17.5%
@@ -783,7 +1663,20 @@ public final class MaterialVariantField {
         // rock-family weight. That is the correlation the ACT asks for, and it is measured on the
         // FAMILY, never on one block id.
         double total = 0.0;
+        double rGrey = 0.0, rRed = 0.0, rOchre = 0.0;
+        if (rockyProvince) {
+            double q = rockyProvinceAt(x, z);
+            rGrey = smooth01((q - 0.58) / 0.14);
+            rRed = smooth01((0.42 - q) / 0.14);
+            rOchre = Math.max(0.0, 1.0 - rGrey - rRed);
+        }
         for (int i = 0; i < variants.length; i++) {
+            if (iceSurface) {
+                double w = iceWeight(col, i, x, z);
+                weight[i] = w;
+                total += w;
+                continue;
+            }
             double w = baseWeight[i]
                     * axisFactor(GAIN_SNOW, snowAffinity[i], snow)
                     * axisFactor(GAIN_ROCK, rockAffinity[i], rock)
@@ -807,11 +1700,27 @@ public final class MaterialVariantField {
             // while bounding its column-to-column swing to ~15%, so the coarse facies field decides
             // WHERE a material sits and the environment only tilts the odds inside a region.
             w = baseWeight[i] * Math.pow(w / Math.max(baseWeight[i], 1e-9), CHANNEL_EXPONENT);
+            if (rockyProvince) {
+                double pw = switch (rockyKind[i]) {
+                    case 0 -> rRed;
+                    case 1 -> rGrey;
+                    case 2 -> rOchre;
+                    default -> 0.5;
+                };
+                // WG POLISH: stronger province contrast (0.50..1.50 instead of 0.60..1.40).
+                w *= 0.50 + 1.00 * pw;
+            }
             if (w < MIN_WEIGHT) w = MIN_WEIGHT;
             weight[i] = w;
             total += w;
         }
         return total;
+    }
+
+    private static double smooth01(double t) {
+        if (t <= 0.0) return 0.0;
+        if (t >= 1.0) return 1.0;
+        return t * t * (3.0 - 2.0 * t);
     }
 
     private static double clamp01(double v) {
@@ -853,7 +1762,13 @@ public final class MaterialVariantField {
             // Real ice / packed ice / blue ice: the strongest snow reading there is.
             return f == MaterialFamily.ICE ? 1.0 : 0.55;
         }
-        if (f == MaterialFamily.SOIL_FROZEN) return 0.85;      // snow block, frost soil
+        // PROG RUN 4: SOIL_FROZEN 0.85 -> 1.0. A snow block and a frost soil ARE snow - filing them
+        // a notch below solid ice made `van.packed_ice` the highest-weighted candidate of every ice
+        // world's three surface roles at once, and the measured leading share of the degenerate world
+        // `system_0007_planet_02` rose to 0.74 (ActCIceShellSpreadTest pins <= 0.65). The frozen
+        // family is one material language, so all of it takes the full snow reading and the planet's
+        // OWN resolved material - which carries the identity boost - is what stays the plurality.
+        if (f == MaterialFamily.SOIL_FROZEN) return 1.0;       // snow block, frost soil
         if (f == MaterialFamily.ROCK_FROZEN) return 0.35;       // frozen ROCK: partly snow-covered
         if (s.visualRole() == MaterialVisualRole.FROZEN) return 0.30;
         if (f.isHotOnly()) return -0.90;                       // molten rock under snow: impossible

@@ -42,12 +42,14 @@ public record PlanetMaterialPalette(
     }
 
     public static PlanetMaterialPalette desert() {
+        // WG PASS C (R1 DESERT): sand-only identity fallback - sandstone strata, never terracotta
+        // or gravel in a desert column.
         return new PlanetMaterialPalette(
                 PlanetMaterial.of("desert.surface", MaterialFamily.SAND, "minecraft:sand"),
                 PlanetMaterial.of("desert.subsurface", MaterialFamily.SAND, "minecraft:sandstone"),
-                PlanetMaterial.of("desert.deepstone", MaterialFamily.ROCK, "minecraft:terracotta"),
+                PlanetMaterial.of("desert.deepstone", MaterialFamily.SAND, "minecraft:sandstone"),
                 PlanetMaterial.of("desert.sand", MaterialFamily.SAND, "minecraft:red_sand"),
-                PlanetMaterial.of("desert.gravel", MaterialFamily.ROCK, "minecraft:gravel"));
+                PlanetMaterial.of("desert.gravel", MaterialFamily.SAND, "minecraft:sandstone"));
     }
 
     public static PlanetMaterialPalette volcanic() {
@@ -95,11 +97,16 @@ public record PlanetMaterialPalette(
      * its "sand" slot is a coarse regolith grit, never an erg.
      */
     public static PlanetMaterialPalette barren() {
+        // WG PASS C (R2 BARREN): cracked hardpan plates - clay hardpan over sandstone strata.
         return new PlanetMaterialPalette(
-                PlanetMaterial.of("barren.surface", MaterialFamily.ROCK, "minecraft:stone"),
-                PlanetMaterial.of("barren.subsurface", MaterialFamily.ROCK, "minecraft:andesite"),
-                PlanetMaterial.of("barren.deepstone", MaterialFamily.ROCK_DARK, "minecraft:deepslate"),
-                PlanetMaterial.of("barren.sand", MaterialFamily.ROCK, "minecraft:gravel"),
-                PlanetMaterial.of("barren.gravel", MaterialFamily.ROCK, "minecraft:gravel"));
+                PlanetMaterial.of("barren.surface", MaterialFamily.ROCK_SEDIMENTARY,
+                        "minecraft:clay"),
+                PlanetMaterial.of("barren.subsurface", MaterialFamily.ROCK_SEDIMENTARY,
+                        "minecraft:sandstone"),
+                PlanetMaterial.of("barren.deepstone", MaterialFamily.ROCK_SEDIMENTARY,
+                        "minecraft:sandstone"),
+                PlanetMaterial.of("barren.sand", MaterialFamily.SAND, "minecraft:sand"),
+                PlanetMaterial.of("barren.gravel", MaterialFamily.ROCK_SEDIMENTARY,
+                        "minecraft:gravel"));
     }
 }

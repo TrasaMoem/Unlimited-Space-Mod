@@ -21,10 +21,11 @@ import com.modscreating.unlimitedspace.core.worldgen.profile.PlanetaryEnvironmen
 public final class GeologyColumns {
 
     private final PlanetGeologyProfile profile;
-    /** A REUSED per-column macro sample. */
-    private final MacroSample macroScratch = new MacroSample();
-    /** A REUSED per-column province weight scratch. */
-    private double[] provinceScratch;
+    /** A REUSED per-thread macro sample. */
+    private final ThreadLocal<MacroSample> macroScratch =
+            ThreadLocal.withInitial(MacroSample::new);
+    /** A REUSED per-thread province weight scratch. */
+    private final ThreadLocal<double[]> provinceScratch = new ThreadLocal<>();
 
     public GeologyColumns(PlanetGeologyProfile profile) {
         this.profile = profile;
@@ -37,25 +38,28 @@ public final class GeologyColumns {
 
     /** The macro geography, sampled into the reusable scratch. */
     public MacroSample macroAt(int x, int z) {
+        MacroSample macro = macroScratch.get();
         MacroGeography g = profile.geography();
-        if (g != null) g.sample(x, z, macroScratch);
-        return macroScratch;
+        if (g != null) g.sample(x, z, macro);
+        return macro;
     }
 
     /** The CONTINUOUS geological context of a column. */
     public GeologicalProvinceContext geologyAt(int x, int z) {
         GeologicalProvinceMap provinces = profile.provinces();
         if (provinces == null) return GeologicalProvinceContext.neutral(profile.physical());
-        if (provinceScratch == null || provinceScratch.length != provinces.weights().size()) {
-            provinceScratch = provinces.newScratch();
+        double[] scratch = provinceScratch.get();
+        if (scratch == null || scratch.length != provinces.weights().size()) {
+            scratch = provinces.newScratch();
+            provinceScratch.set(scratch);
         }
-        provinces.weightsAt(x, z, provinceScratch);
+        provinces.weightsAt(x, z, scratch);
         int best = 0;
-        for (int i = 1; i < provinceScratch.length; i++) {
-            if (provinceScratch[i] > provinceScratch[best]) best = i;
+        for (int i = 1; i < scratch.length; i++) {
+            if (scratch[i] > scratch[best]) best = i;
         }
         return new GeologicalProvinceContext(provinces.weights().get(best).province(),
-                provinceScratch, provinces.weights(), profile.physical());
+                scratch, provinces.weights(), profile.physical());
     }
 
     /**
@@ -69,13 +73,13 @@ public final class GeologyColumns {
      */
     public SubBiome subBiomeAt(int x, int z, double elevation01) {
         if (profile.climate() == null) return SubBiome.MEADOW;
-        macroAt(x, z);
+        MacroSample macro = macroAt(x, z);
         double t = profile.climate().temperatureAt(x, z);
         double h = profile.climate().humidityAt(x, z);
         PlanetaryEnvironment env = profile.environment();
         WaterPhaseModel.Phase phase = env == null ? null : env.waterPhase();
         double wet = phaseAwareWetness(profile.physical(), h, phase);
-        return SubBiome.select(profile.provinceSeed(), x, z, macroScratch, t, h, elevation01,
+        return SubBiome.select(profile.provinceSeed(), x, z, macro, t, h, elevation01,
                 wet, env, geologyAt(x, z), phase);
     }
 

@@ -6,7 +6,10 @@ param(
     [switch]$HideHud,
     [int]$KeyVk = 0,
     [int]$KeyScan = 0,
+    [int]$Key2Vk = 0,
+    [int]$Key2Scan = 0,
     [int]$KeyHoldMs = 90,
+    [switch]$HoldShot,
     [switch]$Raw
 )
 
@@ -84,7 +87,34 @@ function SendChar([int]$code) {
 # Scancodes (set 1) for the keys this harness needs.
 $SC = @{ ESC = 0x01; ENTER = 0x1C; T = 0x14; F1 = 0x3B; F2 = 0x3C; F3 = 0x3D; V = 0x2F; SLASH = 0x35 }
 
-if ($KeyVk -ne 0) { SendKey $KeyVk $KeyScan $KeyHoldMs }
+if ($KeyVk -ne 0) {
+    if ($HoldShot) {
+        # hold the key down, press F2 while it is still held, then release it
+        $hd = [IntPtr](1 -bor ($KeyScan -shl 16))
+        $hu = [IntPtr](1 -bor ($KeyScan -shl 16) -bor 0xC0000000)
+        [W]::PostMessage($h, $WM_KEYDOWN, [IntPtr]$KeyVk, $hd) | Out-Null
+        Start-Sleep -Milliseconds 500
+        SendKey 0x71 $SC.F2 70
+        Start-Sleep -Milliseconds 1300
+        [W]::PostMessage($h, $WM_KEYUP, [IntPtr]$KeyVk, $hu) | Out-Null
+    } else {
+        SendKey $KeyVk $KeyScan $KeyHoldMs
+    }
+}
+
+if ($Key2Vk -ne 0) {
+    # hold two keys down together for KeyHoldMs, then release both
+    $d1 = [IntPtr](1 -bor ($KeyScan -shl 16))
+    $d2 = [IntPtr](1 -bor ($Key2Scan -shl 16))
+    $u1 = [IntPtr](1 -bor ($KeyScan -shl 16) -bor 0xC0000000)
+    $u2 = [IntPtr](1 -bor ($Key2Scan -shl 16) -bor 0xC0000000)
+    [W]::PostMessage($h, $WM_KEYDOWN, [IntPtr]$KeyVk, $d1) | Out-Null
+    [W]::PostMessage($h, $WM_KEYDOWN, [IntPtr]$Key2Vk, $d2) | Out-Null
+    Start-Sleep -Milliseconds $KeyHoldMs
+    [W]::PostMessage($h, $WM_KEYUP, [IntPtr]$Key2Vk, $u2) | Out-Null
+    [W]::PostMessage($h, $WM_KEYUP, [IntPtr]$KeyVk, $u1) | Out-Null
+    Start-Sleep -Milliseconds 150
+}
 
 if ($Text -ne "") {
     SendKey 0x54 $SC.T 70                      # T: open chat

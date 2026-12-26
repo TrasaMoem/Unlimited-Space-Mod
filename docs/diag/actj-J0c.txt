@@ -2,10 +2,10 @@
 Columns sitting exactly on a bound are the ones the clamp flattened.
 
 world                        minBound   maxBound        onLow     onHigh      P90-P10
-system_0002_planet_01             -20        170        0.00%      0.00%       37.000
-system_0005_planet_00              52        139        0.00%      0.00%       15.000
-system_0009_planet_00              -2        145        0.00%      0.00%       48.000
-system_0017_planet_00               0        174        0.00%      0.00%       29.000
-system_0017_planet_01              45         98        0.00%      0.07%       20.000
+system_0002_planet_01             -62        238        0.00%      0.00%       56.000
+system_0002_planet_02             -23        239        0.00%      0.00%       75.000
+system_0003_planet_00             -19        252        0.00%      0.00%       54.000
+system_0005_planet_00             -27        268        0.00%      0.00%       55.000
+system_0011_planet_02             -57        239        0.00%      0.00%      110.000
 
-WORLD-MEAN share of DESERT columns flattened by the clamp: low 0.00%, high 0.01%
+WORLD-MEAN share of DESERT columns flattened by the clamp: low 0.00%, high 0.00%

@@ -2,16 +2,16 @@
 grid 100x100 step 160  seed 403244903253430305
 worldFloor=-63 worldCeil=382
 
-== (seed=403244903253430305, system_0014_planet_01)  surface=SOLID_ROCKY  sea=74
-   columns mask == 0            : 9196  -> blocks 0
-   columns mask > 0 but no body: 751  (below the 0.02 gate or at/below sea)
-   columns with a standing body: 53   liquid blocks = 54
-   depth histogram:  depth=1 -> 52; depth=2 -> 1;
+== (seed=403244903253430305, system_0014_planet_01)  surface=SOLID_ROCKY  sea=75
+   columns mask == 0            : 8972  -> blocks 0
+   columns mask > 0 but no body: 962  (below the 0.02 gate or at/below sea)
+   columns with a standing body: 66   liquid blocks = 78
+   depth histogram:  depth=1 -> 54; depth=2 -> 12;
    NOTE: the setBlockState write itself is NOT MEASURED here — it needs a live ChunkAccess; this is the complete pre-write decision table.
 
-== (seed=403244903253430305, system_0034_planet_00)  surface=SOLID_FOREST  sea=41
-   columns mask == 0            : 9135  -> blocks 0
-   columns mask > 0 but no body: 848  (below the 0.02 gate or at/below sea)
-   columns with a standing body: 17   liquid blocks = 20
-   depth histogram:  depth=1 -> 14; depth=2 -> 3;
+== (seed=403244903253430305, system_0034_planet_00)  surface=SOLID_FOREST  sea=42
+   columns mask == 0            : 8754  -> blocks 0
+   columns mask > 0 but no body: 1224  (below the 0.02 gate or at/below sea)
+   columns with a standing body: 22   liquid blocks = 31
+   depth histogram:  depth=1 -> 14; depth=2 -> 7; depth=3 -> 1;
    NOTE: the setBlockState write itself is NOT MEASURED here — it needs a live ChunkAccess; this is the complete pre-write decision table.

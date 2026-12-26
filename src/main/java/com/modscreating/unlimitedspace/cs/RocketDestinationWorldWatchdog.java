@@ -6,6 +6,7 @@ import com.modscreating.unlimitedspace.core.planets.MoonId;
 import com.modscreating.unlimitedspace.core.planets.PlanetId;
 import com.modscreating.unlimitedspace.core.stars.StarId;
 import com.modscreating.unlimitedspace.core.stars.StarSystemId;
+import com.modscreating.unlimitedspace.nav.AdminNav;
 import com.modscreating.unlimitedspace.worldgen.dynamic.DynamicPlanetWorldManager;
 import com.rae.creatingspace.api.squedule.instruction.DestinationInstruction;
 import com.rae.creatingspace.content.rocket.RocketContraptionEntity;
@@ -131,8 +132,12 @@ public final class RocketDestinationWorldWatchdog {
             int sys = Integer.parseInt(planet.group(1));
             int orbitIndex = Integer.parseInt(planet.group(2));
             boolean isOrbit = "orbit".equals(planet.group(3));
-            ensureSystem(server, sys);
             PlanetId id = PlanetId.of(StarSystemId.of(sys), orbitIndex);
+            if (!isOrbit && AdminNav.isGasGiantPlanet(server, id)) {
+                LOGGER.warn("[unlimitedspace] refusing to materialise gas giant surface: destination={}", destination);
+                return;
+            }
+            ensureSystem(server, sys);
             Optional<ServerLevel> created = isOrbit
                     ? DynamicPlanetWorldManager.ensurePlanetOrbit(server, id)
                     : DynamicPlanetWorldManager.ensurePlanetSurface(server, id);

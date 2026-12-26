@@ -76,10 +76,20 @@ public record PlanetGeologyProfile(
                 .admissibility.PlanetAdmissibility.of(physical, properties.surface());
         PlanetColorTheme theme = PlanetColorTheme.select(
                 physical.temperatureBand(),
-                climate.archetype(), planetSeed, admissibility, physical.humidity());
+                climate.archetype(), planetSeed, admissibility, physical.humidity(),
+                properties.surface());
+        // R1: a CRYSTAL archetype is violet/cyan/crystalline by identity, not by climate draw.
+        if (properties.type() == com.modscreating.unlimitedspace.core.planets.PlanetType.CRYSTAL
+                && admissibility.crystalFieldsPossible()) {
+            theme = PlanetColorTheme.ALIEN_CRYSTAL_THEME;
+        }
         com.modscreating.unlimitedspace.core.worldgen.terrain.TerrainSignature sig =
+                // PROG RUN 5: the SHAPE language follows the surface class exactly as the colour
+                // language does. Measured without it: an ice shell composed by a VOLCANIC
+                // morphology, an erg with no DUNES morphology at all, and a forest composed as a
+                // CRATERED field (probe Probe7Relief). See TerrainSignatureSelector.rankedForSurface.
                 com.modscreating.unlimitedspace.core.worldgen.terrain.TerrainSignatureSelector
-                        .create(planetSeed, physical);
+                        .create(planetSeed, physical, properties.surface());
         com.modscreating.unlimitedspace.core.worldgen.fluids.PlanetFluidProfile fluid =
                 com.modscreating.unlimitedspace.core.worldgen.fluids.PlanetFluidProfile.create(
                         planetSeed, physical, provinces.provinces());

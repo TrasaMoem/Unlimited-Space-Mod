@@ -63,7 +63,7 @@ public final class HabitabilityValidator {
         // --- type / surface compatibility (planet type and planet surface stay the type gate) ---
         if (p.gasGiant() || p.surface() == null
                 || p.surface() == com.modscreating.unlimitedspace.core.planets.PlanetSurface.GASEOUS
-                || p.volcanic()) {
+                || p.volcanic() || p.crystalline()) {
             reject.add(HabitabilityAnswer.Reason.SURFACE_TYPE);
         }
 

@@ -92,6 +92,30 @@ public record PlanetGeologyPalette(
         PlanetMaterial geothermalRaw = themed(profile, MaterialRole.GEOTHERMAL, roleSeed + 11, theme);
         PlanetMaterial crystalRaw = themed(profile, MaterialRole.CRYSTAL, roleSeed + 12, theme);
 
+        // WG PASS C (R2 BARREN): the hardpan palette is CURATED, not left to a themed sand or
+        // striped-terracotta draw. Every pick below is a muted hardpan material that passes
+        // MaterialSemantics.mayLead for its role on SOLID_BARREN.
+        if (profile != null && profile.surface() == PlanetSurface.SOLID_BARREN) {
+            String ns = "us.barren.palette";
+            primaryRaw = pick(roleSeed, ns, 0, "us.cracked_clay", "us.salt_crust",
+                    "van.terracotta", "van.sandstone", "van.white_terracotta", "van.mud");
+            primaryVariantRaw = pick(roleSeed, ns, 1, "van.sandstone", "us.cracked_clay",
+                    "van.brown_terracotta", "us.salt_crust", "van.light_gray_terracotta");
+            secondaryRaw = pick(roleSeed, ns, 2, "van.sandstone", "van.terracotta",
+                    "us.cracked_clay", "us.salt_crust");
+            deepRaw = pick(roleSeed, ns, 3, "van.sandstone", "van.terracotta",
+                    "van.brown_terracotta");
+            accentRaw = pick(roleSeed, ns, 4, "us.cracked_clay", "van.terracotta",
+                    "van.sandstone");
+            soilRaw = pick(roleSeed, ns, 5, "us.cracked_clay", "us.salt_crust", "van.sandstone");
+            sedimentRaw = pick(roleSeed, ns, 6, "us.salt_crust", "van.gravel",
+                    "us.pale_sand", "van.mud");
+            mountainRaw = pick(roleSeed, ns, 7, "van.sandstone", "van.terracotta",
+                    "van.brown_terracotta");
+            craterRaw = pick(roleSeed, ns, 8, "van.gravel", "us.salt_crust");
+            geothermalRaw = pick(roleSeed, ns, 9, "van.sandstone", "van.terracotta");
+        }
+
         // ---- ACT-Q PHASE B: ONE SEMANTIC AUTHORITY FOR THE PALETTE ----------------------------
         //
         // Measured defect (docs/diag/PALETTE-PATHS.md, seed 19234): `surfaceFor(province)` was
@@ -421,13 +445,17 @@ public record PlanetGeologyPalette(
                                            PlanetMaterial... fallbacks) {
         if (candidate == null) return null;
         PlanetSurface surface = profile == null ? null : profile.surface();
-        if (MaterialSemantics.mayLead(MaterialSemantics.familyOf(candidate), role, surface,
-                profile)) {
+        if (!paletteAllowed(profile, role, candidate.id())) {
+            candidate = null;
+        }
+        if (candidate != null && MaterialSemantics.mayLead(MaterialSemantics.familyOf(candidate),
+                role, surface, profile)) {
             return candidate;
         }
         for (PlanetMaterial fallback : fallbacks) {
-            if (fallback != null && MaterialSemantics.mayLead(
-                    MaterialSemantics.familyOf(fallback), role, surface, profile)) {
+            if (fallback != null && paletteAllowed(profile, role, fallback.id())
+                    && MaterialSemantics.mayLead(MaterialSemantics.familyOf(fallback), role,
+                    surface, profile)) {
                 return fallback;
             }
         }
@@ -440,6 +468,7 @@ public record PlanetGeologyPalette(
                     || role == MaterialRole.PRIMARY_SURFACE
                     || role == MaterialRole.SECONDARY_SURFACE;
             for (MaterialSpec spec : MaterialCatalog.admissibleCandidatesFor(profile, role)) {
+                if (!paletteAllowed(profile, role, spec.id())) continue;
                 MaterialSemanticFamily fam = MaterialSemantics.familyOf(spec);
                 if (!MaterialSemantics.mayLead(fam, role, surface, profile)) continue;
                 if (visible && !MaterialSemantics.mayLeadSurface(fam, surface, profile)) continue;
@@ -450,10 +479,17 @@ public record PlanetGeologyPalette(
             // (never the family gate) is exactly what MaterialVariantField already does, and it is
             // the difference between an ice shell of packed ice and one of quartz sand.
             for (MaterialSpec spec : MaterialCatalog.temperatureRelaxedCandidatesFor(profile, role)) {
+                if (!paletteAllowed(profile, role, spec.id())) continue;
                 MaterialSemanticFamily fam = MaterialSemantics.familyOf(spec);
                 if (!MaterialSemantics.mayLead(fam, role, surface, profile)) continue;
                 if (visible && !MaterialSemantics.mayLeadSurface(fam, surface, profile)) continue;
                 return PlanetMaterial.of(spec.id(), spec.family(), spec.blockId());
+            }
+            // WG PASS C: the desert and the barren worlds have a catalog-backed hardpan / sand
+            // fallback so they can never fall through to an identity placeholder or a foreign rock.
+            PlanetMaterial surfaceFallback = surfaceFallbackMaterial(profile, role);
+            if (surfaceFallback != null) {
+                return surfaceFallback;
             }
             // ACT-2 (measured IN GAME): the last tier used to be `return candidate`, i.e. a palette
             // that could not find an admissible material kept the ILLEGAL one. That is how a Forest
@@ -470,6 +506,69 @@ public record PlanetGeologyPalette(
             }
         }
         return candidate;
+    }
+
+    /**
+     * WG PASS C (R1 DESERT / R2 BARREN): the palette whitelist. A desert palette may only carry
+     * sand shades and the sandstone family; a barren palette only hardpan materials (pure sand /
+     * red dust / calcite / dark rock are reserved for the small dune patches, features and cracks,
+     * never the palette floor).
+     */
+    private static boolean paletteAllowed(PlanetPhysicalProfile profile, MaterialRole role,
+                                          String id) {
+        if (profile == null || id == null) return true;
+        if (profile.surface() == PlanetSurface.SOLID_DESERT) {
+            return MaterialSemantics.isDesertSurfaceMaterial(id);
+        }
+        if (profile.surface() == PlanetSurface.SOLID_BARREN) {
+            // The CRYSTAL palette role is never elected on a barren column (SurfaceMaterialField
+            // skips it) and keeps its crystalline identity so mayLead(CRYSTAL) stays satisfied.
+            if (role == MaterialRole.CRYSTAL) return true;
+            return MaterialSemantics.isBarrenHardpanMaterial(id)
+                    && !id.equals("van.sand") && !id.equals("van.red_sand")
+                    && !id.equals("us.red_dust") && !id.equals("van.calcite");
+        }
+        return true;
+    }
+
+    /** Deterministic pick of one catalog spec from a hardpan candidate list. */
+    private static PlanetMaterial pick(long seed, String ns, long slot, String... ids) {
+        long h = Seeds.derive3(seed, Seeds.hash(ns), slot, 7L, 11L);
+        int idx = Math.min(ids.length - 1,
+                (int) (Seeds.fraction(h, 1L) * ids.length));
+        MaterialSpec sp = specById(ids[idx]);
+        return sp == null ? null : PlanetMaterial.of(sp.id(), sp.family(), sp.blockId());
+    }
+
+    /** WG PASS C: catalog-backed last-resort surface material for desert and barren worlds. */
+    private static PlanetMaterial surfaceFallbackMaterial(PlanetPhysicalProfile profile,
+                                                          MaterialRole role) {
+        if (profile == null || role == null) return null;
+        String id = null;
+        if (profile.surface() == PlanetSurface.SOLID_DESERT) {
+            id = switch (role) {
+                case PRIMARY_SURFACE, SECONDARY_SURFACE, SEDIMENT, SOIL -> "van.sand";
+                default -> "van.sandstone";
+            };
+        } else if (profile.surface() == PlanetSurface.SOLID_BARREN) {
+            id = switch (role) {
+                case PRIMARY_SURFACE, SECONDARY_SURFACE -> "us.cracked_clay";
+                case SEDIMENT, SOIL, ACCENT, RARE, CAVE, ORE_HOST -> "us.salt_crust";
+                case CRATER -> "van.gravel";
+                case CRYSTAL -> "us.crystalstone";
+                default -> "van.sandstone";
+            };
+        }
+        if (id == null) return null;
+        MaterialSpec sp = specById(id);
+        return sp == null ? null : PlanetMaterial.of(sp.id(), sp.family(), sp.blockId());
+    }
+
+    private static MaterialSpec specById(String id) {
+        for (MaterialSpec s : MaterialCatalog.all()) {
+            if (s.id().equals(id)) return s;
+        }
+        return null;
     }
 
     /**

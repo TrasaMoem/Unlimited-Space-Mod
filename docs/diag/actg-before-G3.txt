@@ -1,10 +1,10 @@
 ### ACT-G G3 rocky-2 rockExposure -> rock family (measured, label=before)
 world=rocky-2  seed=0x3902ef  relief=ROLLING  (mirrors MaterialSemanticDistributionTest.rockies()[1])
-   median(rockExposure)=0.0308
-   LOW  n=2961  rockFamilyShare=0.5488
-   HIGH n=3039  rockFamilyShare=0.5097
-   HIGH > LOW ? false
-   LOW  roleShare = PRIMARY_SURFACE 82.6%, SOIL 17.4%, SEDIMENT 0.0%
-   HIGH roleShare = PRIMARY_SURFACE 65.4%, SOIL 27.4%, MOUNTAIN 6.7%, GEOTHERMAL 0.4%, SEDIMENT 0.0%
-   LOW  blockShare = van.basalt[VOLCANIC_DARK] 39.9%, van.sand[SAND] 27.7%, van.dirt[ORGANIC] 17.4%, van.stone[ROCK] 14.5%, van.andesite[ROCK] 0.3%, us.astral_basalt[VOLCANIC_DARK] 0.2%
-   HIGH blockShare = van.basalt[VOLCANIC_DARK] 36.6%, van.dirt[ORGANIC] 27.5%, van.sand[SAND] 21.6%, van.stone[ROCK] 11.0%, van.terracotta[SEDIMENTARY_ROCK] 2.2%, van.sandstone[SEDIMENTARY_ROCK] 0.7%, van.andesite[ROCK] 0.4%, us.astral_basalt[VOLCANIC_DARK] 0.1%
+   median(rockExposure)=0.0000
+   LOW  n=0  rockFamilyShare=0.0000
+   HIGH n=6000  rockFamilyShare=0.7500
+   HIGH > LOW ? true
+   LOW  roleShare = 
+   HIGH roleShare = PRIMARY_SURFACE 74.0%, SOIL 22.4%, MOUNTAIN 3.4%, GEOTHERMAL 0.2%, SEDIMENT 0.0%
+   LOW  blockShare = 
+   HIGH blockShare = van.basalt[VOLCANIC_DARK] 47.5%, van.sand[SAND] 25.0%, us.astral_basalt[VOLCANIC_DARK] 12.7%, van.stone[ROCK] 12.6%, van.deepslate[DARK_ROCK] 1.8%, van.andesite[ROCK] 0.3%, van.terracotta[SEDIMENTARY_ROCK] 0.1%, van.dirt[ORGANIC] 0.0%

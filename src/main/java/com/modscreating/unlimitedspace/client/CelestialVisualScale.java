@@ -125,6 +125,24 @@ public final class CelestialVisualScale {
         return systemStarRadius(apparentRadius) * SYSTEM_STAR_PLASMA_FRACTION;
     }
 
+    // ---------------------------------------------- surface (planet sky) sun disc (FIX sky circle)
+    /**
+     * Surface-view star radius (blocks, at {@link #SYSTEM_STAR_DISTANCE} = 300): the star seen from
+     * a planet's SURFACE is a sun, not the orbit-scale sprite. The orbit radius (72–100 blocks at
+     * 300 → 27–37 degrees across, plus the halo) covered a third of the sky and was reported as a
+     * "giant circle in the sky" on every planet type. 14–22 blocks at 300 reads as ~5–8 degrees
+     * across — a normal, bright sun.
+     */
+    public static final float SURFACE_STAR_BASE = 14.0f;
+    public static final float SURFACE_STAR_PER_LUM = 0.25f;
+    public static final float SURFACE_STAR_MAX = 22.0f;
+
+    /** Radius (blocks) of the system star's sprite when drawn in a planet's surface sky. */
+    public static float surfaceStarRadius(float apparentRadius) {
+        float a = Math.max(0.0f, apparentRadius);
+        return Math.min(SURFACE_STAR_MAX, SURFACE_STAR_BASE + a * SURFACE_STAR_PER_LUM);
+    }
+
     /** Half-size (blocks) of a distant sibling body (distant planets / moons). */
     public static float siblingHalfSize(float apparentSize) {
         return Math.max(0.0f, apparentSize);

@@ -48,6 +48,18 @@ public final class SurfaceMaterialField {
      * geothermal ground are not.
      */
     public static final double SNOW_ACCUMULATION = 0.55;
+    /**
+     * WG PASS D (R2 ICED): on a SOLID_ICE shell rock is exposed ONLY where the wide-baseline slope
+     * is a real cliff face. Measured over the iced worlds of seed 19234 (72x72 grid, 96-block
+     * step): slopeWide p50 0.04-0.06, p90 0.13-0.15, p99 0.25-0.33. Starting rock at 0.24 and
+     * reaching full exposure at 0.34 therefore leaves only the steepest 1-2% as bare rock, while
+     * snow covers every peak, ridge and trough where snow can actually hold.
+     * WG PASS G (ICED): the glacial relief stack made the slopes steeper (slopeWide p50 0.10-0.13,
+     * p90 0.19-0.25, p99 0.35-0.42); the threshold moved to 0.30 (full exposure at 0.40, ~67 deg)
+     * so rock stays on the very steepest faces only (~0.5-2% of the surface).
+     */
+    public static final double ICE_CLIFF_SLOPE = 0.30;
+    public static final double ICE_CLIFF_SPAN = 0.10;
 
     /**
      * ACT V3.6: the relief-driven ROCK EXPOSURE thresholds.
@@ -68,6 +80,14 @@ public final class SurfaceMaterialField {
     public static final double VOLCANIC_EXPOSURE_SPAN = 10.0;
     /** Normalised elevation at which high ground starts shedding its cover, in [0, 1]. */
     public static final double ELEVATION_EXPOSURE = 0.45;
+    /**
+     * PROG RUN 4 — the BIOSPHERE TREELINE. On a forest world bare rock begins far above the generic
+     * {@link #ELEVATION_EXPOSURE}: the measured plateau that read 44.2% bare stone sat at about
+     * elevation01 0.75, which is ordinary forested high ground, not a crag.
+     */
+    public static final double FOREST_TREELINE_ELEVATION = 0.84;
+    /** How quickly the treeline completes once it starts. */
+    public static final double FOREST_TREELINE_SPAN = 0.16;
     public static final double ELEVATION_EXPOSURE_SPAN = 0.30;
 
     private final PlanetCharacter character;
@@ -132,7 +152,44 @@ public final class SurfaceMaterialField {
         }
         // 1. Exposed bedrock. Snow cannot hold on a cliff, and high ground sheds its cover, so this
         // stays above the cold-shell test — but BELOW the thermal test above.
-        if (rockExposure(c) >= 1.0) return MaterialRole.MOUNTAIN;
+        //
+        // PROG RUN 4 — A PLATEAU IS NOT A CRAG. `rockExposure` is the MAX of four terms (steep face,
+        // glacial trough, volcanic edifice, high ground), and the fourth one saturates at
+        // elevation01 >= 0.75 (`ELEVATION_EXPOSURE 0.45 + SPAN 0.30`). On a world whose identity is a
+        // BIOSPHERE that term is simply wrong: forest grows on high ground, and the treeline is a
+        // thousand metres above the sea, not a hard elevation cut. Measured in game on
+        // FOREST_system_0013_planet_01 at (3744,-3552): the column census read
+        //   minecraft:stone 44.2%  grass_block 32.7%  oak_leaves 12.7%  short_grass 5.5%
+        // and the frame was a grey stepped plateau with trees standing on bare stone - exactly the
+        // "rocky plain with trees" the run forbids. The elevation term alone was doing it (the
+        // one-block slope term cannot reach 1.0 at all: it saturates at 0.167/0.62 = 0.27).
+        // So on a SOLID_FOREST shell the test reads the three GEOMETRIC terms only: a steep face, a
+        // glacial trough and a volcanic edifice still expose bedrock, high ground does not.
+        // Every other surface class is bit-identical to before.
+        com.modscreating.unlimitedspace.core.planets.PlanetSurface surfaceClass =
+                character == null || character.profile() == null ? null : character.profile().surface();
+        double exposure = rockExposure(c);
+        if (surfaceClass == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_FOREST) {
+            // The treeline, not the sea-level cut: a forest's bare rock starts at
+            // FOREST_TREELINE_ELEVATION and is complete a span later. Removing the term entirely
+            // was measured to leave the world with TWO materials (grass + podzol) and no rock at
+            // all, which is the opposite failure - a crag has to exist somewhere.
+            exposure = Math.max(clamp01(c.slope / EXPOSED_SLOPE),
+                    Math.max(clamp01((Math.abs(c.glacialRelief) - GLACIAL_EXPOSURE)
+                                    / GLACIAL_EXPOSURE_SPAN),
+                            Math.max(clamp01((Math.abs(c.volcanicRelief) - VOLCANIC_EXPOSURE)
+                                            / VOLCANIC_EXPOSURE_SPAN),
+                                    clamp01((c.elevation01 - FOREST_TREELINE_ELEVATION)
+                                            / FOREST_TREELINE_SPAN))));
+        }
+        if (surfaceClass == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_ICE) {
+            // WG PASS D (R2 ICED): an ice shell exposes rock only on cliff faces. The generic
+            // exposure terms (elevation, glacial trough) saturated on peaks and ridges and put
+            // dark stone caps on top of snowfields; snow holds on every slope that is not a cliff.
+            double sw = c.slopeWide >= 0.0 ? c.slopeWide : c.slope;
+            exposure = clamp01((sw - ICE_CLIFF_SLOPE) / ICE_CLIFF_SPAN);
+        }
+        if (exposure >= 1.0) return MaterialRole.MOUNTAIN;
         // 3. A real dune body, or a genuinely sandy erg, is loose sediment.
         //
         // ACT-F: the second half of that test reads the planet's own ERG WEIGHT, not its raw dune
@@ -142,8 +199,7 @@ public final class SurfaceMaterialField {
         // identity factor lives in MaterialSemantics.duneIdentityFactor, keyed on the planet's own
         // PlanetSurface, which is the same authority mayLeadSediment and classifySurface already
         // read; a DESERT reads 1.0 and is untouched.
-        com.modscreating.unlimitedspace.core.planets.PlanetSurface ergSurface =
-                character == null || character.profile() == null ? null : character.profile().surface();
+        com.modscreating.unlimitedspace.core.planets.PlanetSurface ergSurface = surfaceClass;
         double erg = character == null ? 0.0 : MaterialSemantics.ergWeight(character.duneWeight(),
                 ergSurface);
         // ACT-3: the BODY half of this test now reads the SAME identity factor as the weight half.
@@ -172,8 +228,20 @@ public final class SurfaceMaterialField {
         // 4. A real lake or river bed is sediment, not soil.
         if (c.lakeMask > 0.30 || c.riverMask > 0.45) return MaterialRole.SEDIMENT;
         // 5. A waterlogged lowland with a liquid phase is organic soil.
+        //
+        // PROG RUN 4 — EXCEPT ON A WORLD THAT IS ENTIRELY UNDER WATER. This predicate reads
+        // `organicPotential > 0.25 && wetness01 > ORGANIC_WETNESS`, and on an OCEANIC planet both
+        // are true on essentially every column by construction: the "waterlogged lowland" IS the
+        // ocean. Measured on OCEANIC_system_0001_planet_01, the SOIL role was therefore elected on
+        // ~all 2304 sampled columns and its variant table is the ooze table, so the sea floor
+        // measured 60.2% van.clay + 36.5% van.mud - 96.7% of one deposit, which is the "uniform
+        // clay/mud fill" the run forbids. A sea floor is not a lawn and not a mudflat: the same
+        // water sorts sand and gravel, precipitates carbonate and leaves ooze only where it pools.
+        // That is the SEDIMENT role, whose table on this world is [salt crust, sand, gravel, clay].
+        // Every other surface class is bit-identical to before.
         if (allowsLiquid() && c.organicPotential > 0.25 && c.wetness01 > ORGANIC_WETNESS) {
-            return MaterialRole.SOIL;
+            return ergSurface == com.modscreating.unlimitedspace.core.planets.PlanetSurface.OCEANIC
+                    ? MaterialRole.SEDIMENT : MaterialRole.SOIL;
         }
 
         // 6. A continuous crystal field, or a REAL structural spire.
@@ -181,10 +249,42 @@ public final class SurfaceMaterialField {
         // material layer can read it. It is elected AFTER the cold-shell tests on purpose: electing
         // it before them was measured to break the snow-accumulation correlation on a cold crystal
         // world (see the note above).
-        if (c.spireIntensity >= SPIRE_STRUCTURE) return MaterialRole.CRYSTAL;
-        if (c.crystalIntensity > CRYSTAL_INTENSITY) return MaterialRole.CRYSTAL;
-        // 7. High ground exposes mountain stone.
-        if (c.elevation01 > 0.70) return MaterialRole.MOUNTAIN;
+        // R2 BARREN BADLANDS: a barren badlands world has no crystal fields - its "crystal" role
+        // columns are a leftover of the crystal-world field (measured 6-12% quartz / amethyst on
+        // Barren before this gate). They fall through to the ordinary rock / bed roles instead.
+        // WG PASS C: a desert has no crystal role either - a desert column is sand/sandstone.
+        // WG PASS D: an ordinary SOLID_ROCKY world is rock, not quartz (the user reported polished
+        // quartz on Rocky); an SOLID_ICE shell is snow and ice, never crystal. Only a real CRYSTAL
+        // world (crystalAbundance >= 0.65, see MaterialSemantics.crystalWorld) keeps the crystal
+        // role on SOLID_ROCKY.
+        boolean crystalAllowed =
+                surfaceClass != com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_BARREN
+                        && surfaceClass != com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_DESERT
+                        && surfaceClass != com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_ICE
+                        && (surfaceClass != com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_ROCKY
+                                || MaterialSemantics.crystalWorld(
+                                        character == null ? null : character.profile()));
+        if (crystalAllowed) {
+            if (c.spireIntensity >= SPIRE_STRUCTURE) return MaterialRole.CRYSTAL;
+            if (c.crystalIntensity > CRYSTAL_INTENSITY) return MaterialRole.CRYSTAL;
+        }
+        // 7. High ground exposes mountain stone - ABOVE THE TREELINE on a biosphere world.
+        //
+        // PROG RUN 4: this branch, not the exposure test, is what actually painted the forest
+        // plateau grey. `rockExposure` needs wetness-independent saturation, but step 7 is a plain
+        // elevation cut at 0.70, and on a biosphere world 0.70 is ordinary forested high ground.
+        // Measured in game at FOREST_system_0013_planet_01 (3744,-3552): 44.2% minecraft:stone on
+        // the surface with trees standing in it. The cut now follows the same treeline the exposure
+        // term uses, so a forest keeps its rock on the peaks and its soil everywhere below them.
+        double mountainElevation =
+                surfaceClass == com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_FOREST
+                        ? FOREST_TREELINE_ELEVATION : 0.70;
+        // WG PASS D (R2 ICED): on an ice shell high ground is a snowy peak, not bare stone; rock
+        // there was already decided by the cliff-face exposure above.
+        if (surfaceClass != com.modscreating.unlimitedspace.core.planets.PlanetSurface.SOLID_ICE
+                && c.elevation01 > mountainElevation) {
+            return MaterialRole.MOUNTAIN;
+        }
         // 8. Default: the planet's own primary surface.
         return MaterialRole.PRIMARY_SURFACE;
     }

@@ -40,7 +40,8 @@ public record HabitabilityProfile(
         Double radiation01,
         PlanetSurface surface,
         boolean gasGiant,
-        boolean volcanic) {
+        boolean volcanic,
+        boolean crystalline) {
 
     /** Canonical planet view. The water availability is the canonical {@code waterAbundance} blend. */
     public static HabitabilityProfile ofPlanet(PlanetProperties p) {
@@ -54,7 +55,8 @@ public record HabitabilityProfile(
                 physical.radiation(),
                 p.surface(),
                 p.type() == PlanetType.GAS_GIANT,
-                p.type() == PlanetType.VOLCANIC || p.surface() == PlanetSurface.SOLID_VOLCANIC);
+                p.type() == PlanetType.VOLCANIC || p.surface() == PlanetSurface.SOLID_VOLCANIC,
+                p.type() == PlanetType.CRYSTAL);
     }
 
     /**
@@ -74,6 +76,7 @@ public record HabitabilityProfile(
                 m.surface(),
                 false,
                 m.type() == com.modscreating.unlimitedspace.core.planets.MoonType.VOLCANIC
-                        || m.surface() == PlanetSurface.SOLID_VOLCANIC);
+                        || m.surface() == PlanetSurface.SOLID_VOLCANIC,
+                false);
     }
 }

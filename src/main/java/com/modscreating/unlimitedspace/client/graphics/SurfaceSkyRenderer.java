@@ -34,6 +34,10 @@ public final class SurfaceSkyRenderer {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
+        // The dome is viewed from INSIDE. The body quads and the two pole fans are wound for
+        // that view, and cull is disabled as belt-and-suspenders (same as the other sky
+        // renderers) so no cap can ever be dropped by an inherited GL cull state.
+        RenderSystem.disableCull();
 
         Tesselator tess = Tesselator.getInstance();
         BufferBuilder builder = tess.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -64,6 +68,7 @@ public final class SurfaceSkyRenderer {
 
         BufferUploader.drawWithShader(builder.buildOrThrow());
 
+        RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
@@ -109,6 +114,11 @@ public final class SurfaceSkyRenderer {
 
         // Top fan (the zenith pole). Its colour is the value the adjacent ring vertices use, so
         // the old 0.70 tint factor - and with it the cap/wall colour seam - is simply gone.
+        // Every wedge is a FULL quad (4 vertices in QUADS mode; the 4th repeats the 3rd so the
+        // quad's second triangle collapses): the previous 3-vertex loop left the whole vertex
+        // stream misaligned across quads, which is what turned the two pole caps into a garbled
+        // oval on top and a radial fan wedge at the bottom. Winding matches the body quads
+        // (visible from inside the dome).
         float[] top = skyColor(zenith, horizon, -1.0f);
         float pTop = (float) (1.0 / latitudes * Math.PI);
         float radTop = sin(pTop);
@@ -116,27 +126,33 @@ public final class SurfaceSkyRenderer {
         for (int c = 0; c < longitudes; c++) {
             float a0 = (float) (c * 2.0 * Math.PI / longitudes);
             float a1 = (float) (((c + 1) % longitudes) * 2.0 * Math.PI / longitudes);
+            float x0 = radTop * cos(a0) * r, z0 = radTop * sin(a0) * r;
+            float x1 = radTop * cos(a1) * r, z1 = radTop * sin(a1) * r;
             builder.addVertex(mat, 0.0f, -r, 0.0f).setColor(top[0], top[1], top[2], 1.0f);
-            builder.addVertex(mat, radTop * cos(a0) * r, yTop * r, radTop * sin(a0) * r)
-                    .setColor(top[0], top[1], top[2], 1.0f);
-            builder.addVertex(mat, radTop * cos(a1) * r, yTop * r, radTop * sin(a1) * r)
-                    .setColor(top[0], top[1], top[2], 1.0f);
+            builder.addVertex(mat, x1, yTop * r, z1).setColor(top[0], top[1], top[2], 1.0f);
+            builder.addVertex(mat, x0, yTop * r, z0).setColor(top[0], top[1], top[2], 1.0f);
+            builder.addVertex(mat, x0, yTop * r, z0).setColor(top[0], top[1], top[2], 1.0f);
         }
 
         // Bottom fan (nadir): the lower hemisphere carries the horizon colour, so looking down
         // still shows sky instead of a hole in the framebuffer.
+        // The ring must sit at the SAME latitude as body ring LATITUDES-1: y = -cos(phi). The
+        // old +cos(pBot) placed this "bottom" ring at y = -0.995r (next to the ZENITH), so the
+        // fan became a cone from the bottom pole up to a small ring near the top - seen from
+        // below as a radial fan disc, and from above as an oval in the sky.
         float[] bottom = skyColor(zenith, horizon, 1.0f);
         float pBot = (float) ((latitudes - 1.0) / latitudes * Math.PI);
         float radBot = sin(pBot);
-        float yBot = cos(pBot);
+        float yBot = -cos(pBot);
         for (int c = 0; c < longitudes; c++) {
             float a0 = (float) (c * 2.0 * Math.PI / longitudes);
             float a1 = (float) (((c + 1) % longitudes) * 2.0 * Math.PI / longitudes);
+            float x0 = radBot * cos(a0) * r, z0 = radBot * sin(a0) * r;
+            float x1 = radBot * cos(a1) * r, z1 = radBot * sin(a1) * r;
             builder.addVertex(mat, 0.0f, r, 0.0f).setColor(bottom[0], bottom[1], bottom[2], 1.0f);
-            builder.addVertex(mat, radBot * cos(a1) * r, yBot * r, radBot * sin(a1) * r)
-                    .setColor(bottom[0], bottom[1], bottom[2], 1.0f);
-            builder.addVertex(mat, radBot * cos(a0) * r, yBot * r, radBot * sin(a0) * r)
-                    .setColor(bottom[0], bottom[1], bottom[2], 1.0f);
+            builder.addVertex(mat, x0, yBot * r, z0).setColor(bottom[0], bottom[1], bottom[2], 1.0f);
+            builder.addVertex(mat, x1, yBot * r, z1).setColor(bottom[0], bottom[1], bottom[2], 1.0f);
+            builder.addVertex(mat, x1, yBot * r, z1).setColor(bottom[0], bottom[1], bottom[2], 1.0f);
         }
     }
 
@@ -154,7 +170,7 @@ public final class SurfaceSkyRenderer {
             return new float[]{horizon[0], horizon[1], horizon[2]};
         }
         // -1 (zenith) -> the zenith colour, 0 (horizon) -> the fog colour.
-        float t = y + 1.0f;                       // 1 at the zenith, 0 at the horizon
+        float t = -y;                             // 1 at the zenith, 0 at the horizon (y is -1..0)
         float s = t * t * (3.0f - 2.0f * t);     // smoothstep: no visible banding
         return new float[]{
                 horizon[0] + (zenith[0] - horizon[0]) * s,

@@ -23,16 +23,31 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * DELETED it. On a {@code SOLID_ICE} planet whose temperature sits above every frozen material's
  * climate window, tier 1 was empty and the relaxed tier therefore returned sand and calcite.
  *
- * <p>The ice profile below is the real measured shape of that planet: 159.8 K, about 113 K below
- * the frost point, with {@code temperature01 = 0.33} above the 0.20-0.32 windows of every cryogenic
- * material in the catalogue.
+ * <p>The ice profile below is the real measured shape of that planet, with ONE deliberate change of
+ * value: its temperature is raised from {@code 0.33} to {@code 0.42}.
+ *
+ * <h2>Why the number moved (PROG RUN 4)</h2>
+ * The {@code 0.33} premise was not an invariant, it was the measurement of a CALIBRATION DEFECT. The
+ * cryogenic family had five different hand-picked climate ceilings ({@code snow 0.25},
+ * {@code packed ice 0.28}, {@code blue ice 0.20}, {@code froststone 0.30}, {@code frost soil 0.32}),
+ * so a {@code SOLID_ICE} world at {@code 0.3199} - the real world {@code ICE_system_0000_planet_03},
+ * band COLD - had exactly ONE frozen material inside its own window and painted a flat grey shell.
+ * That is fixed by giving the family ONE ceiling ({@code VanillaMaterials.FROZEN_CEILING = 0.34}), so
+ * {@code 0.33} now correctly admits frozen materials and can no longer serve as "the strict gate is
+ * empty" fixture.
+ *
+ * <p>The fixture is therefore moved to {@code 0.42} - a {@code SOLID_ICE} identity at a WARM
+ * temperature, i.e. a physically CONTRADICTORY planet, which is exactly the stress case this test
+ * wants: the strict gate is empty (no cryogenic window reaches 0.42, while {@code van.sand}'s 0.40+
+ * window is open), and the assertions below prove that the relaxed and nearest-family tiers still
+ * refuse to leak sand onto it. Both original assertions are kept unchanged.
  */
 @Tag("worldgen")
 class RelaxedPathRespectsFamilyGateTest {
 
-    /** temp01 = 0.33 on the log-Kelvin axis is 159.8 K: deeply frozen, above every cryo window. */
+    /** temp01 = 0.42 on the log-Kelvin axis: above every cryogenic window, sand's window is open. */
     private static PlanetPhysicalProfile iceShell() {
-        return new PlanetPhysicalProfile(0.33, null, 0.20, 0.6, null, 0.45, 0.45, 0.5,
+        return new PlanetPhysicalProfile(0.42, null, 0.20, 0.6, null, 0.45, 0.45, 0.5,
                 0.30, 0.20, 0.20, 0.35, 0.2, 0.4, 0.3, 0.25, 0.10, 0.1, 0.2, 0.5, 0.5, null,
                 PlanetSurface.SOLID_ICE);
     }
@@ -59,7 +74,7 @@ class RelaxedPathRespectsFamilyGateTest {
         for (MaterialSpec s : legal) {
             anyFrozen |= frozen(MaterialSemantics.familyOf(s));
         }
-        assertFalse(anyFrozen, "premise: the STRICT gate admits no frozen material at temp01=0.33");
+        assertFalse(anyFrozen, "premise: the STRICT gate admits no frozen material at temp01=0.42");
         assertTrue(legal.stream().anyMatch(s -> "van.sand".equals(s.id())),
                 "premise: and the strict gate does admit van.sand, the leak's raw material");
     }
@@ -176,15 +191,25 @@ class RelaxedPathRespectsFamilyGateTest {
 
     @Test
     void aFrozenShellStillGetsAFrozenCrustInsteadOfNothing() {
-        MaterialVariantField field = MaterialVariantField.forRole(iceShell(),
+        // PROG RUN 4: this one uses the REAL world temperature (0.3199 rounded to 0.32), because the
+        // calibration fix means a COLD-band ice world now resolves its frozen crust through the
+        // STRICT gate rather than through a relaxed fallback. The 0.42 fixture above is a
+        // deliberately contradictory planet and is the right stress case for "the relaxed tier must
+        // not leak"; it is the wrong case for "an ice shell keeps its ice".
+        PlanetPhysicalProfile real = new PlanetPhysicalProfile(0.32, null, 0.20, 0.6, null,
+                0.45, 0.45, 0.5, 0.30, 0.20, 0.20, 0.35, 0.2, 0.4, 0.3, 0.25, 0.10, 0.1, 0.2, 0.5,
+                0.5, null, PlanetSurface.SOLID_ICE);
+        MaterialVariantField field = MaterialVariantField.forRole(real,
                 MaterialRole.PRIMARY_SURFACE, 0x51E7L, null);
         assertTrue(field.size() > 0, "the STAGE 6 promise: a role must always have a candidate");
         boolean anyFrozen = false;
         for (int i = 0; i < field.size(); i++) {
             anyFrozen |= frozen(MaterialSemantics.familyOf(field.at(i)));
         }
-        assertTrue(anyFrozen, "a SOLID_ICE shell at 160 K must keep its frozen crust, got "
+        assertTrue(anyFrozen, "a SOLID_ICE shell at 0.32 must keep its frozen crust, got "
                 + ids(field));
+        assertTrue(field.size() >= 3,
+                "and it must offer a real choice of frozen materials, not a monoculture: " + ids(field));
     }
 
     /**

@@ -6,11 +6,11 @@
    DEEP_STONE       n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]  van.andesite/ROCK [ROCK]
    ACCENT           n=2  us.luminite_rock/CRYSTALLINE  van.obsidian/VOLCANIC_DARK [ROCK]
    RARE             n=1  van.obsidian/VOLCANIC_DARK [ROCK]
-   SOIL             n=1  van.dirt/ORGANIC
+   SOIL             n=2  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]
    SEDIMENT         n=1  van.dirt/ORGANIC
    ORE_HOST         n=2  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]
    CAVE             n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  us.luminite_rock/CRYSTALLINE  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.calcite/SEDIMENTARY_ROCK [ROCK]  van.tuff/VOLCANIC_ASH
-   MOUNTAIN         n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]  van.andesite/ROCK [ROCK]
+   MOUNTAIN         n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]
    CRATER           n=1  van.andesite/ROCK [ROCK]
    GEOTHERMAL       n=2  van.basalt/VOLCANIC_DARK [ROCK]  van.dripstone/SEDIMENTARY_ROCK [ROCK]
    CRYSTAL          n=1  us.luminite_rock/CRYSTALLINE
@@ -25,7 +25,7 @@
    SEDIMENT         n=3  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.obsidian/VOLCANIC_DARK [ROCK]
    ORE_HOST         n=2  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]
    CAVE             n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  us.luminite_rock/CRYSTALLINE  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.calcite/SEDIMENTARY_ROCK [ROCK]  van.tuff/VOLCANIC_ASH
-   MOUNTAIN         n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]  van.andesite/ROCK [ROCK]
+   MOUNTAIN         n=6  us.astral_basalt/VOLCANIC_DARK [ROCK]  van.stone/ROCK [ROCK]  van.deepslate/DARK_ROCK [ROCK]  van.basalt/VOLCANIC_DARK [ROCK]  van.terracotta/SEDIMENTARY_ROCK [ROCK]  van.sandstone/SEDIMENTARY_ROCK [ROCK]
    CRATER           n=1  van.andesite/ROCK [ROCK]
    GEOTHERMAL       n=1  van.basalt/VOLCANIC_DARK [ROCK]
    CRYSTAL          n=1  us.luminite_rock/CRYSTALLINE

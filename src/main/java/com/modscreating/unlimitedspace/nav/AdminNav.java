@@ -6,6 +6,12 @@ import com.modscreating.unlimitedspace.core.nav.DestinationKind;
 import com.modscreating.unlimitedspace.core.nav.DestinationResolver;
 import com.modscreating.unlimitedspace.core.nav.DestinationSurfacePlayability;
 import com.modscreating.unlimitedspace.core.nav.ResolvedDestination;
+import com.modscreating.unlimitedspace.core.planets.Planet;
+import com.modscreating.unlimitedspace.core.planets.PlanetId;
+import com.modscreating.unlimitedspace.core.planets.PlanetProperties;
+import com.modscreating.unlimitedspace.core.planets.PlanetSurface;
+import com.modscreating.unlimitedspace.core.planets.PlanetType;
+import com.modscreating.unlimitedspace.config.GalaxyConfig;
 import com.modscreating.unlimitedspace.cs.ProceduralCsRuntime;
 import com.modscreating.unlimitedspace.worldgen.asteroid.AsteroidWorldBinding;
 import com.modscreating.unlimitedspace.worldgen.dynamic.DynamicPlanetWorldManager;
@@ -61,6 +67,11 @@ public final class AdminNav {
         ResolvedDestination resolved = DestinationResolver.resolve(galaxy, system, object, destination);
         if (resolved.isError()) {
             return NavResult.fail(NavStatus.RESOLVE_ERROR, resolved.errorMessage());
+        }
+        // THE gas-giant landing gate: a gas giant has no solid surface, so refuse BEFORE any
+        // resource-location mapping / world preparation / CS metadata generation happens.
+        if (isGasGiantSurface(resolved)) {
+            return NavResult.fail(NavStatus.GAS_GIANT_SURFACE, NavStatus.GAS_GIANT_SURFACE.message());
         }
         DestinationKind kind = resolved.destinationKind();
         ResourceLocation rl = null;
@@ -177,6 +188,10 @@ public final class AdminNav {
             return nav;
         }
         ResolvedDestination resolved = nav.resolved();
+        // Gas giant surfaces are never materialised: refuse before CS metadata / level creation.
+        if (isGasGiantSurface(resolved)) {
+            return NavResult.fail(NavStatus.GAS_GIANT_SURFACE, NavStatus.GAS_GIANT_SURFACE.message());
+        }
         DestinationKind kind = resolved.destinationKind();
         // R14.9: a star HAS a surface world now, so STAR_BODY proceeds and is lazily materialised
         // by prepareBody below. STAR_ORBIT (a zero-g orbital dimension) also proceeds.
@@ -264,6 +279,9 @@ public final class AdminNav {
     public static NavResult attemptTravel(ServerPlayer player, NavResult nav) {
         Objects.requireNonNull(player, "player");
         Objects.requireNonNull(nav, "nav");
+        if (isGasGiantSurface(nav.resolved())) {
+            return NavResult.fail(NavStatus.GAS_GIANT_SURFACE, NavStatus.GAS_GIANT_SURFACE.message());
+        }
         if (nav.status() != NavStatus.OK_READY) {
             return nav;
         }
@@ -423,6 +441,44 @@ public final class AdminNav {
             }
         } catch (Throwable t) {
             LOGGER.warn("[unlimitedspace][NAV] could not inspect/clear the rocket status", t);
+        }
+    }
+
+    /**
+     * THE single gas-giant authority: a destination is refused iff it targets the SURFACE of a
+     * planet whose type is {@link PlanetType#GAS_GIANT} or whose surface is
+     * {@link PlanetSurface#GASEOUS}. Orbit destinations are unaffected.
+     */
+    public static boolean isGasGiantSurface(ResolvedDestination resolved) {
+        if (resolved == null || resolved.destinationKind() != DestinationKind.PLANET_SURFACE) {
+            return false;
+        }
+        Planet planet = resolved.planet();
+        return planet != null && isGasGiant(planet.properties());
+    }
+
+    private static boolean isGasGiant(PlanetProperties props) {
+        return props != null && (props.type() == PlanetType.GAS_GIANT
+                || props.surface() == PlanetSurface.GASEOUS);
+    }
+
+    /**
+     * Whether the procedural planet with the given id is a gas giant (same domain definition as
+     * the live server seed). Used by other materialisation paths (rocket arrival watchdog,
+     * reconnect/fall seams) so a gas giant surface level is never created anywhere.
+     */
+    public static boolean isGasGiantPlanet(MinecraftServer server, PlanetId planetId) {
+        if (server == null || planetId == null) {
+            return false;
+        }
+        try {
+            long seed = server.overworld().getSeed();
+            Planet planet = Galaxy.from(seed, GalaxyConfig.parameters())
+                    .getStarSystem(planetId.system()).getPlanet(planetId.orbitIndex());
+            return isGasGiant(planet.properties());
+        } catch (Throwable t) {
+            LOGGER.warn("[unlimitedspace][NAV] could not classify planet {} as gas giant", planetId, t);
+            return false;
         }
     }
 }

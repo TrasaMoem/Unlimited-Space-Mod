@@ -1,32 +1,32 @@
 ### ACT-H H0b rocky-2 CHANNEL DECOMPOSITION (measured)
 world=rocky-2  seed=0x3902ef  surface=SOLID_ROCKY  columns=6000
 
-median(rockExposure)=0.0308
+median(rockExposure)=0.0000
 
--- LOW half n=2961  rock-family=1625 (0.5488)  nonRock=1336
-   dominant rockExposure term = slope 98.6%, elevation01 1.4%, volcanicRelief 0.0%
-   snowAccumulation band       = <=0.10 70.6%, 0.10..0.30 29.4%
-   mean snowAccumulation       = 0.0499
-   mean temperature01          = 0.4413
+-- LOW half n=0  rock-family=0 (NaN)  nonRock=0
+   dominant rockExposure term = 
+   snowAccumulation band       = 
+   mean snowAccumulation       = NaN
+   mean temperature01          = NaN
 
--- HIGH half n=3039  rock-family=1549 (0.5097)  nonRock=1490
-   dominant rockExposure term = slope 55.5%, elevation01 44.0%, volcanicRelief 0.5%
-   snowAccumulation band       = <=0.10 71.1%, 0.10..0.30 28.9%, 0.30..0.55 0.1%
-   mean snowAccumulation       = 0.0593
-   mean temperature01          = 0.4322
+-- HIGH half n=6000  rock-family=4500 (0.7500)  nonRock=1500
+   dominant rockExposure term = slope 76.5%, elevation01 23.3%, volcanicRelief 0.3%
+   snowAccumulation band       = <=0.10 70.5%, 0.10..0.30 29.5%, 0.30..0.55 0.0%
+   mean snowAccumulation       = 0.0552
+   mean temperature01          = 0.4366
 
 == VERDICT INPUT: does 'cold interferes in rocky' hold?
-   snowAccumulation>0.55 share  low=0.0000  high=0.0000
-   mean snowAccumulation  low=0.0499  high=0.0593
-   mean temperature01    low=0.4413  high=0.4322  (profile temp01=0.4500)
-   mean slope             low=0.0000  high=0.1150
-   mean |glacialRelief|   low=0.0000  high=0.0000
+   snowAccumulation>0.55 share  low=NaN  high=0.0000
+   mean snowAccumulation  low=NaN  high=0.0552
+   mean temperature01    low=NaN  high=0.4366  (profile temp01=0.4500)
+   mean slope             low=NaN  high=0.0515
+   mean |glacialRelief|   low=NaN  high=0.0000
 
 -- HIGH half: the NON rock-family columns, by material
-   van.dirt 56.0%, van.sand 44.0%
+   van.sand 99.9%, van.dirt 0.1%
 -- HIGH half: the NON rock-family columns, by role
-   SOIL 56.0%, PRIMARY_SURFACE 44.0%, SEDIMENT 0.1%
+   PRIMARY_SURFACE 99.9%, SEDIMENT 0.1%
 -- HIGH half: the NON rock-family columns, by roleAt branch
-   6:organic->SOIL 42.4%, 4:erg|duneRelief>3->SEDIMENT 31.3%, 9:default->PRIMARY_SURFACE 26.2%, 5:lake|river->SEDIMENT 0.1%
+   9:default->PRIMARY_SURFACE 99.9%, 5:lake|river->SEDIMENT 0.1%
 -- HIGH half: ALL columns by role
-   PRIMARY_SURFACE 65.4%, SOIL 27.4%, MOUNTAIN 6.7%, GEOTHERMAL 0.4%, SEDIMENT 0.0%
+   PRIMARY_SURFACE 74.0%, SOIL 22.4%, MOUNTAIN 3.4%, GEOTHERMAL 0.2%, SEDIMENT 0.0%

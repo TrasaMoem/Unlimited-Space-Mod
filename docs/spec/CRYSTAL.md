@@ -1,57 +1,50 @@
 # CRYSTAL — кристаллический мир
 
-Статус: **режим, а не тип**. `PlanetType.CRYSTAL` не существует: `PlanetSurfaceMode.CRYSTAL`
-получается из `SOLID_ROCKY`, когда `crystalAbundance >= 0.60` (`PlanetSurfaceMode.of`). В меню
-подписан «Crystal».
+Статус (R1): **полноценный `PlanetType.CRYSTAL`** (вес появления 0.06). Геологическая
+идентичность — `PlanetSurface.SOLID_ROCKY` с принудительной `crystalAbundance` в `[0.72, 0.92]`
+(`PlanetPhysicalProfileFactory`) и влажностью `>= 0.42`; `PlanetSurfaceMode.of` поднимает такой
+мир до режима `CRYSTAL` (порог 0.60). `MaterialSemantics.crystalWorld` (abundance >= 0.65)
+делает кристаллический язык единственным допустимым одеялом.
 
-**Референсов нет: папки `References/Crystal` в дереве нет.** Панель «кадр/референс» не
-строилась, чтобы не выдумывать её. Образ ниже — из описания пользователя. Запись продублирована
-в `docs/visual/NIGHT-LOG.md`.
+**Референсов-папки нет; образ — из `References/Crystal/Crystal_description.txt`.**
 
-## 1. Образ
+## 1. Образ (из описания)
 
-Основа — кристаллическая порода (`amethyst`, `calcite`, `quartz`, `tuff`, `smooth_basalt`),
-цветовые зоны: белая селенитовая, аметистовая фиолетовая, голубая, розовая.
+- Гигантские друзы, геометрические осколки под углами, стеклянные хребты и пики из
+  призматических обелисков без сглаженных склонов.
+- Террасы минеральных ванн с соле-кристаллическими кромками (Памуккале).
+- Светящиеся кристаллические гроты/друзы, свечение на гранях утёсов (изумруд, сапфир, аметист).
+- Цветовые **регионы**: белый селенит, аметистовый фиолетовый, голубой/циан, розовый.
+- Свет проходит сквозь полупрозрачные массивы (стеклянные блоки).
 
-Формы:
+Запрещено как ведущая поверхность: песок, красная пыль, лёд, растительность/почва, кальцит.
 
-1. **Кластеры вытянутых кристаллов** 10-60 блоков высотой, торчащие под разными углами из
-   основания.
-2. **Гексагональные базальтовые колонны** (колонны Фингала).
-3. **Террасы с ванночками** (Памуккале): плоские ступени, тонкая кромка, вода в чашах.
-4. **Друзы и пещеры, выстланные кристаллами.**
-5. Прозрачные и светящиеся блоки (`amethyst`, glass-подобные) — разреженно.
-6. Основание рельефа — плавные холмы и плато, из которых растут кристаллические поля.
+## 2. Как это сделано в коде
 
-Запреты: песок, красная пыль, лёд как основа, растительность.
-
-## 2. Как это сейчас определяется
-
-| шаг | код | правило |
+| слой | где | что делает |
 |---|---|---|
-| режим | `PlanetSurfaceMode.of(SOLID_ROCKY, …)` | `crystalAbundance >= 0.60` → `CRYSTAL`, иначе `SOLID_ROCKY` |
-| допустимость | `PlanetAdmissibility.of` | `crystalAbundance >= 0.30`, полоса не hot, `kelvin < 400 K` |
-| язык поверхности | `MaterialSemantics.mayLeadSurface` | `CRYSTALLINE` разрешён на `SOLID_ROCKY`; **запрещён при `humidity < 0.30`** (сухая пустыня не бывает кристаллической) |
-| роль `CRYSTAL` | `MaterialSemantics.mayLead(CRYSTAL, …)` | `CRYSTALLINE` или `SPIRE_ROCK` |
-| материалы | каталог | `van.amethyst`, `us.prismstone`, `us.crystalstone`, `us.luminite_rock` + `van.calcite`, `van.tuff` |
-| шпили | `ElevationField.edificeField` (SPIRE_ROCK-сигнал), `SurfaceMaterialField.SPIRE_STRUCTURE` | структурный сигнал выбирает роль `CRYSTAL` для тела шпиля |
+| тип | `PlanetType.CRYSTAL` | вес 0.06 (ROCKY/BARREN 0.18→0.15, сумма 1.00) |
+| свойства | `PlanetPropertyGenerator` | `humidity >= 0.42`, `habitability = 0`; `surfaceFor -> SOLID_ROCKY` |
+| физпрофиль | `PlanetPhysicalProfileFactory` | `crystal = max(crystal, 0.72 + 0.20·draw)` |
+| термика | `StellarThermalModel` | `albedo 0.30`; `CRYSTAL` в `compatibleTypes` для 230..365 K |
+| семантика | `MaterialSemantics.crystalWorld / mayLeadSurface / mayLeadSediment / mayLeadMountain` | одеяло/осадок/гора — только `CRYSTALLINE`/`SPIRE_ROCK` (+ `ROCK`/`DARK_ROCK` в горе); никакого песка/кальцита/органики/льда |
+| каталог | `VanillaMaterials`/`CustomMaterials*` | роли `PRIMARY/SECONDARY/MOUNTAIN` у `us.crystalstone`, `us.prismstone`, `van.amethyst`; новые `van.quartz`, `van.smooth_quartz`, `van.budding_amethyst`, `van.cyan_glass` (light_blue_stained_glass), `van.pink_glass`, `van.tinted_glass`, `van.smooth_basalt` |
+| тема | `PlanetGeologyProfile` | для `PlanetType.CRYSTAL` принудительно `ALIEN_CRYSTAL_THEME` |
+| цветовые регионы | `core/worldgen/features/CrystalZones` + `PlanetChunkGenerator.fillFromNoise` | Voronoi-решётка 320 бл, 4 зоны: selenite=`van.smooth_quartz`, amethyst=`van.amethyst`, azure=`us.prismstone`, rose=`van.pink_glass`; зона заменяет одеяло колонки |
+| пики/хребты | `TerrainShaper`/`ElevationField` | существующие `crystalRidgeField`/`spireField` при `crystalAbundance > 0.6`; + rock-edifice SOLID_ROCKY |
+| фичи | `PlanetFeaturePlacer.applyCrystalFeatures` | 1) призматические шпили/друзы под углом (3–6 осколков, 10–37 бл, наклон, алмазное сечение) — lattice 96; 2) гексагональные колонны — lattice 128, patch r=4..8; 3) террасы-ванны (кварц/кальцит-кромка + вода) — lattice 160, гейт ровности; 4) светящиеся акценты на уступах (slope>=2) |
+| HUD/меню | `PlanetSurfaceMode.displayLabel` | `CRYSTAL -> "Crystal"` (уже было); подпись меню наследует `PlanetType.CRYSTAL` в списках типов |
 
 ## 3. Измерено
 
-В этом прогоне ни один мир с `crystalAbundance >= 0.60` не попал в выборку аудита (первые
-24 системы, по 2 мира на семейство) — **проверить «кристаллы видны в кадре» числом не удалось**.
-Это записано как «не измерено», а не как «работает».
-
-Косвенно: `us.crystalstone` занимал 18.1% ледяного мира `ICE_system_0000_planet_03` до правки
-`DEEP_STONE` — то есть кристаллическая порода действительно доходит до видимого слоя через роль
-`DEEP_STONE`, но это не то же самое, что кристаллическое поле.
+См. `docs/diag/R1-CRYSTAL.txt` (генерируется `tools/CrystalAuditTest`, seed 19234):
+число найденных `PlanetType.CRYSTAL`, палитра ролей (все `CRYSTALLINE`), доли 4 зон на сетке
+48×48×160, длины регионов на трансектах 4×1600, плотность фич на км², доля не-кристаллического
+одеяла (= 0%).
 
 ## 4. Открыто
 
-- Нет кадров и нет референсов → визуальная приёмка не заявлена.
-- Кластеры кристаллов 10-60 блоков как **фича** не реализованы: сейчас кристаллы видны только
-  как материал поверхности/шпиля, а не как растущие друзы. Нужен отдельный проход в
-  `PlanetFeaturePlacer` (по образцу `applyForest`).
-- Террасы с ванночками (Памуккале) не реализованы.
-- Цветовые зоны (белая/аметистовая/голубая/розовая) сейчас задаются палитрой и провинцией, но
-  не гарантированы как четыре зоны на мир.
+- Визуальных кадров/референсов нет — визуальная приёмка не заявлена.
+- Пещерные гроты как подземные полости (3D-каверны) не вырезаются: `applyCarvers` пуст;
+  светящиеся друзы сделаны как поверхностные/утёсные акценты и шпили.
+- Кристаллические шпили — ступенчатые (блочная аппроксимация наклона), не произвольная геометрия.

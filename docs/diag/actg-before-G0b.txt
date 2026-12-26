@@ -5,8 +5,8 @@ world (seed=0, system_0001_planet_00)  surface=SOLID_ROCKY  type=ROCKY
    CONSUMER SEDIMENT role = 0  (0.0000)
    branches: duneBody=0  erg+dry=0  lakeMask=0  riverMask=0  other=0  sum=0
 
-   CONSUMER SANDY category = 454  (0.0454)
-   category branches: duneBody=454  erg+dry=0  other=0
-   of the SANDY columns, roleShare = PRIMARY_SURFACE 99.3%, MOUNTAIN 0.4%, GEOTHERMAL 0.2%
+   CONSUMER SANDY category = 373  (0.0373)
+   category branches: duneBody=373  erg+dry=0  other=0
+   of the SANDY columns, roleShare = PRIMARY_SURFACE 98.1%, GEOTHERMAL 1.3%, MOUNTAIN 0.5%
    of the SANDY columns, SEDIMENT role = 0  (0.0000)
-   of the SANDY columns, macroGeology = CRATER 52.0%, MOUNTAIN 17.6%, PLAINS 15.9%, BASIN 14.5%
+   of the SANDY columns, macroGeology = CRATER 50.1%, MOUNTAIN 19.6%, PLAINS 15.3%, BASIN 15.0%

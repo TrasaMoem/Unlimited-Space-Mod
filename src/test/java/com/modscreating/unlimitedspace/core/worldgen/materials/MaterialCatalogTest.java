@@ -25,9 +25,9 @@ class MaterialCatalogTest {
 
     @Test
     void customMaterialLibraryIsComplete() {
-        assertEquals(14, MaterialCatalog.CUSTOM_COUNT);
-        assertEquals(14, MaterialCatalog.custom().size(),
-                "all 14 proof-of-concept materials must be registered");
+        assertEquals(19, MaterialCatalog.CUSTOM_COUNT);
+        assertEquals(19, MaterialCatalog.custom().size(),
+                "all 19 custom materials must be registered");
     }
 
     @Test

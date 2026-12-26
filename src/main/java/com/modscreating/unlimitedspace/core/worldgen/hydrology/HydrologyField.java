@@ -105,7 +105,8 @@ public final class HydrologyField {
      */
     private final double riverCarveMaxBlocks;
     /** A single reused scratch for the elevation queries performed while filling a tile. */
-    private final ElevationScratch fillScratch = new ElevationScratch();
+    private final ThreadLocal<ElevationScratch> fillScratch =
+            ThreadLocal.withInitial(ElevationScratch::new);
 
     public HydrologyField(long planetSeed, PlanetCharacter character,
                           ElevationSource elevationSource) {
@@ -309,6 +310,6 @@ public final class HydrologyField {
             long s = Seeds.derive(planetSeed, "us.hydro.fallback");
             return (GlobalTerrainFields.continentalness(s, x, z) - 0.5) * 120.0;
         }
-        return elevationSource.heightAt(x, z, fillScratch);
+        return elevationSource.heightAt(x, z, fillScratch.get());
     }
 }

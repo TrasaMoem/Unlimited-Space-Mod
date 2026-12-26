@@ -1,12 +1,16 @@
 package com.modscreating.unlimitedspace.worldgen.planet;
 
 import com.modscreating.unlimitedspace.UnlimitedSpace;
+import com.modscreating.unlimitedspace.block.QuicksandBlock;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -42,7 +46,20 @@ public final class PlanetMaterialBlocks {
             "red_dust",
             "frost_soil",
             "salt_crust",
-            "crystalstone");
+            "crystalstone",
+            // Desert / sand-tone additions: quicksand hazard + 4 extra sand tones.
+            "quicksand",
+            "pale_sand",
+            "amber_sand",
+            "rust_sand",
+            "dark_sand");
+
+    /** Falling sand-tone blocks (registry path -> falling dust colour RGB). */
+    private static final Map<String, Integer> SAND_TONES = Map.of(
+            "pale_sand", 0xEDE4C8,
+            "amber_sand", 0xD69E48,
+            "rust_sand", 0xA65834,
+            "dark_sand", 0x3E352E);
 
     private static final Map<String, DeferredBlock<Block>> REGISTRY = new LinkedHashMap<>();
     private static final Map<String, DeferredItem<BlockItem>> ITEM_REGISTRY = new LinkedHashMap<>();
@@ -50,7 +67,7 @@ public final class PlanetMaterialBlocks {
 
     private PlanetMaterialBlocks() {}
 
-    /** Register all 14 material blocks + block items (idempotent). Called from the mod constructor. */
+    /** Register all material blocks + block items (idempotent). Called from the mod constructor. */
     public static synchronized void init() {
         if (initialized) return;
         initialized = true;
@@ -69,6 +86,27 @@ public final class PlanetMaterialBlocks {
                             .strength(strength, 6.0f)
                             .sound(sound)
                             .lightLevel(state -> 7));
+                }
+                if ("quicksand".equals(path)) {
+                    // Powder-snow-like hazard: no collision/suffocation for entities inside,
+                    // sinks only while moving, escape with Shift + Space.
+                    return new QuicksandBlock(BlockBehaviour.Properties.of()
+                            .mapColor(color)
+                            .strength(strength)
+                            .sound(sound)
+                            .dynamicShape()
+                            .isRedstoneConductor((state, level, pos) -> false)
+                            .isSuffocating((state, level, pos) -> false)
+                            .isViewBlocking((state, level, pos) -> false));
+                }
+                Integer dust = SAND_TONES.get(path);
+                if (dust != null) {
+                    // Vanilla sand-style falling block (no tool needed, shovel-mineable).
+                    return new ColoredFallingBlock(new ColorRGBA(dust), BlockBehaviour.Properties.of()
+                            .mapColor(color)
+                            .instrument(NoteBlockInstrument.SNARE)
+                            .strength(strength)
+                            .sound(sound));
                 }
                 return new Block(BlockBehaviour.Properties.of()
                         .mapColor(color)
@@ -109,7 +147,7 @@ public final class PlanetMaterialBlocks {
         return out;
     }
 
-    /** Number of registered custom material blocks (14). */
+    /** Number of registered custom material blocks (14 geological + 5 desert/sand additions). */
     public static int count() {
         return REGISTRY.size();
     }
@@ -118,7 +156,9 @@ public final class PlanetMaterialBlocks {
 
     private static float strengthFor(String path) {
         return switch (path) {
-            case "red_dust", "frost_soil", "salt_crust" -> 0.5f;
+            case "red_dust", "frost_soil", "salt_crust",
+                 "pale_sand", "amber_sand", "rust_sand", "dark_sand" -> 0.5f;
+            case "quicksand" -> 0.6f;
             case "sulfurstone", "impactite" -> 1.2f;
             case "crystalstone", "prismstone" -> 2.5f;
             default -> 1.5f;
@@ -127,7 +167,8 @@ public final class PlanetMaterialBlocks {
 
     private static SoundType soundFor(String path) {
         return switch (path) {
-            case "red_dust", "frost_soil" -> SoundType.SAND;
+            case "red_dust", "frost_soil", "quicksand",
+                 "pale_sand", "amber_sand", "rust_sand", "dark_sand" -> SoundType.SAND;
             case "salt_crust" -> SoundType.CALCITE;
             case "prismstone", "crystalstone" -> SoundType.AMETHYST;
             case "cryoclast" -> SoundType.GLASS;
@@ -152,6 +193,11 @@ public final class PlanetMaterialBlocks {
             case "frost_soil" -> MapColor.COLOR_LIGHT_GRAY;
             case "salt_crust" -> MapColor.QUARTZ;
             case "crystalstone" -> MapColor.COLOR_PURPLE;
+            case "quicksand" -> MapColor.SAND;
+            case "pale_sand" -> MapColor.QUARTZ;
+            case "amber_sand" -> MapColor.COLOR_ORANGE;
+            case "rust_sand" -> MapColor.TERRACOTTA_ORANGE;
+            case "dark_sand" -> MapColor.TERRACOTTA_BLACK;
             default -> MapColor.STONE;
         };
     }

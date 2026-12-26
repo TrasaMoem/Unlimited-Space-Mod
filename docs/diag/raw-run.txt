@@ -6,14 +6,14 @@ REACHABILITY PROBE of production PlanetFeaturePlacer.applyHydrologyWater:
 
 column-level decision of the production gate, gate = 0.02
 
-== (seed=403244903253430305, system_0014_planet_01)  sea=74  columns=10000
-   max(river,lake) >= gate AND height > sea : 53   (0.0053)  <- standing-liquid candidates
-   max(river,lake) == 0                      : 9196   (0.9196)  -> 0 standing liquid by the gate
-   0 < max(river,lake) < gate (not a channel) : 8   (0.0008)
-   mask >= gate but height <= sea (sea owns) : 743   (0.0743)
+== (seed=403244903253430305, system_0014_planet_01)  sea=75  columns=10000
+   max(river,lake) >= gate AND height > sea : 66   (0.0066)  <- standing-liquid candidates
+   max(river,lake) == 0                      : 8972   (0.8972)  -> 0 standing liquid by the gate
+   0 < max(river,lake) < gate (not a channel) : 20   (0.0020)
+   mask >= gate but height <= sea (sea owns) : 942   (0.0942)
 
-== (seed=403244903253430305, system_0034_planet_00)  sea=41  columns=10000
-   max(river,lake) >= gate AND height > sea : 17   (0.0017)  <- standing-liquid candidates
-   max(river,lake) == 0                      : 9135   (0.9135)  -> 0 standing liquid by the gate
-   0 < max(river,lake) < gate (not a channel) : 74   (0.0074)
-   mask >= gate but height <= sea (sea owns) : 774   (0.0774)
+== (seed=403244903253430305, system_0034_planet_00)  sea=42  columns=10000
+   max(river,lake) >= gate AND height > sea : 22   (0.0022)  <- standing-liquid candidates
+   max(river,lake) == 0                      : 8754   (0.8754)  -> 0 standing liquid by the gate
+   0 < max(river,lake) < gate (not a channel) : 108   (0.0108)
+   mask >= gate but height <= sea (sea owns) : 1116   (0.1116)

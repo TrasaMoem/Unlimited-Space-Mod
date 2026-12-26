@@ -2,25 +2,25 @@
 grid 100x100 step 160
 
 == PER-WORLD TOTAL (P90-P10 of the composed height)
-   P90-P10=37.000
-   P90-P10=15.000
-   P90-P10=48.000
-   P90-P10=29.000
-   P90-P10=20.000
-   MEAN total P90-P10 = 29.800
+   P90-P10=56.000
+   P90-P10=75.000
+   P90-P10=54.000
+   P90-P10=55.000
+   P90-P10=110.000
+   MEAN total P90-P10 = 70.000
 
 == LAYER TABLE
    span = MEAN over worlds of that world's own P90-P10 (the same statistic as the
    total, so the rows are directly comparable). r = Pearson with that world's
    composed height, averaged over worlds.
 layer              mean P90-P10  r(height)   % of total
-continental_L0           19.648     0.0392        65.9%
-tectonic_L1              10.451     0.3820        35.1%
-landform_L2               5.827     0.1969        19.6%
+continental_L0           37.728     0.0365        53.9%
+tectonic_L1              22.921     0.4257        32.7%
+landform_L2              14.782     0.2515        21.1%
 hydrology_L3              0.000     0.0000         0.0%
-localDetail_L4            2.754    -0.0014         9.2%
-dune                      6.123     0.4461        20.5%
+localDetail_L4            6.017     0.0031         8.6%
+dune                     15.041     0.2618        21.5%
 glacial                   0.000     0.0000         0.0%
-volcanic                  0.000     0.0339         0.0%
-hills                     0.338     0.0126         1.1%
-residual                 33.222     0.7267       111.5%
+volcanic                  0.000     0.0512         0.0%
+hills                     1.633     0.0227         2.3%
+residual                 72.165     0.7246       103.1%

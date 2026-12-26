@@ -45,8 +45,8 @@ class ForestFeatureModelTest {
             for (int z = 0; z < 400; z += 3) {
                 ForestFeatureModel.resolve(SEED, x, z, 0.34, 0.65, 0.8, 0.8, 0.05, tree);
                 if (!tree.present()) continue;
-                if (tree.species == ForestFeatureModel.Species.CONIFER) conifer++;
-                if (tree.species == ForestFeatureModel.Species.DECIDUOUS) deciduous++;
+                if (ForestFeatureModel.isConifer(tree.species)) conifer++;
+                else if (tree.species != ForestFeatureModel.Species.NONE) deciduous++;
             }
         }
         assertTrue(conifer > deciduous * 2, "a cold forest is a conifer stand: " + conifer

@@ -1,11 +1,11 @@
 ### ACT-G G1 SULFUR SPARSENESS (measured, label=before)
 a solid sulfur patch would read as ONE large component; a sparse accent as many small ones
    (seed=0, system_0002_planet_00)  sulfurCells=0  -> no sulfur at all, trivially sparse
-   (seed=0, system_0004_planet_00)  sulfurCells=183 (0.0183)
-      components=153  largest=5 cells (0.0273 of all sulfur)  components>=20 cells: 0
+   (seed=0, system_0004_planet_00)  sulfurCells=182 (0.0182)
+      components=153  largest=5 cells (0.0275 of all sulfur)  components>=20 cells: 0
       component sizes (top 10) = [5, 3, 3, 3, 3, 2, 2, 2, 2, 2]
    (seed=0, system_0006_planet_01)  sulfurCells=0  -> no sulfur at all, trivially sparse
    (seed=0, system_0011_planet_02)  sulfurCells=0  -> no sulfur at all, trivially sparse
-   (seed=0, system_0014_planet_02)  sulfurCells=287 (0.0287)
-      components=223  largest=6 cells (0.0209 of all sulfur)  components>=20 cells: 0
+   (seed=0, system_0014_planet_02)  sulfurCells=288 (0.0288)
+      components=223  largest=6 cells (0.0208 of all sulfur)  components>=20 cells: 0
       component sizes (top 10) = [6, 6, 4, 4, 4, 3, 3, 3, 3, 3]

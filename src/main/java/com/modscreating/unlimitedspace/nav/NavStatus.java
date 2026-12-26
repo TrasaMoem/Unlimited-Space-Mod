@@ -26,6 +26,9 @@ public enum NavStatus {
     NOT_PLAYABLE(
             "Destination exists in procedural Galaxy, but is not currently registered as a playable Minecraft world."),
 
+    /** A gas giant has no solid surface: landing/travel to its surface is refused. */
+    GAS_GIANT_SURFACE("Cannot land on a gas giant."),
+
     /** The Creating Space rocket_accessible_dimension registry does not contain this destination. */
     NOT_REGISTERED_IN_CS("Destination not registered in Creating Space"),
 

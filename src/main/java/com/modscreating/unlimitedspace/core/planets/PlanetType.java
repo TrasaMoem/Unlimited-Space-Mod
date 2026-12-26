@@ -7,13 +7,20 @@ package com.modscreating.unlimitedspace.core.planets;
  */
 public enum PlanetType {
 
-    ROCKY    (0.18, 200.0, 340.0, 0.35, 0.35, 0.30, 0.30, 0.20, 1.25, 0.40, 0.35),
+    ROCKY    (0.15, 200.0, 340.0, 0.35, 0.35, 0.30, 0.30, 0.20, 1.25, 0.40, 0.35),
     DESERT   (0.12, 300.0, 360.0, 0.10, 0.05, 0.30, 0.40, 0.25, 1.20, 0.20, 0.30),
     OCEAN    (0.12, 270.0, 310.0, 0.60, 0.85, 0.35, 0.35, 0.30, 1.10, 0.15, 0.60),
     ICE      (0.12, 150.0, 240.0, 0.40, 0.60, 0.30, 0.30, 0.30, 1.00, 0.15, 0.35),
     VOLCANIC (0.10, 400.0, 900.0, 0.25, 0.10, 0.40, 0.45, 0.60, 1.30, 0.85, 0.20),
     FOREST   (0.08, 260.0, 300.0, 0.65, 0.55, 0.35, 0.35, 0.25, 1.10, 0.25, 0.70),
-    BARREN   (0.18, 200.0, 300.0, 0.15, 0.10, 0.30, 0.35, 0.25, 1.00, 0.20, 0.20),
+    BARREN   (0.15, 200.0, 300.0, 0.15, 0.10, 0.30, 0.35, 0.25, 1.00, 0.20, 0.20),
+    /**
+     * R1: CRYSTAL is a first-class archetype (soft weight 0.06). Its geological identity is
+     * SOLID_ROCKY + forced crystal abundance (>= 0.65), which PlanetSurfaceMode promotes to
+     * CRYSTAL; the world is then gated as crystalline by MaterialSemantics. No soil, no erg, no
+     * ice blanket, no life.
+     */
+    CRYSTAL  (0.06, 240.0, 320.0, 0.55, 0.05, 0.30, 0.45, 0.25, 1.15, 0.30, 0.00),
     GAS_GIANT(0.10, 100.0, 400.0, 0.50, 0.00, 0.55, 0.80, 0.60, 4.00, 0.80, 0.00);
 
     private final double occurrenceWeight;

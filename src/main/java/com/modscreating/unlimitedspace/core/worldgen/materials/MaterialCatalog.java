@@ -28,7 +28,7 @@ import java.util.List;
 public final class MaterialCatalog {
 
     /** Proof-of-concept custom material count (diagnostics/tests). */
-    public static final int CUSTOM_COUNT = 14;
+    public static final int CUSTOM_COUNT = 19;
 
     private static final List<MaterialSpec> ALL = buildAll();
     private static final List<MaterialSpec> ALL_VIEW = Collections.unmodifiableList(ALL);

@@ -269,7 +269,7 @@ public final class SystemStarRenderer {
         float elevation = (float) Math.toDegrees(Math.atan2(ey, ex));
         for (StarVisual sv : vis.stars()) {
             float az = sv.azimuthDeg() + 90.0f;
-            drawDisc(pose, sv, az, elevation, vis.sunTintArgb(), 0.85f, vis.worldSeed());
+            drawDisc(pose, sv, az, elevation, vis.sunTintArgb(), 0.85f, vis.worldSeed(), true);
         }
     }
 
@@ -291,13 +291,26 @@ public final class SystemStarRenderer {
      */
     private static void drawDisc(PoseStack pose, StarVisual sv, float azimuthDeg, float elevationDeg,
                                  int sunTintArgb, float tintWeight, long worldSeed) {
+        drawDisc(pose, sv, azimuthDeg, elevationDeg, sunTintArgb, tintWeight, worldSeed, false);
+    }
+
+    /**
+     * @param surfaceView true when the disc is drawn in a planet's SURFACE sky: the star is then a
+     *                    sun-sized disc ({@link CelestialVisualScale#surfaceStarRadius}) instead of
+     *                    the orbit-scale sprite, which used to fill a third of the sky and read
+     *                    as a giant unexplained circle on every planet type.
+     */
+    private static void drawDisc(PoseStack pose, StarVisual sv, float azimuthDeg, float elevationDeg,
+                                 int sunTintArgb, float tintWeight, long worldSeed, boolean surfaceView) {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(azimuthDeg));
         pose.mulPose(Axis.XP.rotationDegrees(elevationDeg));
         pose.translate(0.0f, 0.0f, -CelestialVisualScale.SYSTEM_STAR_DISTANCE);
 
         Matrix4f mat = pose.last().pose();
-        float r = CelestialVisualScale.systemStarRadius(sv.apparentRadius());
+        float r = surfaceView
+                ? CelestialVisualScale.surfaceStarRadius(sv.apparentRadius())
+                : CelestialVisualScale.systemStarRadius(sv.apparentRadius());
         float cr = sv.red();
         float cg = sv.green();
         float cb = sv.blue();

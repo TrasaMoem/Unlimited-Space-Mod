@@ -1,0 +1,34 @@
+R2 BARREN AUDIT — seed 19234, systems 0..79
+
+== system_0003_planet_00 type=BARREN surface=SOLID_BARREN mode=BARREN ==
+  physical: temp=0.498(WARM) hum=0.237 water=0.108 A=25.7 theme=BADLANDS_THEME[red_rock]
+  palette: surface=us.cracked_clay secondary=van.gravel mountain=us.cracked_clay deep=van.yellow_terracotta sediment=us.red_dust
+  families: SEDIMENTARY_ROCK 53.2% RED_DUST 22.3% SAND 13.1% SEDIMENT 11.5% 
+  roles: PRIMARY_SURFACE 89.0% MOUNTAIN 10.6% GEOTHERMAL 0.2% SEDIMENT 0.2% 
+  blocks: us.cracked_clay 23.9% van.red_sand 16.0% van.gravel 11.5% van.sandstone 10.9% van.sand 10.1% van.red_terracotta 6.7% us.red_dust 6.3% van.brown_terracotta 4.9% van.yellow_terracotta 3.5% us.pale_sand 2.7% van.orange_terracotta 2.3% van.light_gray_terracotta 0.9% us.amber_sand 0.3% van.white_terracotta 0.1% 
+  B1 surface: terracotta=18.4% clay=23.9% gravel=11.5% sand=35.4% sandstone=10.9%  B2 forbidden: stone=0.0% astral_basalt=0.0%
+  B3 terrain: H_P90P10=66 H_DELTA_MAX=133 range=31..164
+  B4 oases(1600x1600, step16): share=0.050% maxDepth=13 minWaterBelowRim=5
+
+== system_0003_planet_02 type=BARREN surface=SOLID_BARREN mode=BARREN ==
+  physical: temp=0.366(COLD) hum=0.037 water=0.177 A=22.6 theme=BADLANDS_THEME[red_rock]
+  palette: surface=us.amber_sand secondary=van.red_terracotta mountain=van.sandstone deep=van.terracotta sediment=us.pale_sand
+  families: SEDIMENTARY_ROCK 83.2% SEDIMENT 10.2% RED_DUST 3.8% SAND 2.8% 
+  roles: PRIMARY_SURFACE 71.6% MOUNTAIN 26.8% SEDIMENT 1.4% GEOTHERMAL 0.2% 
+  blocks: van.sandstone 18.5% van.red_terracotta 17.3% us.cracked_clay 15.1% van.brown_terracotta 13.5% van.gravel 10.2% van.yellow_terracotta 9.0% van.orange_terracotta 6.5% us.red_dust 3.8% van.light_gray_terracotta 2.9% us.pale_sand 2.4% van.white_terracotta 0.4% us.amber_sand 0.4% 
+  B1 surface: terracotta=49.5% clay=15.1% gravel=10.2% sand=6.6% sandstone=18.5%  B2 forbidden: stone=0.0% astral_basalt=0.0%
+  B3 terrain: H_P90P10=101 H_DELTA_MAX=248 range=-41..207
+  B4 oases(1600x1600, step16): share=0.050% maxDepth=15 minWaterBelowRim=5
+
+== system_0003_planet_03 type=BARREN surface=SOLID_BARREN mode=BARREN ==
+  physical: temp=0.374(COLD) hum=0.220 water=0.154 A=14.0 theme=BADLANDS_THEME[red_rock]
+  palette: surface=us.dark_sand secondary=van.sand mountain=us.cracked_clay deep=us.cracked_clay sediment=us.dark_sand
+  families: SEDIMENTARY_ROCK 49.1% SEDIMENT 21.7% RED_DUST 16.1% SAND 13.2% 
+  roles: PRIMARY_SURFACE 99.2% MOUNTAIN 0.5% SEDIMENT 0.3% GEOTHERMAL 0.1% 
+  blocks: van.gravel 21.7% us.cracked_clay 18.2% us.red_dust 16.1% van.sandstone 15.8% us.pale_sand 10.6% van.red_terracotta 9.9% van.brown_terracotta 4.1% us.amber_sand 2.4% van.yellow_terracotta 0.9% van.orange_terracotta 0.2% us.dark_sand 0.1% van.light_gray_terracotta 0.0% 
+  B1 surface: terracotta=15.0% clay=18.2% gravel=21.7% sand=29.3% sandstone=15.8%  B2 forbidden: stone=0.0% astral_basalt=0.0%
+  B3 terrain: H_P90P10=34 H_DELTA_MAX=98 range=28..126
+  B4 oases(1600x1600, step16): share=0.030% maxDepth=10 minWaterBelowRim=5
+
+
+Books: planets scanned=282, PlanetType.BARREN found=61, audited=3
